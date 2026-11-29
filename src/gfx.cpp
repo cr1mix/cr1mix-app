@@ -1,6 +1,7 @@
 #include "gfx.h"
 #include "catalog.h"
 #include "gen_icons.h"
+#include "i18n.h"
 #include <cstring>
 
 Gfx g;
@@ -203,6 +204,33 @@ void Gfx::gradientV(const Rect& r, const Col& top, const Col& bot, float rad) {
     if (lb) { if (rad > 0) dc->FillRoundedRectangle(RR(r, rad), lb); else dc->FillRectangle(RF(r), lb); lb->Release(); }
     if (sc) sc->Release();
 }
+void Gfx::gradient(const Rect& r, const Col& a, const Col& b, float rad, float angle, float strokeW) {
+    if (r.w <= 0 || r.h <= 0) return;
+    float cx = r.x + r.w / 2, cy = r.y + r.h / 2, ca = cosf(angle * 0.0174533f), sa = sinf(angle * 0.0174533f);
+    float ext = (fabsf(ca) * r.w + fabsf(sa) * r.h) / 2;
+    D2D1_GRADIENT_STOP st[2] = { {0, C(op(a))}, {1, C(op(b))} };
+    ID2D1GradientStopCollection* sc = nullptr; dc->CreateGradientStopCollection(st, 2, &sc);
+    ID2D1LinearGradientBrush* lb = nullptr;
+    if (sc) dc->CreateLinearGradientBrush(D2D1::LinearGradientBrushProperties(D2D1::Point2F(cx - ca * ext, cy - sa * ext), D2D1::Point2F(cx + ca * ext, cy + sa * ext)), sc, &lb);
+    if (lb) {
+        if (strokeW > 0) {
+            Rect q{ r.x + strokeW / 2, r.y + strokeW / 2, r.w - strokeW, r.h - strokeW };
+            if (rad > 0) dc->DrawRoundedRectangle(RR(q, std::min(rad, std::min(q.w, q.h) / 2)), lb, strokeW); else dc->DrawRectangle(RF(q), lb, strokeW);
+        } else if (rad > 0) dc->FillRoundedRectangle(RR(r, std::min(rad, std::min(r.w, r.h) / 2)), lb);
+        else dc->FillRectangle(RF(r), lb);
+        lb->Release();
+    }
+    if (sc) sc->Release();
+}
+void Gfx::softCircle(float cx, float cy, float rad, const Col& c) {
+    if (rad <= 0) return;
+    D2D1_GRADIENT_STOP st[3] = { {0, C(op(c))}, {0.55f, C(op(withA(c, c.a * 0.85f)))}, {1, C(op(withA(c, 0)))} };
+    ID2D1GradientStopCollection* sc = nullptr; dc->CreateGradientStopCollection(st, 3, &sc);
+    ID2D1RadialGradientBrush* rb = nullptr;
+    if (sc) dc->CreateRadialGradientBrush(D2D1::RadialGradientBrushProperties(D2D1::Point2F(cx, cy), D2D1::Point2F(0, 0), rad, rad), sc, &rb);
+    if (rb) { dc->FillEllipse(D2D1::Ellipse(D2D1::Point2F(cx, cy), rad, rad), rb); rb->Release(); }
+    if (sc) sc->Release();
+}
 void Gfx::pushClip(const Rect& r) {
     D2D1_RECT_F c = RF(r);
     dc->PushAxisAlignedClip(c, D2D1_ANTIALIAS_MODE_PER_PRIMITIVE);
@@ -242,19 +270,20 @@ struct LayEntry { IDWriteTextLayout* l; u64 last; };
 static std::unordered_map<std::wstring, LayEntry> s_lay;
 IDWriteTextLayout* Gfx::layout(const std::wstring& s, float size, int weight, float maxW, bool wrap, int align, float maxH) {
     wchar_t kb[96];
-    swprintf(kb, 96, L"\x1%d|%d|%d|%d|%d|", (int)(size * 10), weight, (int)maxW, wrap ? 1 : 0, align);
+    swprintf(kb, 96, L"\x1%d|%d|%d|%d|%d|%d|", (int)(size * 10), weight, (int)maxW, wrap ? 1 : 0, align, g_lang);
     std::wstring key = kb; key += s;
     auto it = s_lay.find(key);
     if (it != s_lay.end()) { it->second.last = frame; return it->second.l; }
     IDWriteTextLayout* l = nullptr;
-    dw->CreateTextLayout(s.c_str(), (UINT32)s.size(), fmt(size, weight), maxW, maxH, &l);
+    std::wstring ts = tr(s);
+    dw->CreateTextLayout(ts.c_str(), (UINT32)ts.size(), fmt(size, weight), maxW, maxH, &l);
     if (!l) return nullptr;
     l->SetWordWrapping(wrap ? DWRITE_WORD_WRAPPING_WRAP : DWRITE_WORD_WRAPPING_NO_WRAP);
     l->SetTextAlignment(align == AL_CENTER ? DWRITE_TEXT_ALIGNMENT_CENTER : align == AL_RIGHT ? DWRITE_TEXT_ALIGNMENT_TRAILING : DWRITE_TEXT_ALIGNMENT_LEADING);
     if (!wrap) {
-        DWRITE_TRIMMING tr{ DWRITE_TRIMMING_GRANULARITY_CHARACTER, 0, 0 };
+        DWRITE_TRIMMING trim{ DWRITE_TRIMMING_GRANULARITY_CHARACTER, 0, 0 };
         IDWriteInlineObject* ell = nullptr; dw->CreateEllipsisTrimmingSign(l, &ell);
-        l->SetTrimming(&tr, ell); if (ell) ell->Release();
+        l->SetTrimming(&trim, ell); if (ell) ell->Release();
     }
     s_lay[key] = { l, frame };
     return l;

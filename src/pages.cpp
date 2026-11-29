@@ -1,5 +1,9 @@
 #include "pages.h"
+#include "probe.h"
+#include "sensors.h"
+#include "startup.h"
 #include "discord.h"
+#include "i18n.h"
 
 Rect contentColumn(const Rect& area, float maxW) {
     float pad = area.w < 1100 ? 22.f : 32.f;
@@ -90,6 +94,118 @@ void netCard(const Rect& r) {
     g.popLayer();
 }
 
+static std::wstring msText(float ms) {
+    wchar_t b[32]; swprintf(b, 32, ms < 10 ? L"%.1f ms" : L"%.0f ms", ms); return b;
+}
+static void latencyCard(const Rect& r, const Probe& P) {
+    Col c = app.th.accent, c2 = app.th.tertiary;
+    surfaceCard(r, 24, app.th.card);
+    cardHeader(r, "network_check", L"Latency", c);
+    std::wstring big = P.netMs >= 0 ? msText(P.netMs) : std::wstring(L"No reply");
+    g.text(big, r.x + 22, r.y + 66, P.netMs >= 0 ? 34.f : 24.f, app.th.text, TW_BOLD);
+    wchar_t lb[16]; swprintf(lb, 16, L"%.0f", P.loss);
+    std::wstring sub = P.haveRouter ? L"Router " + (P.routerMs >= 0 ? msText(P.routerMs) : std::wstring(L"No reply")) + L" · jitter " + msText(P.jitter) + L" · " + lb + L"% loss"
+                                    : L"Jitter " + msText(P.jitter) + L" · " + lb + L"% loss";
+    g.text(sub, r.x + 22, r.y + 110, 12.5f, app.th.textFaint, TW_MED, r.w - 44);
+    u64 id = HID("latencyCard"); if (ui.mouseIn(r)) { ui.behave(id, r); ui.tip(id, L"Pings your router and 1.1.1.1 once a second while this page is open"); }
+    float mx = std::max(P.hNet.maxv(), P.hRouter.maxv()) * 1.2f + 5;
+    float gh = std::max(36.f, r.h - 150);
+    Rect gr{ r.x + 1, r.b() - gh - 2, r.w - 2, gh - 2 };
+    g.pushLayer(1.f, &r, 24);
+    ui.areaGraph(gr, P.hNet.v + (Hist::N - std::max(2, P.hNet.n)), std::max(2, P.hNet.n), mx, c, true);
+    if (P.haveRouter) ui.areaGraph(gr, P.hRouter.v + (Hist::N - std::max(2, P.hRouter.n)), std::max(2, P.hRouter.n), mx, c2, false);
+    g.popLayer();
+}
+static std::wstring speedText(double mbps) {
+    wchar_t b[32];
+    if (mbps >= 1000) swprintf(b, 32, mbps >= 10000 ? L"%.0f Gbps" : L"%.1f Gbps", mbps / 1000); else swprintf(b, 32, L"%.0f Mbps", mbps);
+    return b;
+}
+static void wifiCard(const Rect& r, const Probe& P) {
+    if (P.wifiDenied || P.signal < 0) {
+        ringCard(r, "wifi", L"Wi-Fi", 0, L"—", P.wifiDenied ? L"Windows hides Wi-Fi details while location is off." : L"Reading the Wi-Fi link…", app.th.tertiary);
+        return;
+    }
+    std::wstring sub = P.ssid.empty() ? L"" : P.ssid + L"\n";
+    sub += P.wifiGen ? L"Wi-Fi " + std::to_wstring(P.wifiGen) + L" · channel " + std::to_wstring(P.channel) : L"Channel " + std::to_wstring(P.channel);
+    sub += L"\n" + std::to_wstring(std::max(P.rxMbps, P.txMbps)) + L" Mbps · " + std::to_wstring(P.rssi) + L" dBm";
+    ringCard(r, "wifi", L"Wi-Fi", P.signal / 100.f, std::to_wstring(P.signal) + L"%", sub, P.signal >= 60 ? app.th.accent : P.signal >= 35 ? app.th.warn : app.th.danger);
+}
+static void linkCard(const Rect& r, const Probe& P) {
+    wchar_t lb[16]; swprintf(lb, 16, L"%.0f%%", P.loss);
+    infoCard(r, "settings_ethernet", L"Connection", {
+        { L"Adapter", P.adapter.empty() ? std::wstring(L"—") : P.adapter },
+        { L"Link speed", P.linkMbps > 0 ? speedText(P.linkMbps) : std::wstring(L"—") },
+        { L"Router", !P.haveRouter ? std::wstring(L"—") : P.routerMs >= 0 ? msText(P.routerMs) : std::wstring(L"No reply") },
+        { L"Packet loss", lb } }, app.th.tertiary);
+}
+static std::wstring timerText(const Probe& P) {
+    if (P.timerMs <= 0) return L"—";
+    wchar_t b[32]; swprintf(b, 32, L"%.2f ms", P.timerMs); return b;
+}
+
+static std::wstring gpuLine(const Sensors& Z, bool full) {
+    std::wstring s;
+    auto add = [&](const std::wstring& x) { if (x.empty()) return; if (!s.empty()) s += L" · "; s += tr(x); };
+    wchar_t b[48];
+    if (!full) add(tempText(Z.gpuTemp));
+    if (full && Z.gpuWatts > 0) { if (Z.gpuWattsMax > 0) swprintf(b, 48, L"%.0f W of %.0f W", Z.gpuWatts, Z.gpuWattsMax); else swprintf(b, 48, L"%.0f W", Z.gpuWatts); add(b); }
+    else if (full && Z.gpuPowerPct >= 0) { swprintf(b, 48, L"Power %.0f%%", Z.gpuPowerPct); add(b); }
+    if (Z.gpuMhz > 0) add(std::to_wstring(Z.gpuMhz) + L" MHz");
+    if (full && Z.gpuFanRpm > 0) add(std::to_wstring(Z.gpuFanRpm) + L" RPM");
+    else if (full && Z.gpuFanPct >= 0) add(L"Fan " + std::to_wstring(Z.gpuFanPct) + L"%");
+    if (Z.gpuCause == CAUSE_HEAT) add(L"Slowed by heat");
+    else if (Z.gpuCause == CAUSE_POWER) add(L"At its power limit");
+    return s;
+}
+static void gpuTempCard(const Rect& r, const Sensors& Z) {
+    const Theme& T = app.th;
+    float tmax = Z.gpuTempMax > 0 ? Z.gpuTempMax : 95.f;
+    bool hot = Z.gpuOk && (Z.gpuCause == CAUSE_HEAT || Z.gpuTemp >= tmax - 5);
+    Col c = hot ? T.warn : T.accent;
+    std::wstring sub = !Z.gpuOk ? std::wstring(L"Reading the GPU sensors…") : gpuLine(Z, true);
+    Hist h = Z.hGpuTemp;
+    float lo = 1000; for (int i = Hist::N - h.n; i < Hist::N; i++) lo = std::min(lo, h.v[i]);
+    float base = h.n ? std::max(0.f, floorf((lo - 12) / 5) * 5) : 0;
+    for (int i = Hist::N - h.n; i < Hist::N; i++) h.v[i] = std::max(0.f, h.v[i] - base);
+    float top = std::max(tmax, h.maxv() + base) + 4 - base;
+    graphCard(r, "device_thermostat", L"GPU temperature", Z.gpuOk ? tempText(Z.gpuTemp) : std::wstring(L"—"), sub, h, top, c, Z.gpuOk ? clampf(Z.gpuTemp / tmax, 0, 1) : 0);
+    if (Z.gpuOk && Z.gpuTempMax > 0) {
+        u64 id = HID("gpuTempCard");
+        if (ui.mouseIn(r)) { ui.behave(id, r); ui.tip(id, L"The GPU starts slowing itself down at " + tempText(Z.gpuTempMax)); }
+    }
+}
+
+float startupCard(const Rect& r, bool draw) {
+    static std::vector<StartupApp> list; static double at = -10;
+    if (nowSec() - at > 3) { list = startupApps(); at = nowSec(); }
+    float rowH = 58, h = 92 + std::max<size_t>(1, list.size()) * rowH + 10;
+    if (!draw) return h;
+    const Theme& T = app.th;
+    Rect cr{ r.x, r.y, r.w, h };
+    surfaceCard(cr, 24, T.card);
+    cardHeader(cr, "rocket_launch", L"Each startup app", T.tertiary);
+    int on = 0; for (auto& a : list) on += a.enabled;
+    g.text(std::to_wstring(on) + L" of " + std::to_wstring(list.size()) + L" start with Windows. Same switches as Task Manager, they take effect at the next sign-in.", cr.x + 22, cr.y + 58, 12.5f, T.textFaint, TW_MED, cr.w - 44);
+    float y = cr.y + 92;
+    if (list.empty()) { g.text(L"Nothing starts with Windows.", cr.x + 22, y + 18, 14, T.textDim, TW_MED); return h; }
+    for (size_t i = 0; i < list.size(); i++) {
+        auto& a = list[i];
+        Rect row{ cr.x + 12, y, cr.w - 24, rowH };
+        if (i) g.fill({ row.x + 56, row.y, row.w - 68, 1 }, withA(T.outline, 0.35f));
+        iconBlob(row.x + 30, row.y + rowH / 2, 36, a.enabled ? "apps" : "block", a.enabled ? T.primaryC : T.surfHighest, a.enabled ? T.onPrimaryC : T.textFaint, 1, 0);
+        float tw = row.w - 64 - 90;
+        g.text(a.name, row.x + 58, row.y + 10, 14, a.enabled ? T.text : T.textDim, TW_BOLD, tw);
+        std::wstring sub = a.publisher.empty() ? a.command : a.publisher;
+        if (a.allUsers) sub += L" · " + tr(L"all users");
+        g.text(sub, row.x + 58, row.y + 31, 12, T.textFaint, TW_MED, tw);
+        u64 id = HID("startupApp", std::hash<std::wstring>()(a.approveKey + L"|" + a.valueName));
+        if (ui.toggle(id, row.r() - 64, row.y + (rowH - 32) / 2, a.enabled)) { if (startupSet(a, !a.enabled)) a.enabled = !a.enabled; at = nowSec(); }
+        y += rowH;
+    }
+    return h;
+}
+
 int recOption(const Tweak& t) {
     for (size_t i = 0; i < t.opts.size(); i++) if (t.opts[i].rec) return (int)i;
     if (t.id == "cpu.plan" || t.id == "gpu.nvprofile") return g_eng.mc.laptop ? 1 : 0;
@@ -130,7 +246,7 @@ float automationCard(int tab, const Rect& r) {
     Rect b{ r.r() - 210, r.y + (r.h - 48) / 2, 186, 48 };
     Col sav = ui.th.accent, savOn = ui.th.onAccent;
     ui.th.accent = app.th.onPrimaryC; ui.th.onAccent = app.th.primaryC;
-    if (ui.btnFilled(id, b, rec.empty() ? L"All set" : L"See " + std::to_wstring(rec.size()) + L" tweaks", rec.empty() ? "check" : "view_list", !rec.empty()))
+    if (ui.btnFilled(id, b, rec.empty() ? L"All set" : rec.size() == 1 ? std::wstring(L"See 1 tweak") : L"See " + std::to_wstring(rec.size()) + L" tweaks", rec.empty() ? "check" : "view_list", !rec.empty()))
         app.openPlan(L"Safe " + g_cat.tabs[tab].title + L" tweaks", rec);
     ui.th.accent = sav; ui.th.onAccent = savOn;
     return r.h;
@@ -176,17 +292,23 @@ void tabHero(int tab, const Rect& row) {
     if (gr.cols == 1) { b = { row.x, row.y + row.h + 16, row.w, row.h }; c = { row.x, row.y + (row.h + 16) * 2, row.w, row.h }; }
     wchar_t bf[96];
     const Theme& T = app.th;
+    Probe P;
+    if (id == "cpu" || id == "net" || id == "game") { g_probe.touch(); g_probe.snapshot(P); }
+    Sensors Z;
+    if (id == "gpu" || id == "game") g_sens.touchGpu();
+    if (id == "cpu" || id == "gpu" || id == "game") g_sens.snapshot(Z);
     if (id == "cpu") {
         swprintf(bf, 96, L"%.0f%%", S.cpu); graphCard(a, "memory", L"CPU load", bf, S.cpuName, S.hCpu, 100, T.accent, S.cpu / 100.f);
         std::vector<float> pc = S.perCore; if (pc.size() > 32) pc.resize(32);
         barsCard(b, "grid_view", L"Per-core usage", pc, {}, std::to_wstring(S.cores) + L" cores · " + std::to_wstring(S.threads) + L" threads", T.tertiary);
         swprintf(bf, 96, L"%.2f GHz", S.clockGHz);
-        infoCard(c, "speed", L"Clock & power", { {L"Current clock", bf}, {L"Base clock", std::to_wstring(S.baseMhz) + L" MHz"}, {L"Processes", std::to_wstring(S.procs)}, {L"Threads", std::to_wstring(S.thrds)}, {L"Uptime", fmtDur(S.uptimeSec)} }, T.accent);
+        infoCard(c, "speed", L"Clock & power", { {L"Current clock", bf}, {L"Base clock", std::to_wstring(S.baseMhz) + L" MHz"}, {L"Speed limit", cpuLimitText(Z)}, {L"Timer resolution", timerText(P)}, {L"Uptime", fmtDur(S.uptimeSec)} }, Z.cpuCause == CAUSE_HEAT ? T.warn : T.accent);
     } else if (id == "gpu") {
         swprintf(bf, 96, L"%.0f%%", S.gpu); graphCard(a, "developer_board", L"GPU load", bf, S.gpuName, S.hGpu, 100, T.accent, S.gpu / 100.f);
         swprintf(bf, 96, L"%.1f GB", S.vramUsedGB);
         ringCard(b, "memory_alt", L"Video memory", S.vramTotalGB > 0 ? S.vramUsedGB / (float)S.vramTotalGB : 0, bf, L"of " + fmtBytes(S.vramTotalGB * 1073741824.0) + L" dedicated memory in use", T.tertiary);
-        barsCard(c, "equalizer", L"GPU engines", { S.gpu3d, S.gpuCompute, S.gpuCopy, S.gpuVideo }, { L"3D", L"Compute", L"Copy", L"Video" }, L"Load per engine", T.accent);
+        if (Z.gpuOk || !Z.gpuTried) gpuTempCard(c, Z);
+        else barsCard(c, "equalizer", L"GPU engines", { S.gpu3d, S.gpuCompute, S.gpuCopy, S.gpuVideo }, { L"3D", L"Compute", L"Copy", L"Video" }, L"Load per engine", T.accent);
     } else if (id == "mem") {
         swprintf(bf, 96, L"%.0f%%", S.ram); graphCard(a, "memory_alt", L"Memory in use", bf, L"of " + fmtBytes(S.ramTotalGB * 1073741824.0), S.hRam, 100, T.accent, S.ram / 100.f);
         swprintf(bf, 96, L"%.1f GB", S.ramUsedGB);
@@ -198,13 +320,13 @@ void tabHero(int tab, const Rect& row) {
         ringCard(b, "storage", L"System drive", S.diskPct / 100.f, bf, fmtBytes(S.diskFreeGB * 1073741824.0) + L" free of " + fmtBytes(S.diskTotalGB * 1073741824.0), T.tertiary);
         infoCard(c, "cleaning_services", L"Space", { {L"Free", fmtBytes(S.diskFreeGB * 1073741824.0)}, {L"Total", fmtBytes(S.diskTotalGB * 1073741824.0)}, {L"Used", fmtBytes((S.diskTotalGB - S.diskFreeGB) * 1073741824.0)} }, T.accent);
     } else if (id == "net") {
-        netCard(a);
-        graphCard(b, "download", L"Download", fmtBytes(S.netDown) + L"/s", L"Last 90 seconds", S.hDown, S.hDown.maxv() * 1.15f + 1024, T.accent);
-        graphCard(c, "upload", L"Upload", fmtBytes(S.netUp) + L"/s", L"Last 90 seconds", S.hUp, S.hUp.maxv() * 1.15f + 1024, T.tertiary);
+        latencyCard(a, P);
+        if (P.wifi || P.wifiDenied) wifiCard(b, P); else linkCard(b, P);
+        netCard(c);
     } else if (id == "game") {
-        swprintf(bf, 96, L"%.0f%%", S.cpu); graphCard(a, "memory", L"CPU", bf, L"Load while you play", S.hCpu, 100, T.accent, S.cpu / 100.f);
-        swprintf(bf, 96, L"%.0f%%", S.gpu); graphCard(b, "developer_board", L"GPU", bf, L"Load while you play", S.hGpu, 100, T.tertiary, S.gpu / 100.f);
-        int t = g_cat.find("cpu.timerres"); std::wstring tr = t >= 0 && g_cat.tweaks[t].state > 0 ? g_cat.tweaks[t].opts[g_cat.tweaks[t].state].label : L"Windows default";
+        swprintf(bf, 96, L"%.0f%%", S.cpu); graphCard(a, "memory", L"CPU", bf, Z.cpuKnown ? cpuLimitText(Z) : std::wstring(L"Load while you play"), S.hCpu, 100, Z.cpuCause == CAUSE_HEAT ? T.warn : T.accent, S.cpu / 100.f);
+        swprintf(bf, 96, L"%.0f%%", S.gpu); graphCard(b, "developer_board", L"GPU", bf, Z.gpuOk ? gpuLine(Z, false) : std::wstring(L"Load while you play"), S.hGpu, 100, Z.gpuCause == CAUSE_HEAT ? T.warn : T.tertiary, S.gpu / 100.f);
+        std::wstring tr = timerText(P);
         int gm = g_cat.find("game.mode"), dvr = g_cat.find("game.dvr"), fso = g_cat.find("game.fso");
         auto onoff = [](int i, const wchar_t* a2, const wchar_t* b2) { return i >= 0 && g_cat.tweaks[i].state == 1 ? std::wstring(a2) : std::wstring(b2); };
         infoCard(c, "sports_esports", L"Game setup", { {L"Timer resolution", tr}, {L"Game Mode", onoff(gm, L"On", L"Windows default")}, {L"Background recording", onoff(dvr, L"Off", L"On")}, {L"Fullscreen optimizations", onoff(fso, L"Off", L"On")} }, T.accent);

@@ -1,0 +1,109 @@
+@tab.apps	App
+@sub.apps.services	Servizi e preset
+@win.svcpreset.name	Preset dei servizi
+@win.svcpreset.desc	Disattiva i servizi di Windows che non usi. Leggero ferma solo telemetria e diagnostica. Bilanciato ferma anche i servizi vecchi, remoti, di sincronizzazione e di realtà mista. Estremo ferma anche gestione remota, rilevamento della rete, backup, smart card, porte legacy e sincronizzazione per utente, ma mantiene tutto ciò su cui si basa un PC normale (appunti, notifiche, Start, associazione Bluetooth, BitLocker, montaggio ISO, condivisione file, VPN, acquisizione schermo), quindi resta stabile. Predefinito ripristina i tipi di avvio di Windows.
+@win.svcpreset.opt.default	Predefinito di Windows
+@win.svcpreset.opt.light	Leggero
+@win.svcpreset.opt.balanced	Bilanciato
+@win.svcpreset.opt.extreme	Estremo
+@win.sysmain.name	Servizio SysMain disattivato
+@win.sysmain.desc	Ferma il servizio SysMain (Superfetch) che precarica le app in memoria. Da usare con Memoria > Prefetch e SysMain.
+@win.searchsvc.name	Servizio di indicizzazione della ricerca disattivato
+@win.searchsvc.desc	Ferma l'indicizzatore di Windows Search. La ricerca funziona ancora ma è più lenta, perché non c'è niente di indicizzato.
+@win.camerasvc.name	Servizio fotocamera disattivato
+@win.camerasvc.desc	Disattiva il frame server della fotocamera di Windows. Le webcam smettono di funzionare in tutte le app finché non lo riattivi.
+@win.diagtrack.name	Servizio di telemetria disattivato
+@win.diagtrack.desc	Ferma il servizio Esperienze utente connesse e telemetria e il servizio push WAP che lo alimenta.
+@win.rdp.name	Desktop remoto disattivato
+@win.rdp.desc	Disattiva Desktop remoto, i suoi driver di reindirizzamento e Gestione remota di Windows, così nessuno può collegarsi a questo PC da remoto.
+@win.hyperv.name	Hyper-V disattivato
+@win.hyperv.desc	Disattiva l'hypervisor e i servizi guest e host di Hyper-V. WSL2, Sandbox di Windows, app Android e macchine virtuali smettono di funzionare finché non lo riattivi.
+@win.phone.name	Servizi di telefonia disattivati
+@win.phone.desc	Disattiva il servizio telefono e il fuso orario automatico dalle reti mobili. Solo per PC senza SIM.
+@win.bits.name	Servizio di trasferimento in background disattivato
+@win.bits.desc	Disattiva BITS. I download di Windows Update e dello Store si fermano, quindi usalo solo insieme a Windows Update disattivato.
+@sub.apps.startup	App all'avvio
+@apps.startupoff.name	App all'avvio disattivate
+@apps.startupoff.desc	Disattiva tutte le app che partono con Windows (lo stesso interruttore della pagina App di avvio di Gestione attività), così parte solo quello che apri tu. Sicurezza di Windows, audio e touchpad restano. Riattivandolo, ogni app torna allo stato precedente.
+@apps.discordboot.name	Discord all'avvio disattivato
+@apps.discordboot.desc	Impedisce a Discord di partire con Windows. Aprilo tu quando ti serve.
+@sub.apps.remove	Rimuovi app
+@apps.debloat.name	App preinstallate
+@apps.debloat.desc	Scegli i gruppi di app preinstallate da disinstallare per tutti gli utenti. Le app rimosse vengono anche deprovisionate, così i nuovi account e gli aggiornamenti delle funzionalità non le riportano. Puoi reinstallarle tutte dallo Store.
+@apps.debloat.opt.msextras	Extra di Microsoft
+@apps.debloat.opt.office	Office, Outlook e Posta
+@apps.debloat.opt.phone	Collegamento al telefono e Cross Device
+@apps.debloat.opt.widgets	Piattaforma dei widget
+@apps.debloat.opt.thirdparty	Giochi, streaming e social
+@apps.debloat.opt.oem	App del produttore del PC
+@apps.debloat.opt.system	Extra di sistema nascosti
+@apps.debloat.opt.copilot	Copilot e app di IA
+@apps.debloat.opt.teams	Teams
+@apps.debloat.opt.paint	Paint
+@apps.debloat.opt.photos	Foto
+@apps.debloat.opt.camera	Fotocamera
+@apps.debloat.opt.alarms	Orologio
+@apps.debloat.opt.maps	Mappe
+@apps.debloat.opt.calc	Calcolatrice
+@apps.debloat.opt.notepad	Blocco note
+@apps.debloat.opt.snip	Strumento di cattura
+@apps.debloat.opt.terminal	Terminale
+@apps.debloat.opt.wsl	Sottosistema Windows per Linux
+@apps.debloat.opt.wallet	Servizio Portafoglio
+@apps.store.name	Rimuovi Microsoft Store
+@apps.store.desc	Rimuove Microsoft Store, gli acquisti dello Store e l'app Backup di Windows, blocca lo Store tramite criteri e ferma i suoi servizi di installazione e licenze. Le app dello Store che hai già funzionano finché non serve un aggiornamento. Disattivandolo lo Store viene sbloccato, ma devi reinstallarlo con winget o wsreset.
+@apps.stepsrec.name	Rimuovi Registrazione azioni utente
+@apps.stepsrec.desc	Rimuove la vecchia funzionalità Registrazione azioni utente (psr.exe), che Windows sta comunque eliminando.
+@apps.a11ytools.name	Strumenti di accessibilità disattivati
+@apps.a11ytools.desc	Disattiva Assistente vocale, Lente di ingrandimento, Tastiera su schermo, Accesso vocale e Sottotitoli in tempo reale rinominando i loro programmi. Solo per PC dove nessuno ne ha bisogno; disattivandolo vengono ripristinati.
+@sub.apps.onedrive	OneDrive
+@apps.onedrive.name	Rimuovi OneDrive
+@apps.onedrive.desc	Prima sposta Desktop, Documenti, Immagini, Musica e Video fuori da OneDrive e di nuovo nel tuo profilo, poi disinstalla OneDrive, rimuove le sue attività, le radici di sincronizzazione, la voce in Esplora file e gli elementi all'avvio, e lo blocca tramite criteri. I file che sono solo nel cloud non vengono scaricati, quindi assicurati prima che siano sincronizzati.
+@sub.apps.xbox	Xbox e Game Bar
+@apps.xbox.name	Rimuovi le app Xbox
+@apps.xbox.desc	Rimuove l'app Xbox, Game Pass, Xbox Live, il provider di identità e i Gaming Services, disattiva i servizi Xbox e ferma i popup "serve un'app per ms-gamebar". I giochi dell'app Xbox o di Game Pass smettono di funzionare; Steam e gli altri launcher non vengono toccati.
+@apps.gamebar.name	Rimuovi la Game Bar
+@apps.gamebar.desc	Rimuove l'overlay della Game Bar e ne blocca l'avvio. Win+G, la chat di gruppo Xbox nell'overlay e i widget delle prestazioni della Game Bar smettono di funzionare.
+@sub.apps.cleaners	Pulizia delle app
+@apps.steamcache.name	Cache web di Steam
+@apps.steamcache.desc	Chiude Steam e svuota le sue cache web e HTML, il che sistema uno Store di Steam lento o vuoto.
+@sub.apps.install	Installa
+@apps.runtimes.name	Runtime Visual C++ e DirectX
+@apps.runtimes.desc	Installa tutti i redistribuibili Visual C++ dal 2005 all'ultimo, il runtime DirectX e il runtime desktop di .NET 8, che servono a giochi e strumenti più vecchi. Arrivano da Microsoft tramite winget, il gestore di pacchetti di Windows.
+@apps.openshell.name	Menu Start Open-Shell
+@apps.openshell.desc	Installa Open-Shell tramite winget e lo configura con un menu Start classico, pulito e scuro, senza ricerca web, senza tracciamento dei programmi recenti e senza controllo degli aggiornamenti.
+@apps.browser.name	Installa un browser
+@apps.browser.desc	Installa l'ultima versione tramite winget e imposta i criteri sulla privacy: niente telemetria, niente contenuti sponsorizzati, uBlock Origin proposto al primo avvio.
+@apps.browser.opt.firefox	Firefox
+@apps.browser.opt.brave	Brave
+@apps.browser.opt.chrome	Chrome
+@sub.apps.store	App dello Store
+@apps.inboxinstall.name	Installazione automatica delle app di sistema disattivata
+@apps.inboxinstall.desc	Impedisce a Windows Update di installare da solo il nuovo Outlook, Dev Home e Collegamento al telefono (Cross Device) dopo l'installazione o gli aggiornamenti.
+@apps.archive.name	Archiviazione automatica delle app disattivata
+@apps.archive.desc	Impedisce a Windows di archiviare le app dello Store che non apri da un po', cosa che rimuove i loro file finché non le riavvii.
+@sub.apps.ai	Copilot e IA
+@apps.copilot.name	Copilot disattivato
+@apps.copilot.desc	Disattiva Windows Copilot tramite criteri.
+@apps.recall.name	Recall e azioni IA disattivati
+@apps.recall.desc	Rimuove la funzionalità Recall e disattiva le istantanee, Click to Do, l'agente delle Impostazioni, la pagina IA nelle Impostazioni, l'accesso delle app ai modelli di IA di sistema e gli strumenti di IA in Paint, Foto e Blocco note.
+@sub.apps.teams	Teams e chat
+@apps.chatinstall.name	Installazione automatica di Teams disattivata
+@apps.chatinstall.desc	Impedisce a Windows di installare da solo l'app Teams (Chat) per uso personale.
+@apps.teamsoffice.name	Rimuovi Teams per Office
+@apps.teamsoffice.desc	Disinstalla Teams Machine-Wide Installer e il componente aggiuntivo per le riunioni, rimuove le loro attività di aggiornamento, impedisce a Office di reinstallare Teams e disattiva il componente aggiuntivo di Teams in Outlook.
+@sub.apps.maps	Mappe
+@apps.maps.name	Aggiornamento automatico delle mappe offline disattivato
+@apps.maps.desc	Impedisce a Windows di scaricare in background gli aggiornamenti delle mappe offline.
+@sub.apps.edge	Microsoft Edge
+@apps.edgeupd.name	Installazione automatica di Edge disattivata
+@apps.edgeupd.desc	Impedisce a Edge Update di installare o aggiornare Edge da solo e di creare collegamenti sul desktop.
+@apps.edgeremove.name	Rimuovi Microsoft Edge
+@apps.edgeremove.desc	Disinstalla Edge ed Edge Update, rimuove i loro servizi, attività, collegamenti, gestori di protocollo e voci all'avvio, e blocca le reinstallazioni. Il runtime WebView2 che serve ad altre app resta. Anche la cartella del tuo profilo di Edge resta. Installa prima un altro browser.
+@apps.edgedebloat.name	Pulizia di Edge
+@apps.edgedebloat.desc	Se tieni Edge: niente avvio rapido, barra laterale, assistente agli acquisti, Rewards, Scopri, suggerimenti di ricerca, widget web, tour iniziale o richieste di diventare il browser predefinito, e niente invio di dati di sincronizzazione o personalizzazione.
+@apps.edgeai.name	Copilot e barra laterale di Edge disattivati
+@apps.edgeai.desc	Disattiva la barra laterale di Copilot, la condivisione del contesto della pagina con Copilot, la ricerca nella cronologia con l'IA, la scrittura in linea e il modello di IA locale in Microsoft Edge.
+@sub.apps.chrome	Google Chrome
+@apps.chromeclean.name	Pulizia di Chrome
+@apps.chromeclean.desc	Se usi Google Chrome: niente report di utilizzo o arresti anomali, niente argomenti pubblicitari o misurazione degli annunci di Privacy Sandbox, niente schede promozionali, niente esecuzione in background dopo la chiusura, Risparmio memoria attivo e nessun download del modello di IA sul dispositivo. Finché è attivo, Chrome mostra "Gestito dalla tua organizzazione".

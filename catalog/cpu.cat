@@ -362,9 +362,9 @@ tweak cpu.procmit | policy | risk3 reboot
   R     CC\Session Manager | ProtectionMode | d:0 | d:1
   MITOFF
 
-tweak cpu.dep | memory | reboot
+tweak cpu.dep | memory | reboot risk2
   name  Data Execution Prevention
-  desc  Choose how widely DEP blocks code from running in data memory. Opt-in protects Windows itself and is what most gaming tweaks use; Always on is the safest; Always off can fix very old games but is unsafe.
+  desc  Choose how widely DEP blocks code from running in data memory. Opt-in protects Windows itself and is what most gaming tweaks use; Always on is the safest; Always off can fix very old games but is unsafe, and some anti-cheats refuse to run with it.
   opt   optin | Opt-in
   BCD   /set nx OptIn
   opt   on | Always on

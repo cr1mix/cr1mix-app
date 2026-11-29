@@ -1,0 +1,566 @@
+Home	Home
+AI	IA
+Advanced	Avanzato
+Caution	Attenzione
+Safe	Sicuro
+Restart	Riavvio
+Sign out	Disconnetti
+One-time	Una tantum
+Apply	Applica
+Apply anyway	Applica comunque
+Remove	Rimuovi
+Run	Esegui
+Cancel	Annulla
+Update	Aggiorna
+Updating…	Aggiornamento…
+Update available	Aggiornamento disponibile
+Update to {0}?	Aggiornare a {0}?
+Wait for the current change to finish	Aspetta che finisca la modifica in corso
+Please wait, changes are still being applied	Attendi, le modifiche sono ancora in corso
+Everything here is already applied	Qui è già tutto applicato
+{0}, so this tweak is not available	{0}, quindi questo tweak non è disponibile
+{0}. It may not help on this PC. Apply anyway?	{0}. Potrebbe non servire su questo PC. Applicare comunque?
+This is an advanced change. Everything cr1mix app changes is saved, so you can switch it back later.	Questa è una modifica avanzata. Tutto ciò che cr1mix app cambia viene salvato, quindi potrai ripristinarlo in seguito.
+These will be removed for every user:	Verranno rimossi per tutti gli utenti:
+Apps can be installed again from the Microsoft Store.	Le app si possono reinstallare dal Microsoft Store.
+{0} tweaks will be applied.	Verranno applicati {0} tweak.
+1 tweak will be applied.	Verrà applicato 1 tweak.
+{0} of them are advanced.	{0} sono avanzati.
+Every change is saved, so each one can be switched back on its own later.	Ogni modifica viene salvata, quindi potrai ripristinarle una per una in seguito.
+A restore point is created first.	Prima viene creato un punto di ripristino.
+Needs an NVIDIA GPU	Serve una GPU NVIDIA
+Needs an AMD GPU	Serve una GPU AMD
+Meant for desktops	Pensato per i desktop
+Meant for laptops	Pensato per i portatili
+Needs 12 GB of RAM	Servono 12 GB di RAM
+Needs 4 GB of RAM	Servono 4 GB di RAM
+The built-in tweak catalog could not be loaded.	Non è stato possibile caricare il catalogo dei tweak integrato.
+Reading your current settings	Lettura delle impostazioni attuali
+Ready	Pronto
+Welcome to cr1mix app	Benvenuto in cr1mix app
+Sign in with Discord to show your profile on Home	Accedi con Discord per mostrare il tuo profilo nella Home
+Loading your profile…	Caricamento del profilo…
+Finish signing in in your browser…	Completa l'accesso nel browser…
+Looking for the Discord app…	Ricerca dell'app Discord…
+Continue with Discord	Continua con Discord
+Continue without signing in	Continua senza accedere
+Network	Rete
+Safe {0} tweaks	Tweak sicuri: {0}
+Everything safe in {0} is already applied.	Tutto ciò che è sicuro in {0} è già applicato.
+{0} safe tweaks for this PC. Advanced ones are never included. Open the list to check each one before anything changes.	{0} tweak sicuri per questo PC. Quelli avanzati non sono mai inclusi. Apri l'elenco per controllarli uno per uno prima che cambi qualcosa.
+1 safe tweak for this PC. Advanced ones are never included. Open the list to check each one before anything changes.	1 tweak sicuro per questo PC. Quelli avanzati non sono mai inclusi. Apri l'elenco per controllarlo prima che cambi qualcosa.
+All set	Tutto fatto
+See {0} tweaks	Vedi {0} tweak
+Services	Servizi
+of {0} installed · preset: {1}	su {0} installati · preset: {1}
+Customize presets	Personalizza i preset
+CPU load	Carico CPU
+Per-core usage	Utilizzo per core
+{0} cores · {1} threads	{0} core · {1} thread
+Clock & power	Frequenza e alimentazione
+Current clock	Frequenza attuale
+Base clock	Frequenza base
+{0} MHz	{0} MHz
+Processes	Processi
+Threads	Thread
+Uptime	Tempo di attività
+GPU load	Carico GPU
+Video memory	Memoria video
+of {0} dedicated memory in use	di {0} di memoria dedicata in uso
+GPU engines	Motori GPU
+Compute	Calcolo
+Copy	Copia
+Video	Video
+Load per engine	Carico per motore
+Memory in use	Memoria in uso
+of {0}	di {0}
+Used now	In uso ora
+Free: {0}	Libera: {0}
+System	Sistema
+Handles	Handle
+Installed	Installata
+Disk activity	Attività del disco
+System drive	Unità di sistema
+{0} free of {1}	{0} liberi su {1}
+Space	Spazio
+Free	Libero
+Total	Totale
+Used	Usato
+Download	Download
+Upload	Upload
+Last 90 seconds	Ultimi 90 secondi
+Load while you play	Carico mentre giochi
+Windows default	Predefinito di Windows
+Game setup	Configurazione di gioco
+Timer resolution	Risoluzione del timer
+Game Mode	Modalità gioco
+On	Attivo
+Off	Disattivato
+Background recording	Registrazione in background
+Fullscreen optimizations	Ottimizzazioni schermo intero
+{0} tweaks	Tweak: {0}
+Applied in this category. Each one can be switched back on its own.	Applicati in questa categoria. Ognuno si può ripristinare singolarmente.
+This PC	Questo PC
+Windows build	Build di Windows
+Type	Tipo
+Laptop	Portatile
+Desktop	Desktop
+Memory	Memoria
+By section	Per sezione
+First {0} of {1} sections	Prime {0} sezioni su {1}
+{0} sections	{0} sezioni
+Virtual machine	Macchina virtuale
+Yes	Sì
+No	No
+Good night, {0}	Buonanotte, {0}
+Good morning, {0}	Buongiorno, {0}
+Good afternoon, {0}	Buon pomeriggio, {0}
+Good evening, {0}	Buonasera, {0}
+Never	Mai
+Just now	Proprio ora
+just now	proprio ora
+{0} min ago	{0} min fa
+{0} h ago	{0} h fa
+1 day ago	1 giorno fa
+{0} days ago	{0} giorni fa
+{0} d ago	{0} g fa
+{0}h {1}m	{0} h {1} min
+{0}d {1}h	{0} g {1} h
+{0}m	{0} min
+WELCOME BACK	BENTORNATO
+Windows build {0}	Build di Windows {0}
+{0} RAM	{0} di RAM
+Up {0}	Attivo da {0}
+Safe tweaks	Tweak sicuri
+1 tweak applied	1 tweak applicato
+{0} tweaks applied	{0} tweak applicati
+See safe tweaks	Vedi i tweak sicuri
+Processor	Processore
+Graphics	Grafica
+{0} GB of {1} GB	{0} GB di {1} GB
+Restore point	Punto di ripristino
+Last: {0}	Ultimo: {0}
+Create	Crea
+cr1mix app restore point	Punto di ripristino di cr1mix app
+Restore point created	Punto di ripristino creato
+Windows did not create a restore point. System Restore may be off for this drive.	Windows non ha creato un punto di ripristino. Ripristino configurazione di sistema potrebbe essere disattivato per questa unità.
+Auto	Auto
+A restore point is made before every change	Prima di ogni modifica viene creato un punto di ripristino
+Automatic restore points off	Punti di ripristino automatici disattivati
+Create a restore point automatically before every change	Crea automaticamente un punto di ripristino prima di ogni modifica
+Registry backup	Backup del registro
+Back up	Esegui backup
+Saved in {0}	Salvato in {0}
+Open the backup folder	Apri la cartella del backup
+Quick setup	Configurazione rapida
+Pick what to keep, then apply	Scegli cosa tenere, poi applica
+Start	Inizia
+Answer what you want, then check the list before anything changes.	Rispondi come preferisci, poi controlla l'elenco prima che cambi qualcosa.
+What is this PC for?	A cosa serve questo PC?
+Gaming adds the latency, priority and input tweaks. Everyday skips the Gaming category.	Gaming aggiunge i tweak di latenza, priorità e input. Uso quotidiano salta la categoria Gaming.
+Gaming	Gaming
+Everyday	Uso quotidiano
+Both	Entrambi
+Security & updates	Sicurezza e aggiornamenti
+Microsoft Defender	Microsoft Defender
+Disable can be switched back later. Remove is permanent. Turn off Tamper Protection in Windows Security first.	Disattiva si può annullare in seguito. Rimuovi è permanente. Prima disattiva la Protezione da manomissioni in Sicurezza di Windows.
+Keep	Mantieni
+Disable	Disattiva
+Windows Update	Windows Update
+Manual asks before downloading and keeps your own drivers. Off stops updates completely.	Manuale chiede prima di scaricare e mantiene i tuoi driver. Disattivato ferma del tutto gli aggiornamenti.
+Automatic	Automatico
+Manual	Manuale
+Security mitigations & virtualization	Mitigazioni di sicurezza e virtualizzazione
+VBS, memory integrity and exploit protection. Off gives a few FPS, but some anti-cheats will not start.	VBS, integrità della memoria e protezione dagli exploit. Disattivato dà qualche FPS in più, ma alcuni anti-cheat non partono.
+Spectre & Meltdown fixes	Correzioni Spectre e Meltdown
+Off helps CPU-bound games a little, mostly on older Intel CPUs, at the cost of security.	Disattivato aiuta un po' i giochi limitati dalla CPU, soprattutto sulle CPU Intel più vecchie, a scapito della sicurezza.
+Apps to remove	App da rimuovere
+Selected apps are removed. Untick anything you use.	Le app selezionate vengono rimosse. Togli la spunta a quelle che usi.
+Preinstalled bloat	App inutili preinstallate
+Microsoft Edge	Microsoft Edge
+OneDrive	OneDrive
+Teams	Teams
+Xbox apps	App Xbox
+Game Bar	Game Bar
+Microsoft Store	Microsoft Store
+Paint	Paint
+Photos	Foto
+Camera	Fotocamera
+Snipping Tool	Strumento di cattura
+Maps	Mappe
+Clock	Orologio
+Calculator	Calcolatrice
+Notepad	Blocco note
+Terminal	Terminale
+Accessibility tools	Strumenti di accessibilità
+Copilot & Windows AI	Copilot e IA di Windows
+Copilot, Recall, Click to Do, AI in Paint, Photos, Notepad and Edge.	Copilot, Recall, Click to Do, IA in Paint, Foto, Blocco note ed Edge.
+Hardware you do not use	Hardware che non usi
+Selected features are turned off. Wi-Fi, Bluetooth and printing are never touched unless you pick them here.	Le funzioni selezionate vengono disattivate. Wi-Fi, Bluetooth e stampa non vengono mai toccati se non li scegli qui.
+Printing	Stampa
+Bluetooth	Bluetooth
+Wi-Fi	Wi-Fi
+Look	Aspetto
+Only what you select here is changed. Nothing else in Look is touched.	Cambia solo quello che selezioni qui. Il resto di Aspetto non viene toccato.
+Classic right-click menu	Menu del tasto destro classico
+Dark mode	Modalità scura
+No widgets & news	Niente widget e notizie
+Clean taskbar	Barra delle applicazioni pulita
+Clean Start menu	Menu Start pulito
+File extensions & tidy menus	Estensioni dei file e menu ordinati
+Taskbar on the left	Barra delle applicazioni a sinistra
+Small taskbar	Barra delle applicazioni piccola
+No transparency	Niente trasparenza
+Open-Shell Start menu	Menu Start Open-Shell
+Hibernation & background recording	Ibernazione e registrazione in background
+Off turns off hibernation (frees disk space the size of your RAM) and Game DVR background recording.	Disattivato spegne l'ibernazione (libera spazio su disco pari alla RAM) e la registrazione in background di Game DVR.
+Performance	Prestazioni
+CPU & power tuning	Ottimizzazione CPU e alimentazione
+Maximum uses the cr1mix app power plan with every core unparked. Lighter keeps Windows Balanced, best for laptops on battery.	Massimo usa il piano energetico di cr1mix app con tutti i core attivi. Leggero mantiene Bilanciato di Windows, meglio per i portatili a batteria.
+Maximum	Massimo
+Lighter	Leggero
+Service preset	Preset dei servizi
+Light only stops telemetry. Balanced is the safe daily set. Extreme also stops sharing, sync and remote services you rarely need.	Leggero ferma solo la telemetria. Bilanciato è il set sicuro per tutti i giorni. Estremo ferma anche condivisione, sincronizzazione e servizi remoti che servono di rado.
+Balanced	Bilanciato
+Extreme	Estremo
+Background maintenance tasks	Attività di manutenzione in background
+Disable stops the nightly maintenance window and the diagnostic tasks.	Disattiva ferma la finestra di manutenzione notturna e le attività di diagnostica.
+Windows Search	Windows Search
+Disable removes the search engine, so Start search stops working. Use it with Open-Shell.	Disattiva rimuove il motore di ricerca, quindi la ricerca in Start smette di funzionare. Usalo con Open-Shell.
+MSI interrupt mode	Modalità interrupt MSI
+Message-signaled interrupts for GPU, network and NVMe. Lower latency on most hardware.	Interrupt message-signaled per GPU, rete e NVMe. Latenza più bassa sulla maggior parte dell'hardware.
+Privacy	Privacy
+Telemetry & data collection	Telemetria e raccolta dati
+Block turns off diagnostic data, error reports, ads and tracking and blocks the telemetry service.	Blocca disattiva dati di diagnostica, report degli errori, pubblicità e tracciamento e blocca il servizio di telemetria.
+Block	Blocca
+Privacy hardening	Rafforzamento della privacy
+Maximum also turns off every remaining privacy switch that has no side effects.	Massimo disattiva anche tutti gli altri interruttori della privacy senza effetti collaterali.
+Standard	Standard
+Install	Installa
+Visual C++ & DirectX runtimes	Runtime Visual C++ e DirectX
+Every redistributable older games and tools need, straight from Microsoft.	Tutti i redistribuibili che servono a giochi e strumenti più vecchi, direttamente da Microsoft.
+Skip	Salta
+Web browser	Browser web
+Downloaded from the official site with privacy settings and uBlock Origin. Pick one before removing Edge.	Scaricato dal sito ufficiale con impostazioni per la privacy e uBlock Origin. Scegline uno prima di rimuovere Edge.
+None	Nessuno
+Precompile .NET now	Precompila .NET ora
+Runs NGEN once, which can take up to 30 minutes. Windows otherwise does it on its own in the background.	Esegue NGEN una volta, il che può richiedere fino a 30 minuti. Altrimenti Windows lo fa da solo in background.
+Review	Controlla
+{0} changes. Open the list to see every one before it is applied.	{0} modifiche. Apri l'elenco per vederle tutte prima che vengano applicate.
+{0} changes	{0} modifiche
+Settings	Impostazioni
+Make cr1mix app look and behave the way you like	Fai sì che cr1mix app abbia l'aspetto e il comportamento che preferisci
+Appearance	Aspetto
+Language	Lingua
+English, Italiano or Русский	English, Italiano o Русский
+Theme	Tema
+Dark, light or follow Windows	Scuro, chiaro o come Windows
+Dark	Scuro
+Light	Chiaro
+Accent	Colore principale
+Every surface is tinted by this colour	Ogni superficie è tinta con questo colore
+Transparency	Trasparenza
+How much of the blurred desktop shows through	Quanto si vede del desktop sfocato dietro la finestra
+Animations	Animazioni
+Springy transitions and moving shapes	Transizioni elastiche e forme in movimento
+Safety	Sicurezza
+Restore point before changes	Punto di ripristino prima delle modifiche
+Windows restore point before each batch of changes	Punto di ripristino di Windows prima di ogni gruppo di modifiche
+Undo everything	Annulla tutto
+Switch back every tweak cr1mix app applied, using the saved values	Ripristina tutti i tweak applicati da cr1mix app usando i valori salvati
+Undo all	Annulla tutto
+Nothing to undo	Niente da annullare
+Undo everything?	Annullare tutto?
+{0} tweaks go back to the values they had before cr1mix app changed them. Removed apps are not reinstalled.	{0} tweak tornano ai valori che avevano prima che cr1mix app li cambiasse. Le app rimosse non vengono reinstallate.
+Account	Account
+Signed in with Discord	Accesso effettuato con Discord
+Finish signing in in the browser window that opened	Completa l'accesso nella finestra del browser che si è aperta
+Sign in to show your Discord profile on Home	Accedi per mostrare il tuo profilo Discord nella Home
+Not signed in	Accesso non effettuato
+Try again	Riprova
+Sign in	Accedi
+Updates	Aggiornamenti
+Checking the website…	Controllo del sito…
+You have the latest version ({0})	Hai l'ultima versione ({0})
+Version {0} is available	È disponibile la versione {0}
+Downloading version {0}…	Download della versione {0}…
+Installing version {0}…	Installazione della versione {0}…
+Could not check right now. Try again later	Impossibile controllare ora. Riprova più tardi
+Updates come from the official cr1mix app releases	Gli aggiornamenti arrivano dalle release ufficiali di cr1mix app
+App updates	Aggiornamenti dell'app
+Check now	Controlla ora
+About	Informazioni
+Version {0} · Windows, tuned your way	Versione {0} · Windows, regolato a modo tuo
+Made by	Creato da
+Finished with warnings	Completato con avvisi
+All done	Tutto fatto
+{0} applied	{0} applicati
+{0} applied · {1} with warnings	{0} applicati · {1} con avvisi
+{0} applied · restart to finish	{0} applicati · riavvia per completare
+{0} applied · {1} with warnings · restart to finish	{0} applicati · {1} con avvisi · riavvia per completare
+Restart now?	Riavviare ora?
+Save your work first. cr1mix app finishes the changes that need a restart.	Salva prima il tuo lavoro. cr1mix app completa le modifiche che richiedono un riavvio.
+AI preset	Preset IA
+AI agrees	L'IA è d'accordo
+AI pick	Scelta IA
+{0}/{1} removed	{0}/{1} rimossi
+Choose	Scegli
+Applied	Applicato
+Not applied	Non applicato
+Not set	Non impostato
+Pick what to remove	Scegli cosa rimuovere
+Runs once	Viene eseguito una volta
+Choose one, runs once	Scegline uno, viene eseguito una volta
+The AI made a custom version: {0}	L'IA ha creato una versione personalizzata: {0}
+The AI made a custom version: {0} and {1} more	L'IA ha creato una versione personalizzata: {0} e altre {1}
+Applied · AI preset	Applicato · preset IA
+Not applied · AI preset	Non applicato · preset IA
+AI:	IA:
+{0} · AI agrees	{0} · l'IA è d'accordo
+{0} tweaks · {1} applied	{0} tweak · {1} applicati
+1 AI pick here · Review	1 scelta IA qui · Controlla
+{0} AI picks here · Review	{0} scelte IA qui · Controlla
+Search all tweaks	Cerca in tutti i tweak
+{0} of {1} on	{0} di {1} attivi
+In other categories	In altre categorie
+{0} found	{0} trovati
+{0} found, showing 24	{0} trovati, ne mostro 24
+Nothing here matches "{0}"	Nessun risultato per "{0}"
+Customize the presets	Personalizza i preset
+Every service a preset changes is listed here. Untick one to keep it exactly as it is. Your choices count for every preset and for Quick setup too.	Qui c'è ogni servizio che un preset modifica. Togli la spunta per lasciarlo esattamente com'è. Le tue scelte valgono per tutti i preset e anche per la Configurazione rapida.
+{0} services change · {1} kept	{0} servizi cambiano · {1} mantenuti
+Change all	Cambia tutti
+Kept	Mantenuto
+Disabled	Disattivato
+{0} · not on this PC	{0} · non presente su questo PC
+Apply {0} again	Applica di nuovo {0}
+Use {0}	Usa {0}
+Applying again first restores the previous start types, then applies the preset with your changes.	Applicandolo di nuovo, prima vengono ripristinati i tipi di avvio precedenti, poi il preset viene applicato con le tue modifiche.
+AI pick: {0}	Scelta IA: {0}
+The AI agrees with your setting	L'IA è d'accordo con la tua impostazione
+Remove AI pick	Rimuovi la scelta IA
+What the AI changed	Cosa ha cambiato l'IA
+Show the original	Mostra l'originale
+Delete preset	Elimina il preset
+AI version: {0}	Versione IA: {0}
+Open	Apri
+Your previous values are saved, switch it off to restore them	I valori precedenti sono salvati, disattivalo per ripristinarli
+Switch it on to apply	Attivalo per applicarlo
+Recommended	Consigliato
+Restore previous	Ripristina precedente
+Removed	Rimosso
+Select apps	Seleziona le app
+Remove 1 group	Rimuovi 1 gruppo
+Remove {0} groups	Rimuovi {0} gruppi
+Install {0}	Installa {0}
+Run: {0}	Esegui: {0}
+Run now	Esegui ora
+What this changes	Cosa cambia
+Showing: {0}	Mostra: {0}
+… and {0} more	… e altri {0}
+Switching it off runs	Disattivandolo viene eseguito
+Set to {0}	Imposta su {0}
+Remove: {0}	Rimuovi: {0}
+Run once	Esegui una volta
+Run once: {0}	Esegui una volta: {0}
+{0} of {1} selected. Untick anything you want to skip.	{0} di {1} selezionati. Togli la spunta a quello che vuoi saltare.
+Select none	Deseleziona tutto
+Select all	Seleziona tutto
+Apply {0}	Applica {0}
+Nothing selected	Niente selezionato
+Connect your AI app	Collega la tua app di IA
+an AI app	un'app di IA
+The AI link could not start on this PC	Il collegamento con l'IA non si è avviato su questo PC
+Connected to {0}	Collegato a {0}
+Last used by {0} · {1}	Usato l'ultima volta da {0} · {1}
+Not connected yet	Non ancora collegato
+Works with any AI app that supports MCP. Pick yours to add cr1mix app to it. The AI can read this PC and select tweaks, but it cannot apply anything.	Funziona con qualsiasi app di IA che supporta MCP. Scegli la tua per aggiungerci cr1mix app. L'IA può leggere questo PC e selezionare i tweak, ma non può applicare niente.
+Added	Aggiunto
+Add	Aggiungi
+Not found	Non trovato
+Copy	Copia
+This adds a "cr1mix-app" entry to {0}'s MCP settings, so it can talk to cr1mix app.	Aggiunge una voce "cr1mix-app" alle impostazioni MCP di {0}, così può parlare con cr1mix app.
+A backup of the settings file is kept next to it.	Accanto viene conservata una copia di backup del file delle impostazioni.
+{0} was not found on this PC.	{0} non è stato trovato su questo PC.
+The settings file is created anyway, ready for when you install it.	Il file delle impostazioni viene creato comunque, pronto per quando lo installerai.
+Add cr1mix app to {0}?	Aggiungere cr1mix app a {0}?
+Copy MCP config	Copia la configurazione MCP
+MCP config copied, paste it into your AI app	Configurazione MCP copiata, incollala nella tua app di IA
+Could not copy	Impossibile copiare
+Copy command	Copia il comando
+Command copied	Comando copiato
+Command copied. Paste it into a terminal	Comando copiato. Incollalo in un terminale
+This copy of cr1mix app is not the installed one, so AI apps start this file:	Questa copia di cr1mix app non è quella installata, quindi le app di IA avviano questo file:
+Install it so the link keeps working if the file moves.	Installala, così il collegamento continua a funzionare anche se il file viene spostato.
+AI apps start {0} --mcp, a small helper that only talks to this window.	Le app di IA avviano {0} --mcp, un piccolo aiutante che parla solo con questa finestra.
+Send the prompt	Invia il prompt
+Performance	Prestazioni
+Low latency	Bassa latenza
+Battery	Batteria
+Privacy tweaks	Tweak per la privacy
+Advanced tweaks	Tweak avanzati
+Copy prompt	Copia il prompt
+Prompt copied, paste it into your AI chat	Prompt copiato, incollalo nella chat con l'IA
+Paste it into the chat. The AI asks you a few questions first. Apps that show MCP prompts also list it as "Optimize my PC".	Incollalo nella chat. Prima l'IA ti fa qualche domanda. Le app che mostrano i prompt MCP lo elencano anche come "Optimize my PC".
+Already on	Già attivo
+Already set	Già impostato
+New	Nuovo
+Show it in its category	Mostralo nella sua categoria
+Remove this pick	Rimuovi questa scelta
+Based on {0}	Basato su {0}
+Based on {0} · {1}	Basato su {0} · {1}
+…and {0} more	…e altri {0}
+Show	Mostra
+Details	Dettagli
+Delete	Elimina
+Delete this AI preset?	Eliminare questo preset IA?
+{0} is removed from cr1mix app. You can ask the AI to make it again.	{0} viene rimosso da cr1mix app. Puoi chiedere all'IA di crearlo di nuovo.
+AI optimize	Ottimizzazione IA
+An AI assistant looks at this PC, asks you a few questions and picks tweaks. It only selects them: nothing changes until you press Apply here.	Un assistente IA esamina questo PC, ti fa qualche domanda e sceglie i tweak. Li seleziona soltanto: non cambia nulla finché non premi Applica qui.
+Jump to each pick	Vai a ogni scelta
+while the AI works	mentre l'IA lavora
+AI picks	Scelte dell'IA
+{0} to apply	{0} da applicare
+{0} to apply · {1} already set	{0} da applicare · {1} già impostati
+Nothing to apply	Niente da applicare
+Clear	Svuota
+Clear the AI picks?	Svuotare le scelte dell'IA?
+Every pick is removed from the list. Nothing on this PC changes. Presets are kept.	Tutte le scelte vengono tolte dall'elenco. Su questo PC non cambia nulla. I preset vengono mantenuti.
+No picks yet	Ancora nessuna scelta
+Connect an AI app and send it the prompt. Each tweak it picks shows up here and in its category with the AI colour, so you can check it before anything changes.	Collega un'app di IA e mandale il prompt. Ogni tweak che sceglie compare qui e nella sua categoria con il colore dell'IA, così puoi controllarlo prima che cambi qualcosa.
+AI presets	Preset IA
+Custom versions of tweaks, made for this PC	Versioni personalizzate dei tweak, fatte per questo PC
+Activity	Attività
+Restore what it was before	Ripristina com'era prima
+Switch off	Disattiva
+Use this AI preset	Usa questo preset IA
+Switch on	Attiva
+Remove {0}	Rimuovi {0}
+The AI picked: {0}.	L'IA ha scelto: {0}.
+Why: {0}	Perché: {0}
+What the AI changed:	Cosa ha cambiato l'IA:
+Your current settings are saved first, so you can switch it back later.	Le impostazioni attuali vengono salvate prima, così potrai ripristinarle in seguito.
+{0} is switched off first, so the two don't overlap.	Prima viene disattivato {0}, così i due non si sovrappongono.
+Apply preset	Applica il preset
+Apply the AI's picks?	Applicare le scelte dell'IA?
+{0} changes picked by the AI will be made:	Verranno fatte {0} modifiche scelte dall'IA:
+1 change picked by the AI will be made:	Verrà fatta 1 modifica scelta dall'IA:
+  •  {0}  ({1})	  •  {0}  ({1})
+  …and {0} more	  …e altre {0}
+{0} of them are advanced changes.	{0} sono modifiche avanzate.
+{0} of them need some care.	{0} richiedono un po' di attenzione.
+Everything selected is already set	Tutto ciò che è selezionato è già impostato
+Everything the AI picked was already set	Tutto ciò che l'IA ha scelto era già impostato
+Connected to {0}	Collegato a {0}
+The AI picked 1 tweak	L'IA ha scelto 1 tweak
+The AI picked {0} tweaks	L'IA ha scelto {0} tweak
+The AI made the preset {0}	L'IA ha creato il preset {0}
+The AI updated the preset {0}	L'IA ha aggiornato il preset {0}
+Cleared 1 AI pick	Rimossa 1 scelta dell'IA
+Cleared {0} AI picks	Rimosse {0} scelte dell'IA
+You applied 1 AI pick	Hai applicato 1 scelta dell'IA
+You applied {0} AI picks	Hai applicato {0} scelte dell'IA
+You applied the AI pick {0}	Hai applicato la scelta dell'IA {0}
+Deleted the preset {0}	Preset {0} eliminato
+Added cr1mix app to {0}	cr1mix app aggiunta a {0}
+Added to {0}.	Aggiunta a {0}.
+The AI removed 1 pick	L'IA ha rimosso 1 scelta
+The AI removed {0} picks	L'IA ha rimosso {0} scelte
+That is not an AI preset	Questo non è un preset IA
+cr1mix app is busy, try again in a moment	cr1mix app è occupata, riprova tra un momento
+This preset is applied. Switch it off first	Questo preset è applicato. Disattivalo prima
+Quit Claude Desktop from the tray and open it again	Chiudi Claude Desktop dall'area di notifica e riaprilo
+Start OpenCode again	Riavvia OpenCode
+Turn it on in Cursor Settings, MCP	Attivalo nelle Impostazioni di Cursor, MCP
+Start it from the MCP servers list in VS Code	Avvialo dall'elenco dei server MCP in VS Code
+Refresh the MCP list in Windsurf	Aggiorna l'elenco MCP in Windsurf
+Start LM Studio again	Riavvia LM Studio
+Start a new Gemini CLI session	Avvia una nuova sessione di Gemini CLI
+Start a new Codex session	Avvia una nuova sessione di Codex
+Nothing was written	Non è stato scritto niente
+Could not write {0}	Impossibile scrivere {0}
+{0}'s settings file has comments or could not be read, so it was left alone.	Il file delle impostazioni di {0} contiene commenti o non si può leggere, quindi non è stato toccato.
+Use Copy MCP config and paste it yourself:	Usa Copia la configurazione MCP e incollala tu:
+Optimize my Windows PC with cr1mix app. You can reach the app through its MCP tools (server "cr1mix-app").	Ottimizza il mio PC Windows con cr1mix app. Puoi raggiungere l'app tramite i suoi strumenti MCP (server "cr1mix-app").
+My goal: {0}.	Il mio obiettivo: {0}.
+maximum performance and the highest, steadiest FPS	le massime prestazioni e gli FPS più alti e stabili
+a balanced setup: faster and cleaner, but nothing I would miss	una configurazione bilanciata: più veloce e pulita, ma senza togliere niente che mi manchi
+the lowest input latency for competitive games	la latenza di input più bassa per i giochi competitivi
+a quiet, cool laptop that lasts long on battery	un portatile silenzioso e fresco che duri a lungo a batteria
+1. Call get_pc_info and list_categories to see my hardware and what is already applied.	1. Chiama get_pc_info e list_categories per vedere il mio hardware e cosa è già applicato.
+2. Before picking anything, ask me 4 to 6 short questions in one message and wait for my answers. For example: what I mainly use the PC for, which games or apps, whether I need Bluetooth, Wi-Fi, printing, Xbox / Game Pass, OneDrive or the Microsoft Store, whether it is a laptop I use on battery, and how much risk I accept.	2. Prima di scegliere qualcosa, fammi da 4 a 6 domande brevi in un solo messaggio e aspetta le mie risposte. Per esempio: per cosa uso principalmente il PC, quali giochi o app, se mi servono Bluetooth, Wi-Fi, stampa, Xbox / Game Pass, OneDrive o il Microsoft Store, se è un portatile che uso a batteria e quanto rischio accetto.
+Then go through the categories with list_tweaks (use get_tweak when you need details) and call select_tweaks with a short reason for every pick.	Poi scorri le categorie con list_tweaks (usa get_tweak quando ti servono dettagli) e chiama select_tweaks con un breve motivo per ogni scelta.
+Prefer recommended and safe tweaks.	Preferisci i tweak consigliati e sicuri.
+Skip anything that would break something I said I use.	Salta tutto ciò che romperebbe qualcosa che ho detto di usare.
+I accept advanced tweaks when they clearly help my goal.	Accetto i tweak avanzati quando aiutano chiaramente il mio obiettivo.
+Do not pick advanced tweaks unless I say yes to them.	Non scegliere tweak avanzati a meno che non dica di sì.
+4. Include privacy and telemetry tweaks that do not break my apps.	4. Includi i tweak di privacy e telemetria che non rompono le mie app.
+4. Leave privacy and telemetry settings alone unless they cost performance.	4. Lascia stare le impostazioni di privacy e telemetria, a meno che non costino prestazioni.
+5. If I have an NVIDIA GPU, call nvidia_get_settings and make a custom NVIDIA profile with create_custom_preset tuned to my answers (for example a frame rate cap a little under my refresh rate). You can also make custom presets of other tweaks by leaving out lines that conflict with what I need.	5. Se ho una GPU NVIDIA, chiama nvidia_get_settings e crea un profilo NVIDIA personalizzato con create_custom_preset adatto alle mie risposte (per esempio un limite di FPS un po' sotto la mia frequenza di aggiornamento). Puoi anche creare preset personalizzati di altri tweak lasciando fuori le righe che vanno contro quello che mi serve.
+6. You cannot apply anything yourself. When you are done, call open_ai_page, give me a short summary of what you picked and why, and tell me to review the picks there and press Apply.	6. Non puoi applicare niente da solo. Quando hai finito, chiama open_ai_page, fammi un breve riassunto di cosa hai scelto e perché, e dimmi di controllare le scelte lì e premere Applica.
+No update information, check again later	Nessuna informazione sull'aggiornamento, riprova più tardi
+The download failed. Check your connection and try again	Il download non è riuscito. Controlla la connessione e riprova
+The download did not match the website, nothing was installed	Il download non corrisponde al sito, non è stato installato niente
+Windows Security removed the update before it could run. This is a false alarm. Download the new version from github.com/cr1mix/cr1mix-app instead	Sicurezza di Windows ha rimosso l'aggiornamento prima che partisse. È un falso allarme. Scarica la nuova versione da github.com/cr1mix/cr1mix-app
+The update could not be saved, nothing was changed	Impossibile salvare l'aggiornamento, non è cambiato niente
+The update could not be opened, nothing was changed	Impossibile aprire l'aggiornamento, non è cambiato niente
+The saved update did not match the download, nothing was installed	L'aggiornamento salvato non corrisponde al download, non è stato installato niente
+The download is not a Windows Installer package, nothing was installed	Il download non è un pacchetto Windows Installer, non è stato installato niente
+Windows Installer could not be started, nothing was changed	Impossibile avviare Windows Installer, non è cambiato niente
+Windows Installer stopped with error {0}, nothing was changed	Windows Installer si è fermato con l'errore {0}, non è cambiato niente
+cr1mix app downloads the new version, checks its fingerprint, installs it and opens again. Your tweaks and settings stay.	cr1mix app scarica la nuova versione, ne controlla l'impronta, la installa e si riapre. I tuoi tweak e le impostazioni restano.
+NVIDIA profile: no NVIDIA driver found	Profilo NVIDIA: nessun driver NVIDIA trovato
+Virtual machine detected, MSI mode skipped	Macchina virtuale rilevata, modalità MSI saltata
+Less than 4 GB of RAM, memory compression kept	Meno di 4 GB di RAM, compressione della memoria mantenuta
+winget is missing. Install App Installer from the Microsoft Store, then try again	winget non c'è. Installa Programma di installazione app dal Microsoft Store, poi riprova
+winget could not install {0}	winget non è riuscito a installare {0}
+Could not create {0}	Impossibile creare {0}
+Saving {0}	Salvataggio: {0}
+{0} saved	{0}: salvato
+{0} could not be saved	{0}: impossibile salvare
+System settings	Impostazioni di sistema
+Software settings	Impostazioni dei programmi
+Your user settings	Le tue impostazioni utente
+Default user	Utente predefinito
+Finished	Completato
+Creating a restore point	Creazione del punto di ripristino
+Restore point skipped (System Restore is off or busy)	Punto di ripristino saltato (Ripristino configurazione di sistema è disattivato o occupato)
+{0}: skipped, this PC does not have that GPU	{0}: saltato, questo PC non ha quella GPU
+{0}: {1} change(s) could not be made	{0}: {1} modifiche non sono riuscite
+{0}: restored	{0}: ripristinato
+{0}: done	{0}: fatto
+Restarting Explorer	Riavvio di Esplora file
+Latency	Latenza
+{0} ms	{0} ms
+No reply	Nessuna risposta
+Router {0} · jitter {1} · {2}% loss	Router {0} · jitter {1} · {2}% persi
+Jitter {0} · {1}% loss	Jitter {0} · {1}% persi
+Pings your router and 1.1.1.1 once a second while this page is open	Invia un ping al router e a 1.1.1.1 una volta al secondo mentre questa pagina è aperta
+Wi-Fi {0} · channel {1}	Wi-Fi {0} · canale {1}
+Channel {0}	Canale {0}
+{0} Mbps · {1} dBm	{0} Mbps · {1} dBm
+Windows hides Wi-Fi details while location is off.	Windows nasconde i dettagli del Wi-Fi quando la posizione è disattivata.
+Reading the Wi-Fi link…	Lettura del collegamento Wi-Fi…
+Connection	Connessione
+Adapter	Adattatore
+Link speed	Velocità di collegamento
+Router	Router
+Packet loss	Pacchetti persi
+See 1 tweak	Vedi 1 tweak
+Speed limit	Limite di velocità
+Full speed	Piena velocità
+Held to {0}% · heat	Limitata al {0}% · calore
+Held to {0}% · power limit	Limitata al {0}% · limite di potenza
+Held to {0}% · on battery	Limitata al {0}% · a batteria
+GPU temperature	Temperatura GPU
+Reading the GPU sensors…	Lettura dei sensori della GPU…
+{0} W of {1} W	{0} W su {1} W
+Power {0}%	Potenza {0}%
+Fan {0}%	Ventola {0}%
+Slowed by heat	Rallentata dal calore
+At its power limit	Al limite di potenza
+The GPU starts slowing itself down at {0}	La GPU inizia a rallentare a {0}
+Each startup app	Ogni app all'avvio
+{0} of {1} start with Windows. Same switches as Task Manager, they take effect at the next sign-in.	{0} di {1} si avviano con Windows. Sono gli stessi interruttori di Gestione attività e valgono dal prossimo accesso.
+Nothing starts with Windows.	Nessuna app si avvia con Windows.
+all users	tutti gli utenti

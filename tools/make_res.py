@@ -1,4 +1,4 @@
-﻿import os, sys, struct, re
+import os, sys, struct, re
 
 ROOT = sys.argv[1]
 CAT = os.path.join(ROOT, 'catalog')
@@ -22,27 +22,19 @@ for name in ORDER:
 raw = ('\n'.join(parts) + '\n').encode('utf-8')
 print('catalog', len(raw), 'bytes')
 
-KEY = bytes([0x9E, 0x37, 0x79, 0xB9, 0x7F, 0x4A, 0x7C, 0x15, 0xC2, 0xB3, 0x56, 0x88, 0x3D, 0x11, 0xE6, 0xA5])
-import ctypes
-from ctypes import wintypes
-cab = ctypes.WinDLL('cabinet.dll')
-h = ctypes.c_void_p()
-assert cab.CreateCompressor(5, None, ctypes.byref(h)), 'CreateCompressor failed'
-outsz = ctypes.c_size_t(0)
-cap = len(raw) + 65536
-cbuf = ctypes.create_string_buffer(cap)
-cab.Compress.argtypes = [ctypes.c_void_p, ctypes.c_void_p, ctypes.c_size_t, ctypes.c_void_p, ctypes.c_size_t, ctypes.POINTER(ctypes.c_size_t)]
-assert cab.Compress(h, raw, len(raw), cbuf, cap, ctypes.byref(outsz)), 'Compress failed'
-cab.CloseCompressor(h)
-print('lzms', len(raw), '->', outsz.value)
-raw = cbuf.raw[:outsz.value]
-out = bytearray(len(raw))
-k = 0x12345678
-for i, b in enumerate(raw):
-    k = (k * 1103515245 + 12345) & 0xFFFFFFFF
-    out[i] = b ^ KEY[i & 15] ^ ((k >> 16) & 0xFF)
-open(os.path.join(RES, 'pack.dat'), 'wb').write(out)
-print('pack.dat', len(out))
+open(os.path.join(RES, 'pack.dat'), 'wb').write(raw)
+LANG = os.path.join(ROOT, 'lang')
+for code in ('it', 'ru'):
+    chunks = []
+    d = os.path.join(LANG, code)
+    if os.path.isdir(d):
+        for name in sorted(os.listdir(d)):
+            if name.endswith('.txt'):
+                chunks.append(open(os.path.join(d, name), encoding='utf-8-sig').read().strip('\n'))
+    data = ('\n'.join(chunks) + '\n').encode('utf-8')
+    open(os.path.join(RES, 'lang_%s.txt' % code), 'wb').write(data)
+    print('lang', code, len(data))
+print('pack.dat', len(raw))
 
 png = open(os.path.join(ROOT, 'logo_cr1mix.png'), 'rb').read()
 ico = struct.pack('<HHH', 0, 1, 1) + struct.pack('<BBBBHHII', 0, 0, 0, 0, 1, 32, len(png), 22)
@@ -79,6 +71,8 @@ rc = r'''#include <windows.h>
 1 ICON "app.ico"
 1 24 "app.manifest"
 PACK   RCDATA "pack.dat"
+LANGIT  RCDATA "lang_it.txt"
+LANGRU  RCDATA "lang_ru.txt"
 FONTGS4 RCDATA "gsans400.woff"
 FONTGS5 RCDATA "gsans500.woff"
 FONTGS7 RCDATA "gsans700.woff"
@@ -115,7 +109,7 @@ BEGIN
       VALUE "OriginalFilename", "cr1mix app.exe"
       VALUE "ProductName", "cr1mix app"
       VALUE "ProductVersion", "%(ver)s"
-      VALUE "Comments", "Windows tweaking utility - https://cr1mix.pages.dev"
+      VALUE "Comments", "Open source Windows tweaking utility, GPL-3.0 - https://github.com/cr1mix/cr1mix-app"
     END
   END
   BLOCK "VarFileInfo"
@@ -129,7 +123,7 @@ open(os.path.join(RES, 'logo.png'), 'wb').write(png)
 man = r'''<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <assembly xmlns="urn:schemas-microsoft-com:asm.v1" manifestVersion="1.0">
  <trustInfo xmlns="urn:schemas-microsoft-com:asm.v3"><security><requestedPrivileges>
-   <requestedExecutionLevel level="requireAdministrator" uiAccess="false"/>
+   <requestedExecutionLevel level="asInvoker" uiAccess="false"/>
  </requestedPrivileges></security></trustInfo>
  <application xmlns="urn:schemas-microsoft-com:asm.v3"><windowsSettings>
    <dpiAware xmlns="http://schemas.microsoft.com/SMI/2005/WindowsSettings">true/pm</dpiAware>

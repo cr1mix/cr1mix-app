@@ -1,0 +1,33 @@
+@tab.gpu	GPU
+@sub.gpu.sched	Scheduling e schermo
+@gpu.mpo.name	Multi-plane overlay disattivato
+@gpu.mpo.desc	Disattiva MPO, che risolve sfarfallii, schermate nere e scatti su molte configurazioni NVIDIA e AMD, soprattutto con frequenze di aggiornamento diverse.
+@gpu.hags.name	Programmazione GPU con accelerazione hardware
+@gpu.hags.desc	Lascia che la GPU gestisca da sola memoria e scheduling. Serve per la frame generation DLSS; con alcuni driver vecchi causa scatti, quindi disattivarla può aiutare.
+@gpu.hags.opt.on	Attiva
+@gpu.hags.opt.off	Disattivata
+@gpu.hags.opt.default	Predefinito del driver
+@gpu.nvcp.name	Ripara il Pannello di controllo NVIDIA
+@gpu.nvcp.desc	Rimette in automatico i servizi container del display NVIDIA e li avvia, così torna il Pannello di controllo NVIDIA mancante o che va in crash.
+@gpu.tdr.name	Recupero timeout GPU
+@gpu.tdr.desc	Dà al driver 8 secondi invece di 2 prima che Windows resetti una GPU occupata, così le compilazioni di shader pesanti e le schermate di caricamento non vanno in crash con un TDR.
+@gpu.energy.name	Efficienza energetica GPU disattivata
+@gpu.energy.desc	Disattiva la modalità di efficienza energetica del kernel grafico, che abbassa le frequenze della GPU con carichi leggeri.
+@gpu.msi.name	Modalità interrupt MSI
+@gpu.msi.desc	Passa GPU, rete, NVMe, audio e controller USB agli interrupt message-signaled, con latenza più bassa degli interrupt a linea condivisa. Le macchine virtuali vengono saltate.
+@sub.gpu.nvidia	NVIDIA
+@gpu.nvlog.name	Log e telemetria del driver NVIDIA disattivati
+@gpu.nvlog.desc	Disattiva il tracer degli eventi del driver, le voci di log, l'invio della telemetria, le icone nell'area di notifica e l'indicatore DLSS, ed esclude dalla raccolta dati di NVIDIA.
+@gpu.nvpower.name	Risparmio energetico NVIDIA disattivato
+@gpu.nvpower.desc	Tiene le GPU NVIDIA fuori dagli stati di clock gating, power gating, GC6 e sospensione del collegamento PCIe, e disattiva il risparmio energetico dello schermo. Solo desktop: consumi e temperature in idle più alti.
+@gpu.nvecc.name	ECC e scrubbing memoria NVIDIA disattivati
+@gpu.nvecc.desc	Disattiva i controlli ECC e lo scrubbing della memoria video sulle schede GeForce (le schede workstation vengono saltate) e silenzia le maschere di log dettagliate del driver.
+@gpu.nvprofile.name	Profilo impostazioni 3D NVIDIA
+@gpu.nvprofile.desc	Imposta le impostazioni 3D globali direttamente tramite il driver NVIDIA, senza strumenti esterni: modalità bassa latenza, un frame pre-renderizzato, cache shader illimitata, ottimizzazione threaded, frequenza di aggiornamento massima, e antialiasing forzato dal driver, FXAA, nitidezza, Ansel e Whisper Mode disattivati. Desktop forza anche il V-Sync disattivato, preferisce le prestazioni massime e disattiva il triplo buffering. Effetto immediato, senza riavvio.
+@gpu.nvprofile.opt.desktop	Desktop
+@gpu.nvprofile.opt.laptop	Portatile
+@sub.gpu.amd	AMD
+@gpu.amdfeat.name	Extra del driver AMD disattivati
+@gpu.amdfeat.desc	Disattiva Radeon Chill, gli agganci Anti-Lag del driver, Radeon Boost, la sospensione ULPS e USU, e imposta il profilo 3D su prestazioni.
+@gpu.amdpower.name	Risparmio energetico AMD disattivato
+@gpu.amdpower.desc	Forza gli stati DPM alti e disattiva clock gating, power gating, light sleep e PCIe ASPM sulle schede Radeon. Solo desktop: consumi e temperature in idle più alti.

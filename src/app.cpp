@@ -1,7 +1,12 @@
 #include "app.h"
 #include "discord.h"
 #include "update.h"
+#include "ai.h"
+#include "i18n.h"
+#include "probe.h"
+#include "sensors.h"
 #include <shellscalingapi.h>
+#include <shlwapi.h>
 
 App app;
 Stats S;
@@ -14,6 +19,7 @@ void Prefs::load() {
     while (p < s.size()) {
         size_t e = s.find('\n', p); if (e == std::string::npos) e = s.size();
         std::string l = s.substr(p, e - p); p = e + 1;
+        while (!l.empty() && (l.back() == '\r' || l.back() == ' ')) l.pop_back();
         size_t q = l.find('='); if (q == std::string::npos) continue;
         std::string k = l.substr(0, q), v = l.substr(q + 1);
         if (k == "seed") seed = (int)strtoul(v.c_str(), nullptr, 16);
@@ -25,13 +31,14 @@ void Prefs::load() {
         else if (k == "lastrp") lastRestore = _atoi64(v.c_str());
         else if (k == "lastbk") lastBackup = _atoi64(v.c_str());
         else if (k == "bkdir") backupDir = u8to16(v);
+        else if (k == "lang") lang = atoi(v.c_str());
     }
     transparency = clampf(transparency, 0, 0.35f);
 }
 void Prefs::save() {
     char b[512];
     snprintf(b, sizeof(b), "seed=%06X\ntheme=%d\ntransparency=%.3f\nmotion=%d\nrestore=%d\noffline=%d\nlastrp=%lld\nlastbk=%lld\n", seed, theme, transparency, motion ? 1 : 0, restorePoint ? 1 : 0, offline ? 1 : 0, lastRestore, lastBackup);
-    writeFileUtf8(prefsFile(), std::string(b) + "bkdir=" + u16to8(backupDir) + "\n");
+    writeFileUtf8(prefsFile(), std::string(b) + "bkdir=" + u16to8(backupDir) + "\nlang=" + std::to_string(lang) + "\n");
 }
 
 static bool windowsDark() { DWORD v = regDword(regParse(L"HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize"), L"AppsUseLightTheme", 0); return v == 0; }
@@ -68,18 +75,19 @@ bool tweakOn(const Tweak& t) {
     if (t.kind == TK_PICK) { for (auto p : t.picked) if (p) return true; return false; }
     return false;
 }
-bool tweakVisible(const Tweak& t) { return g_eng.hardwareFits(t); }
+bool tweakVisible(const Tweak& t) { return !t.gone && g_eng.hardwareFits(t); }
 int appliedCount(const Tab& tb, int* total) {
     int n = 0, all = 0;
     for (auto& s : tb.subs) for (int i : s.tweaks) { const Tweak& t = g_cat.tweaks[i]; if (t.kind == TK_ACTION || !tweakVisible(t)) continue; all++; if (tweakOn(t)) n++; }
     if (total) *total = all; return n;
 }
 
-static void submit(const std::wstring& title, const std::vector<JobItem>& items) {
-    Job j; j.title = title; j.items = items;
-    for (auto& it : items) g_cat.tweaks[it.tweak].busy = true;
+void submitJob(const std::wstring& title, const std::vector<JobItem>& items) {
+    Job j; j.title = title; j.items = aiExclusions(items);
+    for (auto& it : j.items) g_cat.tweaks[it.tweak].busy = true;
     g_eng.submit(j);
 }
+static void submit(const std::wstring& title, const std::vector<JobItem>& items) { submitJob(title, items); }
 static bool gate(int ti, std::function<void()> go) {
     Tweak& t = g_cat.tweaks[ti];
     std::wstring why;
@@ -98,6 +106,7 @@ void requestToggle(int ti, bool on) {
     Tweak& t = g_cat.tweaks[ti]; if (t.busy || g_eng.running) { app.showToast(L"Wait for the current change to finish", 2); return; }
     auto go = [ti, on] { submit(g_cat.tweaks[ti].name, { JobItem{ ti, on ? J_APPLY : J_REVERT, -1, {} } }); };
     if (!on) { go(); return; }
+    if (t.aiBase >= 0) { g_ai.confirmPreset(ti, true); return; }
     gate(ti, go);
 }
 void requestChoice(int ti, int opt) {
@@ -152,28 +161,64 @@ static void frame(bool force);
 static void drawFrame();
 static double s_lastFrame = 0, s_lastInput = 0;
 
+static bool isElevated() {
+    HANDLE t = nullptr; TOKEN_ELEVATION e{}; DWORD n = 0; bool r = false;
+    if (OpenProcessToken(GetCurrentProcess(), TOKEN_QUERY, &t)) { if (GetTokenInformation(t, TokenElevation, &e, sizeof(e), &n)) r = e.TokenIsElevated != 0; CloseHandle(t); }
+    return r;
+}
+static int relaunchElevated() {
+    std::wstring exe = selfPath(), dir = exe.substr(0, exe.find_last_of(L'\\'));
+    CoInitializeEx(nullptr, COINIT_APARTMENTTHREADED | COINIT_DISABLE_OLE1DDE);
+    LPCWSTR args = PathGetArgsW(GetCommandLineW());
+    SHELLEXECUTEINFOW sei{ sizeof(sei) };
+    sei.lpVerb = L"runas"; sei.lpFile = exe.c_str(); sei.lpParameters = args && *args ? args : nullptr; sei.lpDirectory = dir.c_str(); sei.nShow = SW_SHOWNORMAL;
+    if (ShellExecuteExW(&sei)) return 0;
+    if (GetLastError() != ERROR_CANCELLED)
+        MessageBoxW(nullptr, PRIMARYLANGID(GetUserDefaultUILanguage()) == LANG_ITALIAN ? L"cr1mix app ha bisogno dei permessi di amministratore per cambiare le impostazioni di Windows, e Windows non l'ha avviata come amministratore."
+            : PRIMARYLANGID(GetUserDefaultUILanguage()) == LANG_RUSSIAN ? L"cr1mix app нужны права администратора, чтобы менять настройки Windows, но Windows не запустила её от имени администратора."
+            : L"cr1mix app needs administrator rights to change Windows settings, and Windows did not start it as administrator.", L"cr1mix app", MB_ICONWARNING);
+    return 0;
+}
+
 int WINAPI wWinMain(HINSTANCE hi, HINSTANCE, LPWSTR cmd, int) {
     int argc = 0; LPWSTR* argv = CommandLineToArgvW(GetCommandLineW(), &argc);
     for (int i = 1; i + 1 < argc; i++) {
         if (!wcscmp(argv[i], L"--timer")) return Engine::runTimerMode(_wtoi(argv[i + 1]));
         if (!wcscmp(argv[i], L"--clean")) return Engine::runCleanMode(argv[i + 1]);
     }
+    for (int i = 1; i < argc; i++) if (!wcscmp(argv[i], L"--mcp")) { g_ai.load(); return runMcpBridge(); }
+    bool doInstall = false, doUninstall = false, desktop = false, relaunch = false, doUpdate = false;
+    std::wstring updateTarget;
+    for (int i = 1; i < argc; i++) {
+        if (!wcscmp(argv[i], L"--update")) { doUpdate = true; if (i + 1 < argc) updateTarget = argv[++i]; }
+        else if (!wcscmp(argv[i], L"--install")) doInstall = true;
+        else if (!wcscmp(argv[i], L"--uninstall")) doUninstall = true;
+        else if (!wcscmp(argv[i], L"--desktop")) desktop = true;
+        else if (!wcscmp(argv[i], L"--relaunch")) relaunch = true;
+    }
+    if (!isElevated()) {
+        if (!doInstall && !doUninstall && !doUpdate) if (HWND hw = FindWindowW(L"cr1mixWnd", nullptr)) { if (IsIconic(hw)) ShowWindow(hw, SW_RESTORE); SetForegroundWindow(hw); return 0; }
+        return relaunchElevated();
+    }
     SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
     CoInitializeEx(nullptr, COINIT_APARTMENTTHREADED);
-    for (int i = 1; i < argc; i++) if (!wcscmp(argv[i], L"--uninstall")) return runUninstall();
-    bool setup = setupMode();
-    if (setup) for (int i = 1; i + 1 < argc; i++) if (!wcscmp(argv[i], L"--update")) setUpdateTarget(argv[i + 1]);
-    HANDLE single = setup ? nullptr : CreateMutexW(nullptr, TRUE, L"cr1mix.single");
-    if (!setup && GetLastError() == ERROR_ALREADY_EXISTS) {
+    if (doUpdate) return runUpdate(updateTarget);
+    if (doInstall) return runInstall(desktop, relaunch);
+    if (doUninstall) return runUninstall();
+    refreshInstallInfo();
+    HANDLE single = CreateMutexW(nullptr, TRUE, L"cr1mix.single");
+    if (GetLastError() == ERROR_ALREADY_EXISTS) {
         HWND hw = FindWindowW(L"cr1mixWnd", nullptr); if (hw) { ShowWindow(hw, SW_RESTORE); SetForegroundWindow(hw); }
         return 0;
     }
     (void)single;
-    if (!setup) { g_upd.cleanup(); refreshInstallInfo(); }
+    g_upd.cleanup();
     if (!g_cat.load()) { MessageBoxW(nullptr, L"The built-in tweak catalog could not be loaded.", L"cr1mix app", MB_ICONERROR); return 1; }
 
+    g_ai.load();
     g_eng.start();
     app.pf.load();
+    i18nSet(app.pf.lang >= 0 ? app.pf.lang : i18nDefault());
     g_dc.init(g_eng.dataDir);
 
     WNDCLASSEXW wc{ sizeof(wc) };
@@ -200,9 +245,11 @@ int WINAPI wWinMain(HINSTANCE hi, HINSTANCE, LPWSTR cmd, int) {
     if (!g.init(app.hwnd)) { MessageBoxW(nullptr, L"Direct2D / DirectComposition could not start.", L"cr1mix app", MB_ICONERROR); return 1; }
 
     g_stats.start();
+    g_probe.start();
+    g_sens.start();
     app.startTime = nowSec();
     ShowWindow(app.hwnd, SW_SHOW);
-    if (!setup) g_upd.check();
+    g_upd.check(); g_ai.startServer();
     SetTimer(app.hwnd, 1, 8, nullptr);
     MSG msg;
     while (GetMessageW(&msg, nullptr, 0, 0)) { TranslateMessage(&msg); DispatchMessageW(&msg); }
@@ -210,12 +257,16 @@ int WINAPI wWinMain(HINSTANCE hi, HINSTANCE, LPWSTR cmd, int) {
 }
 
 static void frame(bool force) {
+    static bool inFrame = false;
+    if (inFrame) return;
+    struct Guard { bool& f; Guard(bool& x) : f(x) { f = true; } ~Guard() { f = false; } } guard(inFrame);
     double t = nowSec();
     bool busy = force || ui.anyAnim || g_eng.running || (t - s_lastInput) < 0.6 || app.page == P_SPLASH;
     if (!busy && t - s_lastFrame < 0.083) return;
     float dt = (float)(s_lastFrame ? t - s_lastFrame : 0.016); s_lastFrame = t;
     if (!app.pf.motion) dt = 1.f;
     g_stats.snapshot(S);
+    g_ai.tick();
     ui.th = app.th; ui.beginFrame(dt);
     app.noDrag.clear();
     if (!g.begin()) return;
@@ -229,6 +280,7 @@ static LRESULT CALLBACK WndProc(HWND h, UINT msg, WPARAM wp, LPARAM lp) {
     auto mpos = [&](LPARAM l) { ui.in.mx = GET_X_LPARAM(l) / g.scale; ui.in.my = GET_Y_LPARAM(l) / g.scale; s_lastInput = nowSec(); };
     switch (msg) {
     case WM_TIMER: frame(false); return 0;
+    case WM_AI_REQUEST: g_ai.processRequests(); s_lastInput = nowSec(); return 0;
     case WM_MOUSEMOVE: {
         mpos(lp);
         TRACKMOUSEEVENT tme{ sizeof(tme), TME_LEAVE, h, 0 }; TrackMouseEvent(&tme);
@@ -317,7 +369,7 @@ static void drawSplash() {
     g.opacity = 1; ui.anyAnim = true;
     if (t > 1.9f && !g_eng.detecting && !app.splashDone) {
         app.splashDone = true;
-        app.go(setupMode() ? P_INSTALL : g_dc.loggedIn() ? P_HOME : P_LOGIN);
+        app.go((g_dc.loggedIn() || app.pf.offline) ? P_HOME : P_LOGIN);
     }
 }
 
@@ -368,7 +420,7 @@ static void drawLogin() {
 static void topBar() {
     float lx = 22;
     float wm = g.measure(L"cr1mix app", 18, TW_BOLD).width;
-    int navN = 1 + (int)g_cat.tabs.size();
+    int navN = 2 + (int)g_cat.tabs.size();
     float minNav = navN * 44.f + 8;
     bool upd = g_upd.state == Updater::Available || g_upd.state == Updater::Downloading || g_upd.state == Updater::Handover;
     bool updBusy = upd && g_upd.state != Updater::Available;
@@ -413,10 +465,10 @@ static void topBar() {
         rightStart = ur.x - 16;
     }
 
-    int n = 1 + (int)g_cat.tabs.size();
-    std::vector<std::wstring> labels{ L"Home" }; std::vector<const char*> icons{ "home" };
+    int n = 2 + (int)g_cat.tabs.size();
+    std::vector<std::wstring> labels{ L"Home", L"AI" }; std::vector<const char*> icons{ "home", "auto_awesome" };
     for (auto& t : g_cat.tabs) { labels.push_back(t.title); icons.push_back(t.icon.c_str()); }
-    int cur = app.page == P_HOME ? 0 : app.page == P_TAB ? app.tab + 1 : -1;
+    int cur = app.page == P_HOME ? 0 : app.page == P_AI ? 1 : app.page == P_TAB ? app.tab + 2 : -1;
     std::vector<float> full(n);
     float sumFull = 0;
     for (int i = 0; i < n; i++) { full[i] = 44 + g.measure(labels[i], 13.5f, TW_MED).width + 16; sumFull += full[i]; }
@@ -448,7 +500,7 @@ static void topBar() {
         float la = clampf((w[i] - 50) / std::max(1.f, full[i] - 50), 0, 1);
         if (la > 0.02f) { g.pushClip(r); g.text(labels[i], r.x + 40, r.y + 11, 13.5f, withA(fg, la), TW_MED); g.popClip(); }
         else ui.tip(id, labels[i]);
-        if (c) { if (i == 0) app.go(P_HOME); else app.go(P_TAB, i - 1); }
+        if (c) { if (i == 0) app.go(P_HOME); else if (i == 1) app.go(P_AI); else app.go(P_TAB, i - 2); }
         x += w[i];
     }
 }
@@ -486,7 +538,6 @@ static void drawFrame() {
     if (g_dc.dirty.exchange(false)) {}
     if (app.page == P_SPLASH) { drawSplash(); windowControls(); return; }
     if (app.page == P_LOGIN) { drawLogin(); windowControls(); return; }
-    if (app.page == P_INSTALL) { drawInstall(); windowControls(); return; }
 
     bool modal = app.confirmOpen || app.detail >= 0 || app.planOpen;
     ui.blocked = modal;
@@ -501,6 +552,7 @@ static void drawFrame() {
     case P_TAB: drawTab(content); break;
     case P_SETUP: drawSetup(content); break;
     case P_SETTINGS: drawSettings(content); break;
+    case P_AI: drawAI(content); break;
     default: break;
     }
     g.resetTransform(); g.opacity = 1;

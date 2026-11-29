@@ -161,6 +161,57 @@ bool UI::toggle(u64 id, float x, float y, bool on, bool enabled, bool busy) {
     else if (t > 0.5f) g.icon("check", cx, cy, 16 * clampf((t - 0.5f) * 2, 0, 1), withA(th.accent, clampf((t - 0.5f) * 2, 0, 1)));
     return c;
 }
+static float drift(u64 seed, int k, float t) {
+    float a = (float)((seed >> (k * 7)) & 1023) / 1023.f * 6.2832f, b = (float)((seed >> (k * 5 + 3)) & 511) / 511.f * 6.2832f;
+    float f1 = 0.31f + 0.07f * k + (float)((seed >> (k * 3 + 11)) & 63) / 400.f, f2 = 0.53f + 0.05f * k;
+    return 0.6f * sinf(t * f1 + a) + 0.4f * sinf(t * f2 * 1.7f + b);
+}
+void UI::mixFill(const Rect& r, float rad, const Col& a, const Col& b, u64 seed) {
+    g.pushLayer(1.f, &r, rad);
+    g.fill(r, a, rad);
+    float big = std::max(r.w, r.h);
+    for (int k = 0; k < 3; k++) {
+        float x = r.x + r.w * (0.5f + 0.48f * drift(seed, k, time)), y = r.y + r.h * (0.5f + 0.48f * drift(seed ^ 0x5bd1e995, k, time * 0.9f));
+        g.softCircle(x, y, big * (0.42f + 0.12f * drift(seed ^ 0x27d4eb2f, k, time * 0.6f)), b);
+    }
+    g.popLayer();
+    anyAnim = true;
+}
+void UI::mixStroke(const Rect& r, float rad, const Col& a, const Col& b, u64 seed, float w) {
+    float ang = 180.f * drift(seed, 1, time * 0.8f) + 90.f * drift(seed, 2, time * 0.5f);
+    g.gradient(r, a, b, rad, ang, w);
+    anyAnim = true;
+}
+void UI::aiMark(float cx, float cy, float size, float spin) {
+    (void)spin;
+    g.circle(cx, cy, size / 2, th.ai);
+    g.icon("auto_awesome", cx, cy, size * 0.62f, th.onAi, true);
+}
+bool UI::toggleAI(u64 id, float x, float y, bool userOn, int ai, bool enabled, bool busy) {
+    if (ai == 0) return toggle(id, x, y, userOn, enabled, busy);
+    Rect r{ x, y, 52, 32 };
+    bool hov = false, held = false;
+    bool c = enabled && !busy ? behave(id, Rect{ x - 6, y - 6, 64, 44 }, &hov, &held) : false;
+    bool target = ai == 1 ? true : ai == 2 ? false : userOn;
+    float t = anim(id, target ? 1.f : 0.f, 15);
+    float vel = anim(id ^ 0x99, target ? 1.f : 0.f, 9);
+    float spring = clampf(t + (t - vel) * 0.35f, -0.08f, 1.08f);
+    float pr = anim(id ^ 5, held ? 1.f : 0.f, 22);
+    if (ai == 1 && userOn) mixFill(r, 16, th.accent, th.ai, id);
+    else if (ai == 1) g.fill(r, th.ai, 16);
+    else { g.fill(r, userOn ? th.accent : th.surfHighest, 16); g.stroke(r, th.ai, 16, 2.f); }
+    float th0 = lerpf(16, 24, t); th0 = lerpf(th0, 28, pr);
+    float cx = lerpf(x + 16, x + 36, spring), cy = y + 16;
+    if (hov && enabled) g.circle(cx, cy, 20, withA(th.ai, 0.10f));
+    Col thumb = ai == 2 ? th.ai : (ai == 1 && !userOn ? th.onAi : th.onAccent);
+    if (!enabled) thumb = withA(th.text, 0.38f);
+    g.circle(cx, cy, th0 / 2, thumb);
+    if (busy) spinner(cx, cy, 6.5f, 2, th.ai);
+    else if (ai == 1 && userOn) g.icon("done_all", cx, cy, 15, th.accent);
+    else if (ai == 1) g.icon("auto_awesome", cx, cy, 14 * clampf((t - 0.3f) * 2, 0.4f, 1), th.ai, true);
+    else g.icon("close", cx, cy, 14, th.onAi);
+    return c;
+}
 bool UI::checkbox(u64 id, float x, float y, bool on, bool enabled) {
     Rect hitR{ x - 11, y - 11, 40, 40 };
     bool c = enabled ? behave(id, hitR) : false;

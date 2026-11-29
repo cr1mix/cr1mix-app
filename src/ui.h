@@ -57,6 +57,10 @@ struct UI {
     bool btnDanger(u64 id, const Rect& r, const std::wstring& label, const char* icon = nullptr, bool enabled = true);
     bool iconBtn(u64 id, float cx, float cy, const char* icon, float size = 40, const Col* col = nullptr, bool filled = false, const Col* bg = nullptr);
     bool toggle(u64 id, float x, float y, bool on, bool enabled = true, bool busy = false);
+    bool toggleAI(u64 id, float x, float y, bool userOn, int ai, bool enabled = true, bool busy = false);
+    void aiMark(float cx, float cy, float size, float spin = 0);
+    void mixFill(const Rect& r, float rad, const Col& a, const Col& b, u64 seed);
+    void mixStroke(const Rect& r, float rad, const Col& a, const Col& b, u64 seed, float w);
     bool checkbox(u64 id, float x, float y, bool on, bool enabled = true);
     bool radio(u64 id, float x, float y, bool on);
     float chipW(const std::wstring& label, const char* icon);

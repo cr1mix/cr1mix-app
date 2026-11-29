@@ -43,7 +43,7 @@ tweak net.nagle | bolt | rec
   R     SV\Tcpip\Parameters\Interfaces\* | TcpAckFrequency | d:1 | - | ?wired
   R     SV\Tcpip\Parameters\Interfaces\* | TCPNoDelay | d:1 | - | ?wired
 
-tweak net.tunnels | alt_route | rec
+tweak net.tunnels | alt_route
   name  IPv6 tunnel adapters off
   desc  Turns off the Teredo, ISATAP and 6to4 tunnels. Xbox party chat and some peer-to-peer games use Teredo, so leave this off if you play on Xbox Live.
   C     netsh interface teredo set state disabled
@@ -138,7 +138,7 @@ tweak net.dolimits | swap_vert | rec
   R     CV\DeliveryOptimization\Settings | DOPercentageMaxUploadBandwidth | d:50 | -
   R     CV\DeliveryOptimization\Settings | DOMonthlyUploadDataCap | d:500 | -
 
-tweak net.bits | cloud_sync | rec
+tweak net.bits | cloud_sync
   name  BITS bandwidth limit
   desc  Caps background transfers (Windows Update, Store) at 10 KB/s between 8:00 and 17:00 so they never fight your games during the day.
   R     PW\BITS | EnableBITSMaxBandwidth | d:1 | -
@@ -147,6 +147,25 @@ tweak net.bits | cloud_sync | rec
   R     PW\BITS | MaxTransferRateOnSchedule | d:10 | -
 
 sub dns | Name resolution
+
+tweak net.dnsserver | dns
+  name  DNS servers
+  desc  Which DNS servers your wired and Wi-Fi adapters use. Public resolvers are often faster and more reliable than an ISP's, but results depend on where you live. Quad9 and AdGuard also block known malware and ad domains. Automatic goes back to what your router hands out. On Windows 11 you can then turn on encrypted DNS in Settings, Network, DNS.
+  opt   auto | Automatic (from your router) | rec
+  C     powershell.exe -NoProfile -NonInteractive -Command "Get-NetAdapter -Physical | Set-DnsClientServerAddress -ResetServerAddresses"
+  C     ipconfig /flushdns
+  opt   cloudflare | Cloudflare
+  C     powershell.exe -NoProfile -NonInteractive -Command "Get-NetAdapter -Physical | Set-DnsClientServerAddress -ServerAddresses ('1.1.1.1','1.0.0.1','2606:4700:4700::1111','2606:4700:4700::1001')"
+  C     ipconfig /flushdns
+  opt   quad9 | Quad9 (blocks malware)
+  C     powershell.exe -NoProfile -NonInteractive -Command "Get-NetAdapter -Physical | Set-DnsClientServerAddress -ServerAddresses ('9.9.9.9','149.112.112.112','2620:fe::fe','2620:fe::9')"
+  C     ipconfig /flushdns
+  opt   google | Google
+  C     powershell.exe -NoProfile -NonInteractive -Command "Get-NetAdapter -Physical | Set-DnsClientServerAddress -ServerAddresses ('8.8.8.8','8.8.4.4','2001:4860:4860::8888','2001:4860:4860::8844')"
+  C     ipconfig /flushdns
+  opt   adguard | AdGuard (blocks ads)
+  C     powershell.exe -NoProfile -NonInteractive -Command "Get-NetAdapter -Physical | Set-DnsClientServerAddress -ServerAddresses ('94.140.14.14','94.140.15.15','2a10:50c0::ad1:ff','2a10:50c0::ad2:ff')"
+  C     ipconfig /flushdns
 
 tweak net.dns | dns | rec
   name  DNS client tuning

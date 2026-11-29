@@ -1,4 +1,5 @@
 #include "pages.h"
+#include "ai.h"
 
 static int shapeFor(const std::string& id) { u64 h = HID(id); return (int)(h % 6) + 1; }
 
@@ -20,6 +21,8 @@ static float tileChips(const Tweak& t, float x, float y, float maxX) {
     struct C { const char* ic; std::wstring s; Col c; };
     std::vector<C> cs;
     std::wstring why;
+    if (t.aiBase >= 0) cs.push_back({ "auto_awesome", L"AI preset", app.th.ai });
+    else if (const AiPick* pk = g_ai.pickFor(t.idx)) cs.push_back({ "auto_awesome", g_ai.satisfied(*pk) ? L"AI agrees" : L"AI pick", app.th.ai });
     if (t.risk >= 3) cs.push_back({ "warning", L"Advanced", app.th.danger });
     else if (t.risk == 2) cs.push_back({ "info", L"Caution", app.th.warn });
     if (t.fl & TF_REBOOT) cs.push_back({ "restart_alt", L"Restart", app.th.textDim });
@@ -59,12 +62,19 @@ static void tweakTile(const Rect& r, int ti) {
     bool busy = t.busy;
     Rect ctrl{ 0, 0, 0, 0 };
     bool ctrlHot = false;
+    const AiPick* pk = g_ai.pickFor(ti);
     if (t.kind == TK_TOGGLE) {
         ctrl = { r.r() - 74, r.y + 20, 56, 34 };
-        if (ui.toggle(id ^ 0xA1, ctrl.x + 2, ctrl.y + 1, switchOn(t), true, busy)) requestToggle(ti, t.state != 1);
+        int ai = g_ai.toggleState(t); bool userOn = switchOn(t);
+        if (ui.toggleAI(id ^ 0xA1, ctrl.x + 2, ctrl.y + 1, userOn, ai, true, busy)) {
+            if ((ai == 1 && !userOn) || (ai == 2 && userOn)) g_ai.confirmPick(ti);
+            else requestToggle(ti, t.state != 1);
+        }
         ctrlHot = ui.hot == (id ^ 0xA1);
     } else {
         std::wstring lbl = ctrlLabel(t);
+        bool aiOpt = pk && pk->op == AO_CHOOSE && pk->opt >= 0 && pk->opt < (int)t.opts.size();
+        if (aiOpt) lbl = t.opts[pk->opt].label;
         bool actOpts = t.kind == TK_ACTION && !t.opts.empty();
         const char* ic = t.kind == TK_CHOICE || actOpts ? "expand_more" : t.kind == TK_PICK ? "checklist" : "play_arrow";
         float w = std::min(170.f, g.measure(lbl, 13.5f, TW_MED).width + 58);
@@ -74,10 +84,12 @@ static void tweakTile(const Rect& r, int ti) {
         if (t.kind == TK_ACTION) c = ui.btnTonal(cid, ctrl, lbl, ic, !busy);
         else {
             c = ui.behave(cid, ctrl);
-            g.fill(ctrl, t.state >= 0 && t.kind == TK_CHOICE ? T.accentDim : T.surfHi, 19);
+            if (aiOpt && t.state == pk->opt) ui.mixFill(ctrl, 19, T.accentDim, T.aiC, cid);
+            else if (aiOpt) g.fill(ctrl, T.aiC, 19);
+            else g.fill(ctrl, t.state >= 0 && t.kind == TK_CHOICE ? T.accentDim : T.surfHi, 19);
             ui.stateLayer(cid, ctrl, 19, T.text); ui.drawRipples(cid, ctrl, 19, T.text);
-            g.text(lbl, ctrl.x + 16, ctrl.y + 9.5f, 13.5f, T.text, TW_MED, ctrl.w - 46);
-            g.icon(ic, ctrl.r() - 20, ctrl.y + 19, 18, T.textDim);
+            g.text(lbl, ctrl.x + 16, ctrl.y + 9.5f, 13.5f, aiOpt ? T.onAiC : T.text, TW_MED, ctrl.w - 46);
+            g.icon(aiOpt ? "auto_awesome" : ic, ctrl.r() - 20, ctrl.y + 19, 18, aiOpt ? T.ai : T.textDim, aiOpt);
         }
         if (busy) ui.spinner(ctrl.x - 16, ctrl.y + 19, 8, 2.5f, T.accent);
         ctrlHot = ui.hot == cid;
@@ -90,6 +102,7 @@ static void tweakTile(const Rect& r, int ti) {
 static float controlWidth(const Tweak& t) {
     if (t.kind == TK_TOGGLE) return 74;
     std::wstring lbl = ctrlLabel(t);
+    if (const AiPick* pk = g_ai.pickFor(t.idx)) if (pk->op == AO_CHOOSE && pk->opt >= 0 && pk->opt < (int)t.opts.size()) lbl = t.opts[pk->opt].label;
     return std::min(170.f, g.measure(lbl, 13.5f, TW_MED).width + 58) + 22;
 }
 
@@ -100,8 +113,21 @@ static void tileBackground(const Rect& r, int ti) {
     bool hov = ui.mouseIn(r);
     float ha = ui.anim(id ^ 0xB2, hov ? 1.f : 0.f, 14);
     Col bg = mix(T.card, T.cardHi, ha * 0.8f);
+    bool preset = t.aiBase >= 0;
+    const AiPick* pk = g_ai.pickFor(ti);
+    if (preset) bg = mix(bg, T.aiC, 0.45f);
     surfaceCard(r, 22, bg);
-    if (onA > 0.01f) g.stroke(r, withA(T.accent, 0.55f * onA), 22, 1.5f);
+    if (onA > 0.01f && !pk && !preset) g.stroke(r, withA(T.accent, 0.55f * onA), 22, 1.5f);
+    if (pk && onA > 0.01f) ui.mixStroke(r, 22, T.accent, T.ai, id, 1.8f);
+    else if (pk || preset) g.stroke(r, withA(T.ai, preset && !pk ? 0.6f : 0.9f), 22, 1.5f);
+    if (g_ai.focus == ti) {
+        float k = (float)(nowSec() - g_ai.focusAt);
+        float a = clampf(k * 5, 0, 1) * clampf((1.6f - k) * 3, 0, 1);
+        float puff = 2 + 5 * easeOut(clampf(k * 1.6f, 0, 1));
+        g.stroke({ r.x - puff, r.y - puff, r.w + puff * 2, r.h + puff * 2 }, withA(T.ai, 0.35f * a), 22 + puff, 2.f);
+        g.stroke(r, withA(T.ai, a), 22, 2.5f);
+        ui.anyAnim = true;
+    }
     ui.drawRipples(id, r, 22, T.text);
 }
 static void tileContent(const Rect& r, int ti) {
@@ -110,8 +136,28 @@ static void tileContent(const Rect& r, int ti) {
     float ha = ui.anim(id ^ 0xB2, ui.mouseIn(r) ? 1.f : 0.f, 14);
     iconBlob(r.x + 38, r.y + 38, 48, t.icon.c_str(), mix(T.accentDim, T.accent, onA), mix(T.accent, T.onAccent, onA), shapeFor(t.id), ha * 0.35f);
     float tw = r.w - 74 - controlWidth(t) - 8;
-    g.text(t.name, r.x + 74, r.y + 20, 15, T.text, TW_BOLD, tw);
-    g.text(statusText(t), r.x + 74, r.y + 41, 12, tweakOn(t) ? T.accent : T.textFaint, TW_MED, tw);
+    const AiPick* pk = g_ai.pickFor(ti);
+    std::vector<int> pres = t.aiBase < 0 ? g_ai.presetsOf(ti) : std::vector<int>();
+    bool mark = pk || t.aiBase >= 0 || !pres.empty();
+    float nameMax = tw - (mark ? 26 : 0);
+    float nw = std::min(g.measure(t.name, 15, TW_BOLD).width, nameMax);
+    g.text(t.name, r.x + 74, r.y + 20, 15, T.text, TW_BOLD, nameMax);
+    if (mark) {
+        float mx = r.x + 74 + nw + 13, my = r.y + 30;
+        ui.aiMark(mx, my, 18, ui.time * 20);
+        Rect mr{ mx - 11, my - 11, 22, 22 };
+        u64 mid = HID(t.id, 0xA1A1);
+        if (!pres.empty() && !pk) {
+            std::wstring tipS = L"The AI made a custom version: " + g_cat.tweaks[pres[0]].name + (pres.size() > 1 ? L" and " + std::to_wstring(pres.size() - 1) + L" more" : L"");
+            if (ui.behave(mid, mr)) g_ai.focusOn(pres[0]);
+            ui.tip(mid, tipS);
+        }
+    }
+    std::wstring st = statusText(t); Col sc = tweakOn(t) ? T.accent : T.textFaint;
+    if (t.aiBase >= 0) { st = std::wstring(t.state == 1 ? L"Applied" : L"Not applied") + L" · AI preset"; sc = t.state == 1 ? T.ai : T.textFaint; }
+    else if (pk && !g_ai.satisfied(*pk)) { st = L"AI: " + g_ai.describe(*pk); sc = T.ai; }
+    else if (pk) st += L" · AI agrees";
+    g.text(st, r.x + 74, r.y + 41, 12, sc, TW_MED, tw);
     Rect dr{ r.x + 20, r.y + 74, r.w - 40, r.h - 74 - 40 };
     float lh = g.measure(L"Ag", 12.5f, TW_REG).height;
     dr.h = floorf(dr.h / lh) * lh + 1;
@@ -139,10 +185,22 @@ void drawTab(const Rect& area) {
     iconBlob(col.x + 30, y + 30, 60, tb.icon.c_str(), T.primaryC, T.onPrimaryC, 1, ui.time * 0.12f);
     g.text(tb.title, col.x + 76, y + 2, 30, T.text, TW_BOLD);
     int shownCount = 0; for (auto& s : tb.subs) for (int i : s.tweaks) shownCount += tweakVisible(g_cat.tweaks[i]);
-    g.text(std::to_wstring(shownCount) + L" tweaks · " + std::to_wstring(on) + L" applied", col.x + 78, y + 42, 13.5f, T.textDim, TW_MED);
+    std::wstring cnt = std::to_wstring(shownCount) + L" tweaks · " + std::to_wstring(on) + L" applied";
+    g.text(cnt, col.x + 78, y + 42, 13.5f, T.textDim, TW_MED);
+    int aiHere = 0; for (auto& p : g_ai.picks) if (p.tweak >= 0 && g_cat.tweaks[p.tweak].tab == tb.id && !g_ai.satisfied(p)) aiHere++;
+    if (aiHere) {
+        std::wstring s = std::to_wstring(aiHere) + L" AI pick" + (aiHere == 1 ? L"" : L"s") + L" here · Review";
+        float bx = col.x + 78 + g.measure(cnt, 13.5f, TW_MED).width + 14, bw = g.measure(s, 12.5f, TW_MED).width + 42;
+        Rect br{ bx, y + 37, bw, 28 }; u64 bid = HID("aiHere", app.tab);
+        bool c = ui.behave(bid, br);
+        g.fill(br, T.aiC, 14); ui.stateLayer(bid, br, 14, T.onAiC);
+        g.icon("auto_awesome", br.x + 16, br.y + 14, 15, T.onAiC, true);
+        g.text(s, br.x + 30, br.y + 6, 12.5f, T.onAiC, TW_MED);
+        if (c) app.go(P_AI);
+    }
     float sw = std::min(320.f, col.w * 0.34f);
     Rect sr{ col.r() - sw, y + 8, sw, 46 };
-    ui.textField(HID("tabsearch", app.tab), sr, app.search, L"Search this category", "search");
+    ui.textField(HID("tabsearch", app.tab), sr, app.search, L"Search all tweaks", "search");
     y += 84;
 
     float hh = 230;
@@ -164,6 +222,7 @@ void drawTab(const Rect& area) {
         y += 40;
         for (size_t k = 0; k < list.size(); k++) {
             Rect r = gr.cell((int)k, y + (k / tc) * (th2 + 14), th2);
+            if (list[k] == g_ai.focus && !g_ai.focusScrolled) { sc.scrollTo(r.y + sc.off - area.y - area.h * 0.30f); g_ai.focusScrolled = true; }
             if (r.b() < area.y - 20 || r.y > area.b() + 20) continue;
             tileBackground(r, list[k]);
             tileContent(r, list[k]);
@@ -171,6 +230,31 @@ void drawTab(const Rect& area) {
             shown++;
         }
         y += ((list.size() + tc - 1) / tc) * (th2 + 14) + 18;
+        if (tb.id == "apps" && sub.id == "startup" && app.search.empty()) {
+            Rect r{ col.x, y, col.w, 0 };
+            float h = startupCard(r, false);
+            if (y + h >= area.y - 20 && y <= area.b() + 20) startupCard(r, true);
+            y += h + 28;
+        }
+    }
+    if (!app.search.empty()) {
+        std::vector<int> other;
+        for (auto& t2 : g_cat.tweaks) if (!t2.gone && t2.tab != tb.id && tweakVisible(t2) && matches(t2, app.search)) other.push_back(t2.idx);
+        if (!other.empty()) {
+            size_t found = other.size();
+            if (other.size() > 24) other.resize(24);
+            sectionTitle(col.x, y, L"In other categories", std::to_wstring(found) + L" found" + (found > other.size() ? L", showing 24" : L""));
+            y += 40;
+            for (size_t k = 0; k < other.size(); k++) {
+                Rect r = gr.cell((int)k, y + (k / tc) * (th2 + 14), th2);
+                if (r.b() < area.y - 20 || r.y > area.b() + 20) continue;
+                tileBackground(r, other[k]);
+                tileContent(r, other[k]);
+                tweakTile(r, other[k]);
+            }
+            y += ((other.size() + tc - 1) / tc) * (th2 + 14) + 18;
+            shown += (int)other.size();
+        }
     }
     if (!app.search.empty() && !shown) { g.textR(L"Nothing here matches \"" + app.search + L"\"", { col.x, y, col.w, 60 }, 15, T.textDim, TW_MED, AL_CENTER); y += 60; }
     y += 80;
@@ -273,6 +357,48 @@ void drawDetailSheet() {
     float dh = g.measure(t.desc, 14, TW_REG, cw, true).height;
     g.text(t.desc, x, y, 14, T.textDim, TW_REG, cw, AL_LEFT, true); y += dh + 22;
 
+    if (const AiPick* pk = g_ai.pickFor(ti)) {
+        float rh = pk->reason.empty() ? 0 : g.measure(pk->reason, 13, TW_REG, cw - 36, true).height + 8;
+        Rect box{ x - 8, y, cw + 16, 112 + rh };
+        g.fill(box, T.aiC, 20);
+        ui.aiMark(box.x + 30, box.y + 30, 28, ui.time * 20);
+        bool need = !g_ai.satisfied(*pk);
+        g.text(need ? L"AI pick: " + g_ai.describe(*pk) : L"The AI agrees with your setting", box.x + 54, box.y + 19, 14.5f, T.onAiC, TW_BOLD, box.w - 70);
+        float by = box.y + 52;
+        if (!pk->reason.empty()) { g.text(pk->reason, box.x + 18, by, 13, T.onAiC, TW_REG, box.w - 36, AL_LEFT, true); by += rh; }
+        if (need && ui.btnFilled(HID("aiApplyOne", ti), { box.x + 14, by + 4, 150, 42 }, L"Apply", "task_alt", !t.busy && !g_eng.running)) g_ai.confirmPick(ti);
+        if (ui.btnText(HID("aiDropOne", ti), { box.x + (need ? 172 : 14), by + 4, 180, 42 }, L"Remove AI pick", "remove")) g_ai.removePick(ti);
+        y += box.h + 16;
+    }
+    if (t.aiBase >= 0) {
+        float lh = 0; for (auto& n : t.aiNotes) lh += g.measure(n, 12.5f, TW_REG, cw - 54, true).height + 6;
+        Rect box{ x - 8, y, cw + 16, 60 + lh + 58 };
+        g.fill(box, T.aiC, 20);
+        ui.aiMark(box.x + 30, box.y + 30, 28, ui.time * 20);
+        g.text(L"What the AI changed", box.x + 54, box.y + 19, 14.5f, T.onAiC, TW_BOLD);
+        float ny = box.y + 54;
+        for (auto& n : t.aiNotes) { g.icon("chevron_right", box.x + 28, ny + 9, 15, T.ai); float hh = g.measure(n, 12.5f, TW_REG, cw - 54, true).height; g.text(n, box.x + 42, ny, 12.5f, T.onAiC, TW_REG, cw - 54, AL_LEFT, true); ny += hh + 6; }
+        if (ui.btnText(HID("aiBase", ti), { box.x + 12, box.b() - 52, 190, 40 }, L"Show the original", "visibility")) { int b = t.aiBase; app.detail = -1; g_ai.focusOn(b); }
+        if (!g_eng.journaled(t) && ui.btnText(HID("aiDelPreset", ti), { box.r() - 172, box.b() - 52, 160, 40 }, L"Delete preset", "delete")) {
+            std::wstring err; if (!g_ai.deletePreset(ti, err)) app.showToast(err, 2);
+            if (app.detail < 0) { app.scDetail.end(body, 0); return; }
+        }
+        y += box.h + 16;
+    } else {
+        auto pres = g_ai.presetsOf(ti);
+        for (int p : pres) {
+            Rect row{ x - 8, y, cw + 16, 52 }; u64 rid = HID("aiPresetRow", (u64)p);
+            bool c = ui.behave(rid, row);
+            g.fill(row, T.aiC, 16); ui.stateLayer(rid, row, 16, T.onAiC);
+            ui.aiMark(row.x + 26, row.y + 26, 22, 0);
+            g.textR(L"AI version: " + g_cat.tweaks[p].name, { row.x + 46, row.y, row.w - 130, row.h }, 13.5f, T.onAiC, TW_MED);
+            g.textR(g_cat.tweaks[p].state == 1 ? L"Applied" : L"Open", { row.r() - 90, row.y, 76, row.h }, 12.5f, T.ai, TW_MED, AL_RIGHT);
+            if (c) app.detail = p;
+            y += 60;
+        }
+        if (!pres.empty()) y += 8;
+    }
+
     if (t.kind == TK_TOGGLE) {
         Rect row{ x - 8, y, cw + 16, 64 };
         surfaceCard(row, 20, T.surfHi);
@@ -280,7 +406,10 @@ void drawDetailSheet() {
         std::wstring hint = g_eng.journaled(t) ? L"Your previous values are saved, switch it off to restore them" : L"Switch it on to apply";
         g.text(head, row.x + 20, row.y + 13, 15, T.text, TW_BOLD);
         g.text(hint, row.x + 20, row.y + 35, 12, T.textFaint, TW_MED);
-        if (ui.toggle(HID("dtoggle", ti), row.r() - 72, row.y + 16, switchOn(t), true, t.busy)) requestToggle(ti, t.state != 1);
+        int ai = g_ai.toggleState(t); bool userOn = switchOn(t);
+        if (ui.toggleAI(HID("dtoggle", ti), row.r() - 72, row.y + 16, userOn, ai, true, t.busy)) {
+            if ((ai == 1 && !userOn) || (ai == 2 && userOn)) g_ai.confirmPick(ti); else requestToggle(ti, t.state != 1);
+        }
         y += 80;
     } else if (t.kind == TK_CHOICE) {
         g.text(L"Choose", x, y, 13, T.textFaint, TW_BOLD); y += 26;

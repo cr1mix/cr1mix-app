@@ -15,6 +15,7 @@ struct Job { std::wstring title; std::vector<JobItem> items; std::function<void(
 
 bool createRestorePointNow(const std::wstring& desc);
 bool backupRegistry(std::wstring& outDir, SayFn say);
+bool nvReadGlobal(const std::vector<unsigned>& ids, std::vector<std::pair<int, unsigned>>& out);
 
 struct Engine {
     std::wstring dataDir, stateDir;

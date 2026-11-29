@@ -1,0 +1,573 @@
+Home	Главная
+AI	ИИ
+Advanced	Для опытных
+Caution	Осторожно
+Safe	Безопасно
+Restart	Перезагрузка
+Sign out	Выход из системы
+One-time	Однократно
+Apply	Применить
+Apply anyway	Всё равно применить
+Remove	Удалить
+Run	Запустить
+Cancel	Отмена
+Update	Обновить
+Updating…	Обновление…
+Update available	Доступно обновление
+Update to {0}?	Обновить до {0}?
+Wait for the current change to finish	Дождитесь окончания текущего изменения
+Please wait, changes are still being applied	Подождите, изменения ещё применяются
+Everything here is already applied	Здесь уже всё применено
+{0}, so this tweak is not available	{0}, поэтому этот твик недоступен
+{0}. It may not help on this PC. Apply anyway?	{0}. На этом ПК он может не помочь. Всё равно применить?
+This is an advanced change. Everything cr1mix app changes is saved, so you can switch it back later.	Это изменение для опытных. Всё, что меняет cr1mix app, сохраняется, так что позже его можно вернуть.
+These will be removed for every user:	Будут удалены для всех пользователей:
+Apps can be installed again from the Microsoft Store.	Приложения можно снова установить из Microsoft Store.
+{0} tweaks will be applied.	Будет применено {0} {0|твик|твика|твиков}.
+1 tweak will be applied.	Будет применён 1 твик.
+{0} of them are advanced.	Из них для опытных: {0}.
+Every change is saved, so each one can be switched back on its own later.	Каждое изменение сохраняется, так что позже любое из них можно вернуть отдельно.
+A restore point is created first.	Сначала создаётся точка восстановления.
+Needs an NVIDIA GPU	Нужна видеокарта NVIDIA
+Needs an AMD GPU	Нужна видеокарта AMD
+Meant for desktops	Предназначен для ПК
+Meant for laptops	Предназначен для ноутбуков
+Needs 12 GB of RAM	Нужно 12 ГБ ОЗУ
+Needs 4 GB of RAM	Нужно 4 ГБ ОЗУ
+The built-in tweak catalog could not be loaded.	Не удалось загрузить встроенный каталог твиков.
+Reading your current settings	Чтение текущих настроек
+Ready	Готово
+Welcome to cr1mix app	Добро пожаловать в cr1mix app
+Sign in with Discord to show your profile on Home	Войдите через Discord, чтобы показать свой профиль на главной
+Loading your profile…	Загрузка профиля…
+Finish signing in in your browser…	Завершите вход в браузере…
+Looking for the Discord app…	Поиск приложения Discord…
+Continue with Discord	Продолжить с Discord
+Continue without signing in	Продолжить без входа
+Network	Сеть
+Safe {0} tweaks	Безопасные твики: {0}
+Everything safe in {0} is already applied.	Всё безопасное в разделе «{0}» уже применено.
+{0} safe tweaks for this PC. Advanced ones are never included. Open the list to check each one before anything changes.	{0} {0|безопасный твик|безопасных твика|безопасных твиков} для этого ПК. Твики для опытных не включаются. Откройте список, чтобы проверить каждый, прежде чем что-то изменится.
+1 safe tweak for this PC. Advanced ones are never included. Open the list to check each one before anything changes.	1 безопасный твик для этого ПК. Твики для опытных не включаются. Откройте список, чтобы проверить его, прежде чем что-то изменится.
+All set	Всё готово
+See {0} tweaks	Показать {0} {0|твик|твика|твиков}
+Services	Службы
+of {0} installed · preset: {1}	из {0} установленных · пресет: {1}
+Customize presets	Настроить пресеты
+CPU load	Загрузка ЦП
+Per-core usage	Загрузка по ядрам
+{0} cores · {1} threads	{0} {0|ядро|ядра|ядер} · {1} {1|поток|потока|потоков}
+Clock & power	Частота и питание
+Current clock	Текущая частота
+Base clock	Базовая частота
+{0} MHz	{0} МГц
+Processes	Процессы
+Threads	Потоки
+Uptime	Время работы
+GPU load	Загрузка GPU
+Video memory	Видеопамять
+of {0} dedicated memory in use	из {0} выделенной памяти занято
+GPU engines	Движки GPU
+Compute	Вычисления
+Copy	Копирование
+Video	Видео
+Load per engine	Загрузка по движкам
+Memory in use	Занятая память
+of {0}	из {0}
+Used now	Занято сейчас
+Free: {0}	Свободно: {0}
+System	Система
+Handles	Дескрипторы
+Installed	Установлено
+Disk activity	Активность диска
+System drive	Системный диск
+{0} free of {1}	{0} свободно из {1}
+Space	Место
+Free	Свободно
+Total	Всего
+Used	Занято
+Download	Загрузка
+Upload	Отдача
+Last 90 seconds	Последние 90 секунд
+Load while you play	Нагрузка во время игры
+Windows default	По умолчанию Windows
+Game setup	Игровые настройки
+Timer resolution	Разрешение таймера
+Game Mode	Игровой режим
+On	Вкл.
+Off	Выкл.
+Background recording	Фоновая запись
+Fullscreen optimizations	Оптимизация во весь экран
+{0} tweaks	Твики: {0}
+Applied in this category. Each one can be switched back on its own.	Применено в этой категории. Каждый можно вернуть отдельно.
+This PC	Этот ПК
+Windows build	Сборка Windows
+Type	Тип
+Laptop	Ноутбук
+Desktop	ПК
+Memory	Память
+By section	По разделам
+First {0} of {1} sections	Первые {0} из {1} разделов
+{0} sections	{0} {0|раздел|раздела|разделов}
+Virtual machine	Виртуальная машина
+Yes	Да
+No	Нет
+Good night, {0}	Доброй ночи, {0}
+Good morning, {0}	Доброе утро, {0}
+Good afternoon, {0}	Добрый день, {0}
+Good evening, {0}	Добрый вечер, {0}
+Never	Никогда
+Just now	Только что
+just now	только что
+{0} min ago	{0} мин назад
+{0} h ago	{0} ч назад
+1 day ago	1 день назад
+{0} days ago	{0} {0|день|дня|дней} назад
+{0} d ago	{0} дн. назад
+{0}h {1}m	{0} ч {1} мин
+{0}d {1}h	{0} дн. {1} ч
+{0}m	{0} мин
+{0} GB	{0} ГБ
+{0} MB	{0} МБ
+{0} KB	{0} КБ
+{0} TB	{0} ТБ
+{0} B	{0} Б
+WELCOME BACK	С ВОЗВРАЩЕНИЕМ
+Windows build {0}	Сборка Windows {0}
+{0} RAM	{0} ОЗУ
+Up {0}	Работает {0}
+Safe tweaks	Безопасные твики
+1 tweak applied	1 твик применён
+{0} tweaks applied	{0} {0|твик применён|твика применено|твиков применено}
+See safe tweaks	Безопасные твики
+Processor	Процессор
+Graphics	Графика
+{0} GB of {1} GB	{0} ГБ из {1} ГБ
+Restore point	Точка восстановления
+Last: {0}	Последняя: {0}
+Create	Создать
+cr1mix app restore point	Точка восстановления cr1mix app
+Restore point created	Точка восстановления создана
+Windows did not create a restore point. System Restore may be off for this drive.	Windows не создала точку восстановления. Возможно, защита системы для этого диска выключена.
+Auto	Авто
+A restore point is made before every change	Точка восстановления создаётся перед каждым изменением
+Automatic restore points off	Автоматические точки восстановления выключены
+Create a restore point automatically before every change	Автоматически создавать точку восстановления перед каждым изменением
+Registry backup	Резервная копия реестра
+Back up	Создать копию
+Saved in {0}	Сохранено в {0}
+Open the backup folder	Открыть папку с копией
+Quick setup	Быстрая настройка
+Pick what to keep, then apply	Выберите, что оставить, и примените
+Start	Начать
+Answer what you want, then check the list before anything changes.	Ответьте, как вам удобно, и проверьте список, прежде чем что-то изменится.
+What is this PC for?	Для чего этот ПК?
+Gaming adds the latency, priority and input tweaks. Everyday skips the Gaming category.	«Игры» добавляет твики задержки, приоритетов и ввода. «На каждый день» пропускает категорию «Игры».
+Gaming	Игры
+Everyday	На каждый день
+Both	Оба
+Security & updates	Безопасность и обновления
+Microsoft Defender	Microsoft Defender
+Disable can be switched back later. Remove is permanent. Turn off Tamper Protection in Windows Security first.	«Отключить» можно потом отменить. «Удалить» — навсегда. Сначала отключите защиту от подделки в «Безопасности Windows».
+Keep	Оставить
+Disable	Отключить
+Windows Update	Центр обновления
+Manual asks before downloading and keeps your own drivers. Off stops updates completely.	«Вручную» спрашивает перед загрузкой и сохраняет ваши драйверы. «Выкл.» полностью останавливает обновления.
+Automatic	Автоматически
+Manual	Вручную
+Security mitigations & virtualization	Защита от уязвимостей и виртуализация
+VBS, memory integrity and exploit protection. Off gives a few FPS, but some anti-cheats will not start.	VBS, целостность памяти и защита от эксплойтов. «Выкл.» даёт несколько FPS, но некоторые античиты не запустятся.
+Spectre & Meltdown fixes	Исправления Spectre и Meltdown
+Off helps CPU-bound games a little, mostly on older Intel CPUs, at the cost of security.	«Выкл.» немного помогает играм, упирающимся в процессор, в основном на старых Intel, ценой безопасности.
+Apps to remove	Приложения для удаления
+Selected apps are removed. Untick anything you use.	Выбранные приложения будут удалены. Снимите отметку с тех, которыми пользуетесь.
+Preinstalled bloat	Предустановленный мусор
+Microsoft Edge	Microsoft Edge
+OneDrive	OneDrive
+Teams	Teams
+Xbox apps	Приложения Xbox
+Game Bar	Game Bar
+Microsoft Store	Microsoft Store
+Paint	Paint
+Photos	Фотографии
+Camera	Камера
+Snipping Tool	Ножницы
+Maps	Карты
+Clock	Часы
+Calculator	Калькулятор
+Notepad	Блокнот
+Terminal	Терминал
+Accessibility tools	Специальные возможности
+Copilot & Windows AI	Copilot и ИИ Windows
+Copilot, Recall, Click to Do, AI in Paint, Photos, Notepad and Edge.	Copilot, Recall, Click to Do, ИИ в Paint, Фотографиях, Блокноте и Edge.
+Hardware you do not use	Оборудование, которым вы не пользуетесь
+Selected features are turned off. Wi-Fi, Bluetooth and printing are never touched unless you pick them here.	Выбранные функции будут отключены. Wi-Fi, Bluetooth и печать не трогаются, если вы не выберете их здесь.
+Printing	Печать
+Bluetooth	Bluetooth
+Wi-Fi	Wi-Fi
+Look	Внешний вид
+Only what you select here is changed. Nothing else in Look is touched.	Меняется только то, что вы выберете здесь. Остальное во «Внешнем виде» не трогается.
+Classic right-click menu	Классическое контекстное меню
+Dark mode	Тёмный режим
+No widgets & news	Без виджетов и новостей
+Clean taskbar	Чистая панель задач
+Clean Start menu	Чистое меню «Пуск»
+File extensions & tidy menus	Расширения файлов и аккуратные меню
+Taskbar on the left	Панель задач слева
+Small taskbar	Маленькая панель задач
+No transparency	Без прозрачности
+Open-Shell Start menu	Меню «Пуск» Open-Shell
+Hibernation & background recording	Гибернация и фоновая запись
+Off turns off hibernation (frees disk space the size of your RAM) and Game DVR background recording.	«Выкл.» отключает гибернацию (освобождает на диске место размером с ОЗУ) и фоновую запись Game DVR.
+Performance	Производительность
+CPU & power tuning	Настройка ЦП и питания
+Maximum uses the cr1mix app power plan with every core unparked. Lighter keeps Windows Balanced, best for laptops on battery.	«Максимум» использует схему питания cr1mix app со всеми активными ядрами. «Полегче» оставляет сбалансированную схему Windows, лучше для ноутбуков от батареи.
+Maximum	Максимум
+Lighter	Полегче
+Service preset	Пресет служб
+Light only stops telemetry. Balanced is the safe daily set. Extreme also stops sharing, sync and remote services you rarely need.	«Лёгкий» останавливает только телеметрию. «Сбалансированный» — безопасный набор на каждый день. «Экстремальный» также останавливает общий доступ, синхронизацию и удалённые службы, которые редко нужны.
+Balanced	Сбалансированный
+Extreme	Экстремальный
+Background maintenance tasks	Фоновые задачи обслуживания
+Disable stops the nightly maintenance window and the diagnostic tasks.	«Отключить» останавливает ночное окно обслуживания и диагностические задачи.
+Windows Search	Поиск Windows
+Disable removes the search engine, so Start search stops working. Use it with Open-Shell.	«Отключить» удаляет поисковую систему, и поиск в «Пуске» перестаёт работать. Используйте вместе с Open-Shell.
+MSI interrupt mode	Режим прерываний MSI
+Message-signaled interrupts for GPU, network and NVMe. Lower latency on most hardware.	Прерывания MSI для видеокарты, сети и NVMe. Меньше задержка на большинстве оборудования.
+Privacy	Конфиденциальность
+Telemetry & data collection	Телеметрия и сбор данных
+Block turns off diagnostic data, error reports, ads and tracking and blocks the telemetry service.	«Блокировать» отключает диагностические данные, отчёты об ошибках, рекламу и отслеживание и блокирует службу телеметрии.
+Block	Блокировать
+Privacy hardening	Усиление конфиденциальности
+Maximum also turns off every remaining privacy switch that has no side effects.	«Максимум» также выключает все остальные переключатели конфиденциальности без побочных эффектов.
+Standard	Стандарт
+Install	Установка
+Visual C++ & DirectX runtimes	Библиотеки Visual C++ и DirectX
+Every redistributable older games and tools need, straight from Microsoft.	Все распространяемые пакеты, которые нужны старым играм и программам, прямо от Microsoft.
+Skip	Пропустить
+Web browser	Браузер
+Downloaded from the official site with privacy settings and uBlock Origin. Pick one before removing Edge.	Скачивается с официального сайта с настройками конфиденциальности и uBlock Origin. Выберите браузер, прежде чем удалять Edge.
+None	Нет
+Precompile .NET now	Предкомпилировать .NET сейчас
+Runs NGEN once, which can take up to 30 minutes. Windows otherwise does it on its own in the background.	Один раз запускает NGEN, что может занять до 30 минут. Иначе Windows делает это сама в фоне.
+Review	Проверить
+{0} changes. Open the list to see every one before it is applied.	{0} {0|изменение|изменения|изменений}. Откройте список, чтобы увидеть каждое, прежде чем оно будет применено.
+{0} changes	{0} {0|изменение|изменения|изменений}
+Settings	Настройки
+Make cr1mix app look and behave the way you like	Настройте вид и поведение cr1mix app под себя
+Appearance	Внешний вид
+Language	Язык
+English, Italiano or Русский	English, Italiano или Русский
+Theme	Тема
+Dark, light or follow Windows	Тёмная, светлая или как в Windows
+Dark	Тёмная
+Light	Светлая
+Accent	Акцентный цвет
+Every surface is tinted by this colour	Этим цветом окрашены все поверхности
+Transparency	Прозрачность
+How much of the blurred desktop shows through	Насколько просвечивает размытый рабочий стол
+Animations	Анимации
+Springy transitions and moving shapes	Пружинящие переходы и движущиеся фигуры
+Safety	Безопасность
+Restore point before changes	Точка восстановления перед изменениями
+Windows restore point before each batch of changes	Точка восстановления Windows перед каждым набором изменений
+Undo everything	Отменить всё
+Switch back every tweak cr1mix app applied, using the saved values	Вернуть все твики, применённые cr1mix app, по сохранённым значениям
+Undo all	Отменить всё
+Nothing to undo	Нечего отменять
+Undo everything?	Отменить всё?
+{0} tweaks go back to the values they had before cr1mix app changed them. Removed apps are not reinstalled.	{0} {0|твик возвращается|твика возвращаются|твиков возвращаются} к значениям, которые были до cr1mix app. Удалённые приложения не переустанавливаются.
+Account	Учётная запись
+Signed in with Discord	Вход через Discord выполнен
+Finish signing in in the browser window that opened	Завершите вход в открывшемся окне браузера
+Sign in to show your Discord profile on Home	Войдите, чтобы показать свой профиль Discord на главной
+Not signed in	Вход не выполнен
+Try again	Повторить
+Sign in	Войти
+Updates	Обновления
+Checking the website…	Проверка сайта…
+You have the latest version ({0})	У вас последняя версия ({0})
+Version {0} is available	Доступна версия {0}
+Downloading version {0}…	Загрузка версии {0}…
+Installing version {0}…	Установка версии {0}…
+Could not check right now. Try again later	Сейчас не удалось проверить. Попробуйте позже
+Updates come from the official cr1mix app releases	Обновления приходят из официальных релизов cr1mix app
+App updates	Обновления приложения
+Check now	Проверить
+About	О программе
+Version {0} · Windows, tuned your way	Версия {0} · Windows, настроенная под вас
+Made by	Автор
+Finished with warnings	Завершено с предупреждениями
+All done	Готово
+{0} applied	Применено: {0}
+{0} applied · {1} with warnings	Применено: {0} · с предупреждениями: {1}
+{0} applied · restart to finish	Применено: {0} · перезагрузите для завершения
+{0} applied · {1} with warnings · restart to finish	Применено: {0} · с предупреждениями: {1} · перезагрузите для завершения
+Restart now?	Перезагрузить сейчас?
+Save your work first. cr1mix app finishes the changes that need a restart.	Сначала сохраните работу. cr1mix app завершит изменения, которым нужна перезагрузка.
+AI preset	Пресет ИИ
+AI agrees	ИИ согласен
+AI pick	Выбор ИИ
+{0}/{1} removed	Удалено {0}/{1}
+Choose	Выбрать
+Applied	Применено
+Not applied	Не применено
+Not set	Не задано
+Pick what to remove	Выберите, что удалить
+Runs once	Выполняется один раз
+Choose one, runs once	Выберите вариант, выполняется один раз
+The AI made a custom version: {0}	ИИ сделал свою версию: {0}
+The AI made a custom version: {0} and {1} more	ИИ сделал свою версию: {0} и ещё {1}
+Applied · AI preset	Применено · пресет ИИ
+Not applied · AI preset	Не применено · пресет ИИ
+AI:	ИИ:
+{0} · AI agrees	{0} · ИИ согласен
+{0} tweaks · {1} applied	{0} {0|твик|твика|твиков} · применено {1}
+1 AI pick here · Review	1 выбор ИИ здесь · Проверить
+{0} AI picks here · Review	{0} {0|выбор|выбора|выборов} ИИ здесь · Проверить
+Search all tweaks	Поиск по всем твикам
+{0} of {1} on	Включено {0} из {1}
+In other categories	В других категориях
+{0} found	Найдено: {0}
+{0} found, showing 24	Найдено: {0}, показано 24
+Nothing here matches "{0}"	Ничего не найдено по запросу «{0}»
+Customize the presets	Настройка пресетов
+Every service a preset changes is listed here. Untick one to keep it exactly as it is. Your choices count for every preset and for Quick setup too.	Здесь перечислены все службы, которые меняет пресет. Снимите отметку, чтобы оставить службу как есть. Ваш выбор действует для всех пресетов и для быстрой настройки.
+{0} services change · {1} kept	Меняется служб: {0} · оставлено: {1}
+Change all	Изменить все
+Kept	Оставлена
+Disabled	Отключена
+{0} · not on this PC	{0} · нет на этом ПК
+Apply {0} again	Применить «{0}» снова
+Use {0}	Использовать «{0}»
+Applying again first restores the previous start types, then applies the preset with your changes.	При повторном применении сначала восстанавливаются прежние типы запуска, затем применяется пресет с вашими изменениями.
+AI pick: {0}	Выбор ИИ: {0}
+The AI agrees with your setting	ИИ согласен с вашей настройкой
+Remove AI pick	Убрать выбор ИИ
+What the AI changed	Что изменил ИИ
+Show the original	Показать оригинал
+Delete preset	Удалить пресет
+AI version: {0}	Версия ИИ: {0}
+Open	Открыть
+Your previous values are saved, switch it off to restore them	Прежние значения сохранены, выключите твик, чтобы их вернуть
+Switch it on to apply	Включите, чтобы применить
+Recommended	Рекомендуется
+Restore previous	Вернуть прежнее
+Removed	Удалено
+Select apps	Выберите приложения
+Remove 1 group	Удалить 1 группу
+Remove {0} groups	Удалить {0} {0|группу|группы|групп}
+Install {0}	Установить {0}
+Run: {0}	Запустить: {0}
+Run now	Запустить сейчас
+What this changes	Что меняется
+Showing: {0}	Показано: {0}
+… and {0} more	… и ещё {0}
+Switching it off runs	При выключении выполняется
+Set to {0}	Установить «{0}»
+Remove: {0}	Удалить: {0}
+Run once	Выполнить один раз
+Run once: {0}	Выполнить один раз: {0}
+{0} of {1} selected. Untick anything you want to skip.	Выбрано {0} из {1}. Снимите отметку с того, что хотите пропустить.
+Select none	Снять всё
+Select all	Выбрать всё
+Apply {0}	Применить {0}
+Nothing selected	Ничего не выбрано
+Connect your AI app	Подключите своё ИИ-приложение
+an AI app	ИИ-приложение
+The AI link could not start on this PC	Связь с ИИ не удалось запустить на этом ПК
+Connected to {0}	Подключено к {0}
+Last used by {0} · {1}	Последнее использование: {0} · {1}
+Not connected yet	Ещё не подключено
+Works with any AI app that supports MCP. Pick yours to add cr1mix app to it. The AI can read this PC and select tweaks, but it cannot apply anything.	Работает с любым ИИ-приложением с поддержкой MCP. Выберите своё, чтобы добавить в него cr1mix app. ИИ может читать данные этого ПК и выбирать твики, но не может ничего применять.
+Added	Добавлено
+Add	Добавить
+Not found	Не найдено
+This adds a "cr1mix-app" entry to {0}'s MCP settings, so it can talk to cr1mix app.	В настройки MCP приложения {0} добавится запись «cr1mix-app», чтобы оно могло общаться с cr1mix app.
+A backup of the settings file is kept next to it.	Рядом сохраняется резервная копия файла настроек.
+{0} was not found on this PC.	{0} не найдено на этом ПК.
+The settings file is created anyway, ready for when you install it.	Файл настроек всё равно создаётся и будет готов, когда вы установите приложение.
+Add cr1mix app to {0}?	Добавить cr1mix app в {0}?
+Copy MCP config	Копировать конфиг MCP
+MCP config copied, paste it into your AI app	Конфиг MCP скопирован, вставьте его в своё ИИ-приложение
+Could not copy	Не удалось скопировать
+Copy command	Копировать команду
+Command copied	Команда скопирована
+Command copied. Paste it into a terminal	Команда скопирована. Вставьте её в терминал
+This copy of cr1mix app is not the installed one, so AI apps start this file:	Эта копия cr1mix app не установлена, поэтому ИИ-приложения запускают этот файл:
+Install it so the link keeps working if the file moves.	Установите её, чтобы связь работала, даже если файл переместится.
+AI apps start {0} --mcp, a small helper that only talks to this window.	ИИ-приложения запускают {0} --mcp — маленький помощник, который общается только с этим окном.
+Send the prompt	Отправьте промпт
+Performance	Производительность
+Low latency	Низкая задержка
+Battery	Батарея
+Privacy tweaks	Твики конфиденциальности
+Advanced tweaks	Твики для опытных
+Copy prompt	Копировать промпт
+Prompt copied, paste it into your AI chat	Промпт скопирован, вставьте его в чат с ИИ
+Paste it into the chat. The AI asks you a few questions first. Apps that show MCP prompts also list it as "Optimize my PC".	Вставьте его в чат. Сначала ИИ задаст вам несколько вопросов. В приложениях, которые показывают промпты MCP, он также есть как «Optimize my PC».
+Already on	Уже включено
+Already set	Уже задано
+New	Новое
+Show it in its category	Показать в категории
+Remove this pick	Убрать этот выбор
+Based on {0}	На основе {0}
+Based on {0} · {1}	На основе {0} · {1}
+…and {0} more	…и ещё {0}
+Show	Показать
+Details	Подробнее
+Delete	Удалить
+Delete this AI preset?	Удалить этот пресет ИИ?
+{0} is removed from cr1mix app. You can ask the AI to make it again.	«{0}» будет удалён из cr1mix app. Можно попросить ИИ сделать его снова.
+AI optimize	Оптимизация ИИ
+An AI assistant looks at this PC, asks you a few questions and picks tweaks. It only selects them: nothing changes until you press Apply here.	ИИ-ассистент изучает этот ПК, задаёт вам несколько вопросов и подбирает твики. Он их только выбирает: ничего не меняется, пока вы не нажмёте «Применить» здесь.
+Jump to each pick	Переходить к каждому выбору
+while the AI works	пока ИИ работает
+AI picks	Выбор ИИ
+{0} to apply	К применению: {0}
+{0} to apply · {1} already set	К применению: {0} · уже задано: {1}
+Nothing to apply	Нечего применять
+Clear	Очистить
+Clear the AI picks?	Очистить выбор ИИ?
+Every pick is removed from the list. Nothing on this PC changes. Presets are kept.	Все выбранные твики будут убраны из списка. На этом ПК ничего не изменится. Пресеты сохраняются.
+No picks yet	Пока ничего не выбрано
+Connect an AI app and send it the prompt. Each tweak it picks shows up here and in its category with the AI colour, so you can check it before anything changes.	Подключите ИИ-приложение и отправьте ему промпт. Каждый выбранный им твик появится здесь и в своей категории с цветом ИИ, чтобы вы могли проверить его, прежде чем что-то изменится.
+AI presets	Пресеты ИИ
+Custom versions of tweaks, made for this PC	Свои версии твиков, сделанные для этого ПК
+Activity	Действия
+Restore what it was before	Вернуть как было
+Switch off	Выключить
+Use this AI preset	Использовать этот пресет ИИ
+Switch on	Включить
+Remove {0}	Удалить {0}
+The AI picked: {0}.	Выбор ИИ: {0}.
+Why: {0}	Почему: {0}
+What the AI changed:	Что изменил ИИ:
+Your current settings are saved first, so you can switch it back later.	Сначала сохраняются ваши текущие настройки, так что позже их можно вернуть.
+{0} is switched off first, so the two don't overlap.	Сначала выключается «{0}», чтобы они не пересекались.
+Apply preset	Применить пресет
+Apply the AI's picks?	Применить выбор ИИ?
+{0} changes picked by the AI will be made:	Будет сделано {0} {0|изменение|изменения|изменений}, выбранных ИИ:
+1 change picked by the AI will be made:	Будет сделано 1 изменение, выбранное ИИ:
+  •  {0}  ({1})	  •  {0}  ({1})
+  …and {0} more	  …и ещё {0}
+{0} of them are advanced changes.	Из них для опытных: {0}.
+{0} of them need some care.	Из них требуют осторожности: {0}.
+Everything selected is already set	Всё выбранное уже задано
+Everything the AI picked was already set	Всё, что выбрал ИИ, уже было задано
+The AI picked 1 tweak	ИИ выбрал 1 твик
+The AI picked {0} tweaks	ИИ выбрал {0} {0|твик|твика|твиков}
+The AI made the preset {0}	ИИ сделал пресет «{0}»
+The AI updated the preset {0}	ИИ обновил пресет «{0}»
+Cleared 1 AI pick	Убран 1 выбор ИИ
+Cleared {0} AI picks	Убрано выборов ИИ: {0}
+You applied 1 AI pick	Вы применили 1 выбор ИИ
+You applied {0} AI picks	Вы применили выборов ИИ: {0}
+You applied the AI pick {0}	Вы применили выбор ИИ «{0}»
+Deleted the preset {0}	Пресет «{0}» удалён
+Added cr1mix app to {0}	cr1mix app добавлен в {0}
+Added to {0}.	Добавлено в {0}.
+The AI removed 1 pick	ИИ убрал 1 выбор
+The AI removed {0} picks	ИИ убрал выборов: {0}
+That is not an AI preset	Это не пресет ИИ
+cr1mix app is busy, try again in a moment	cr1mix app занят, попробуйте через минуту
+This preset is applied. Switch it off first	Этот пресет применён. Сначала выключите его
+Quit Claude Desktop from the tray and open it again	Закройте Claude Desktop из трея и откройте снова
+Start OpenCode again	Перезапустите OpenCode
+Turn it on in Cursor Settings, MCP	Включите его в настройках Cursor, раздел MCP
+Start it from the MCP servers list in VS Code	Запустите его из списка серверов MCP в VS Code
+Refresh the MCP list in Windsurf	Обновите список MCP в Windsurf
+Start LM Studio again	Перезапустите LM Studio
+Start a new Gemini CLI session	Начните новый сеанс Gemini CLI
+Start a new Codex session	Начните новый сеанс Codex
+Nothing was written	Ничего не записано
+Could not write {0}	Не удалось записать {0}
+{0}'s settings file has comments or could not be read, so it was left alone.	Файл настроек {0} содержит комментарии или не читается, поэтому его не трогали.
+Use Copy MCP config and paste it yourself:	Используйте «Копировать конфиг MCP» и вставьте вручную:
+Optimize my Windows PC with cr1mix app. You can reach the app through its MCP tools (server "cr1mix-app").	Оптимизируй мой ПК с Windows с помощью cr1mix app. Доступ к приложению есть через его инструменты MCP (сервер "cr1mix-app").
+My goal: {0}.	Моя цель: {0}.
+maximum performance and the highest, steadiest FPS	максимальная производительность и самый высокий и стабильный FPS
+a balanced setup: faster and cleaner, but nothing I would miss	сбалансированная настройка: быстрее и чище, но без потери того, что мне нужно
+the lowest input latency for competitive games	минимальная задержка ввода для соревновательных игр
+a quiet, cool laptop that lasts long on battery	тихий и прохладный ноутбук, который долго работает от батареи
+1. Call get_pc_info and list_categories to see my hardware and what is already applied.	1. Вызови get_pc_info и list_categories, чтобы увидеть моё оборудование и то, что уже применено.
+2. Before picking anything, ask me 4 to 6 short questions in one message and wait for my answers. For example: what I mainly use the PC for, which games or apps, whether I need Bluetooth, Wi-Fi, printing, Xbox / Game Pass, OneDrive or the Microsoft Store, whether it is a laptop I use on battery, and how much risk I accept.	2. Прежде чем что-то выбирать, задай мне от 4 до 6 коротких вопросов одним сообщением и дождись ответов. Например: для чего я в основном использую ПК, какие игры или программы, нужны ли мне Bluetooth, Wi-Fi, печать, Xbox / Game Pass, OneDrive или Microsoft Store, ноутбук ли это, которым я пользуюсь от батареи, и на какой риск я готов.
+Then go through the categories with list_tweaks (use get_tweak when you need details) and call select_tweaks with a short reason for every pick.	Затем пройдись по категориям с помощью list_tweaks (используй get_tweak, когда нужны подробности) и вызывай select_tweaks с короткой причиной для каждого выбора.
+Prefer recommended and safe tweaks.	Предпочитай рекомендуемые и безопасные твики.
+Skip anything that would break something I said I use.	Пропускай всё, что сломает то, чем я, по моим словам, пользуюсь.
+I accept advanced tweaks when they clearly help my goal.	Я согласен на твики для опытных, если они явно помогают моей цели.
+Do not pick advanced tweaks unless I say yes to them.	Не выбирай твики для опытных, пока я на них не соглашусь.
+4. Include privacy and telemetry tweaks that do not break my apps.	4. Включи твики конфиденциальности и телеметрии, которые не ломают мои программы.
+4. Leave privacy and telemetry settings alone unless they cost performance.	4. Не трогай настройки конфиденциальности и телеметрии, если они не отнимают производительность.
+5. If I have an NVIDIA GPU, call nvidia_get_settings and make a custom NVIDIA profile with create_custom_preset tuned to my answers (for example a frame rate cap a little under my refresh rate). You can also make custom presets of other tweaks by leaving out lines that conflict with what I need.	5. Если у меня видеокарта NVIDIA, вызови nvidia_get_settings и сделай свой профиль NVIDIA через create_custom_preset под мои ответы (например, ограничение FPS чуть ниже частоты обновления моего экрана). Можно также делать свои пресеты других твиков, убирая строки, которые мешают тому, что мне нужно.
+6. You cannot apply anything yourself. When you are done, call open_ai_page, give me a short summary of what you picked and why, and tell me to review the picks there and press Apply.	6. Ты не можешь ничего применять сам. Когда закончишь, вызови open_ai_page, кратко расскажи, что ты выбрал и почему, и скажи мне проверить выбор там и нажать «Применить».
+No update information, check again later	Нет сведений об обновлении, проверьте позже
+The download failed. Check your connection and try again	Загрузка не удалась. Проверьте подключение и попробуйте снова
+The download did not match the website, nothing was installed	Загрузка не совпала с сайтом, ничего не установлено
+Windows Security removed the update before it could run. This is a false alarm. Download the new version from github.com/cr1mix/cr1mix-app instead	«Безопасность Windows» удалила обновление до запуска. Это ложная тревога. Скачайте новую версию с github.com/cr1mix/cr1mix-app
+The update could not be saved, nothing was changed	Не удалось сохранить обновление, ничего не изменено
+The update could not be opened, nothing was changed	Не удалось открыть обновление, ничего не изменено
+The saved update did not match the download, nothing was installed	Сохранённое обновление не совпало с загрузкой, ничего не установлено
+The download is not a Windows Installer package, nothing was installed	Загрузка не является пакетом Windows Installer, ничего не установлено
+Windows Installer could not be started, nothing was changed	Не удалось запустить Windows Installer, ничего не изменено
+Windows Installer stopped with error {0}, nothing was changed	Windows Installer остановился с ошибкой {0}, ничего не изменено
+cr1mix app downloads the new version, checks its fingerprint, installs it and opens again. Your tweaks and settings stay.	cr1mix app скачает новую версию, проверит её отпечаток, установит и откроется снова. Ваши твики и настройки сохранятся.
+NVIDIA profile: no NVIDIA driver found	Профиль NVIDIA: драйвер NVIDIA не найден
+Virtual machine detected, MSI mode skipped	Обнаружена виртуальная машина, режим MSI пропущен
+Less than 4 GB of RAM, memory compression kept	Меньше 4 ГБ ОЗУ, сжатие памяти оставлено
+winget is missing. Install App Installer from the Microsoft Store, then try again	winget отсутствует. Установите «Установщик приложений» из Microsoft Store и попробуйте снова
+winget could not install {0}	winget не смог установить {0}
+Could not create {0}	Не удалось создать {0}
+Saving {0}	Сохранение: {0}
+{0} saved	{0}: сохранено
+{0} could not be saved	{0}: не удалось сохранить
+System settings	Системные настройки
+Software settings	Настройки программ
+Your user settings	Ваши пользовательские настройки
+Default user	Пользователь по умолчанию
+Finished	Завершено
+Creating a restore point	Создание точки восстановления
+Restore point skipped (System Restore is off or busy)	Точка восстановления пропущена (защита системы выключена или занята)
+{0}: skipped, this PC does not have that GPU	{0}: пропущено, на этом ПК нет такой видеокарты
+{0}: {1} change(s) could not be made	{0}: не удалось внести изменений: {1}
+{0}: restored	{0}: восстановлено
+{0}: done	{0}: готово
+Restarting Explorer	Перезапуск Проводника
+Latency	Задержка
+{0} ms	{0} мс
+No reply	Нет ответа
+Router {0} · jitter {1} · {2}% loss	Роутер {0} · джиттер {1} · потери {2}%
+Jitter {0} · {1}% loss	Джиттер {0} · потери {1}%
+Pings your router and 1.1.1.1 once a second while this page is open	Раз в секунду пингует роутер и 1.1.1.1, пока открыта эта страница
+Wi-Fi {0} · channel {1}	Wi-Fi {0} · канал {1}
+Channel {0}	Канал {0}
+{0} Mbps · {1} dBm	{0} Мбит/с · {1} дБм
+{0} Mbps	{0} Мбит/с
+{0} Gbps	{0} Гбит/с
+Windows hides Wi-Fi details while location is off.	Windows скрывает данные Wi-Fi, пока выключено местоположение.
+Reading the Wi-Fi link…	Чтение Wi-Fi соединения…
+Connection	Подключение
+Adapter	Адаптер
+Link speed	Скорость соединения
+Router	Роутер
+Packet loss	Потери пакетов
+See 1 tweak	Показать 1 твик
+Speed limit	Ограничение частоты
+Full speed	Полная скорость
+Held to {0}% · heat	Ограничен до {0}% · перегрев
+Held to {0}% · power limit	Ограничен до {0}% · лимит мощности
+Held to {0}% · on battery	Ограничен до {0}% · от батареи
+GPU temperature	Температура GPU
+Reading the GPU sensors…	Чтение датчиков GPU…
+{0} W of {1} W	{0} Вт из {1} Вт
+{0} W	{0} Вт
+Power {0}%	Мощность {0}%
+{0} RPM	{0} об/мин
+Fan {0}%	Вентилятор {0}%
+Slowed by heat	Замедлен из-за перегрева
+At its power limit	На пределе мощности
+The GPU starts slowing itself down at {0}	GPU начинает замедляться при {0}
+Each startup app	Каждое приложение автозагрузки
+{0} of {1} start with Windows. Same switches as Task Manager, they take effect at the next sign-in.	{0} из {1} запускаются вместе с Windows. Это те же переключатели, что и в диспетчере задач, они действуют со следующего входа.
+Nothing starts with Windows.	Ничего не запускается вместе с Windows.
+all users	все пользователи

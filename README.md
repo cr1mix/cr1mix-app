@@ -16,7 +16,7 @@
 
 <br>
 
-cr1mix app is a free and open source Windows tweaking utility built from scratch in C++20. It ships as a single 1.3 MB executable with no runtime and no background service.
+cr1mix app is a free and open source Windows tweaking utility built from scratch in C++20. It ships as a single 2.2 MB executable with no runtime and no background service, in English, Italian and Russian.
 
 Every tweak is written by hand, says what it does in plain words, and can be switched back. Nothing changes until you choose it.
 
@@ -29,6 +29,22 @@ Every tweak is written by hand, says what it does in plain words, and can be swi
 <br>
 
 ## A closer look
+
+### AI optimize
+
+<img src="docs/img/shot-ai.png" alt="AI optimize" width="100%">
+
+Connect the AI app you already use, like Claude, OpenCode, Cursor, VS Code or LM Studio, through MCP. It looks at this PC, asks a few questions about how you use it, then picks tweaks with a reason for each. cr1mix app jumps to every pick so you can watch, and nothing changes until you check the list and press Apply.
+
+<br>
+
+### Live sensors
+
+<img src="docs/img/shot-sensors.png" alt="Live sensors" width="100%">
+
+GPU temperature, power and clock, and a clear note when the CPU or GPU slows itself down because of heat or a power limit. The Network page shows live latency, jitter and packet loss, and the CPU page the real timer resolution.
+
+<br>
 
 ### Safe tweaks
 
@@ -66,13 +82,13 @@ The NVIDIA 3D profile is set through the driver itself, with no extra tools. Mul
 
 <img src="docs/img/shot-services.png" alt="Services and apps" width="100%">
 
-Service presets go from Light to Extreme, and you keep any service you still use. Remove the apps you never asked for, turn off Copilot and Recall, and install a browser in one go.
+Service presets go from Light to Extreme, and you keep any service you still use. Switch startup apps one by one, remove the apps you never asked for, turn off Copilot and Recall, and install a browser in one go.
 
 <br>
 
 ## Tweaks
 
-307 tweaks across 10 categories, each one explained on its own card.
+315 tweaks across 10 categories, each one explained on its own card.
 
 <img src="docs/img/tweaks.png" alt="Tweak categories" width="100%">
 
@@ -108,7 +124,7 @@ Requires [llvm-mingw](https://github.com/mstorsjo/llvm-mingw) `20261104` (ucrt, 
 powershell -ExecutionPolicy Bypass -File build.ps1
 ```
 
-The build writes `build\cr1mix.exe` and `build\cr1mix app setup.exe`.
+The build writes `build\cr1mix.exe` and `build\cr1mix-app-installer.exe`, a small installer that downloads the app from the latest GitHub release, checks its SHA-256 and installs it to Program Files.
 
 <img src="docs/img/structure.png" alt="Project structure" width="100%">
 

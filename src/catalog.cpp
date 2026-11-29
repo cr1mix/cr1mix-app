@@ -1,8 +1,4 @@
 #include "catalog.h"
-#ifndef COMPRESS_ALGORITHM_LZMS
-#define COMPRESS_ALGORITHM_LZMS 5
-#endif
-#include <compressapi.h>
 
 Catalog g_cat;
 
@@ -13,12 +9,6 @@ std::string loadResource(const wchar_t* name) {
     DWORD n = SizeofResource(nullptr, h);
     const char* p = (const char*)LockResource(gl);
     return p ? std::string(p, p + n) : std::string();
-}
-
-static void deobf(std::string& d) {
-    static const u8 KEY[16] = { 0x9E,0x37,0x79,0xB9,0x7F,0x4A,0x7C,0x15,0xC2,0xB3,0x56,0x88,0x3D,0x11,0xE6,0xA5 };
-    u32 k = 0x12345678;
-    for (size_t i = 0; i < d.size(); i++) { k = k * 1103515245u + 12345u; d[i] = (char)((u8)d[i] ^ KEY[i & 15] ^ (u8)((k >> 16) & 0xFF)); }
 }
 
 static std::wstring trim(const std::wstring& s) {
@@ -331,20 +321,8 @@ struct Parser {
 };
 
 bool Catalog::load() {
-    std::string comp = loadResource(L"PACK");
-    if (comp.size() < 8) return false;
-    deobf(comp);
-    std::string text;
-    DECOMPRESSOR_HANDLE dh = nullptr;
-    if (!CreateDecompressor(COMPRESS_ALGORITHM_LZMS, nullptr, &dh)) return false;
-    SIZE_T need = 0;
-    Decompress(dh, comp.data(), comp.size(), nullptr, 0, &need);
-    text.resize(need);
-    BOOL ok = Decompress(dh, comp.data(), comp.size(), &text[0], need, &need);
-    CloseDecompressor(dh);
-    if (!ok) return false;
-    text.resize(need);
-
+    std::string text = loadResource(L"PACK");
+    if (text.size() < 8) return false;
     std::wstring w = u8to16(text);
     tweaks.reserve(512); tabs.reserve(16);
     Parser p(*this);
@@ -371,8 +349,10 @@ bool Catalog::load() {
                 o.acts.swap(out);
             }
     }
+    for (auto& tb : tabs) { tb.titleEn = tb.title; for (auto& s : tb.subs) s.titleEn = s.title; }
     for (int i = 0; i < (int)tweaks.size(); i++) {
         Tweak& t = tweaks[i]; t.idx = i; byId[t.id] = i;
+        t.nameEn = t.name; t.descEn = t.desc; for (auto& o : t.opts) o.labelEn = o.label;
         if (t.kind == TK_PICK) t.picked.assign(t.opts.size(), 0);
         Tab* tb = tab(t.tab); if (!tb) continue; tb->count++;
         for (auto& s : tb->subs) if (s.id == t.sub) { s.tweaks.push_back(i); break; }
@@ -400,7 +380,7 @@ static std::wstring powerName(const std::wstring& g) {
         {L"ee12f906", L"PCI Express link state power management"}, {L"6738e2c4", L"Hard disk turn off after"}, {L"0853a681", L"USB hub selective suspend timeout"},
         {L"48e6b7a6", L"USB selective suspend"}, {L"d4e98f31", L"USB 3 link power management"}, {L"12bbebe6", L"Wireless adapter power saving"},
         {L"3c0bc021", L"Display brightness / dimming"}, {L"17aaa29b", L"Adaptive brightness"}, {L"29f6c1db", L"Sleep after"}, {L"9d7815a6", L"Hibernate after"},
-        {L"94ac6d29", L"Allow hybrid sleep"}, {L"bd3b718a", L"Allow wake timers"}, {L"3619c3f2", L"Integrated graphics power policy"},
+        {L"94ac6d29", L"Allow hybrid sleep"}, {L"bd3b718a", L"Allow wake timers"}, {L"3619c3f2", L"Integrated graphics power policy"}, {L"5ca83367", L"Lid close action"},
     };
     for (auto& p : ps) if (g.compare(0, 8, p.id) == 0) return p.n;
     return L"Power setting " + g.substr(0, 8);
@@ -476,4 +456,43 @@ std::wstring describeAct(const Act& a) {
     case V_GPUPREF: { std::wstring f = a.a; size_t q = f.find_last_of(L'\\'); if (q != std::wstring::npos) f = f.substr(q + 1); return f + L"  ›  " + (a.n == 2 ? L"High-performance GPU" : L"Power-saving GPU") + L" (if installed)"; }
     default: return L"";
     }
+}
+
+int Catalog::addPreset(Tweak t) {
+    int base = t.aiBase;
+    if (base < 0 || base >= (int)tweaks.size()) return -1;
+    int slot = -1;
+    for (int i = 0; i < (int)tweaks.size(); i++) if (tweaks[i].gone && !tweaks[i].busy) { slot = i; break; }
+    if (slot < 0) {
+        if (tweaks.size() >= tweaks.capacity()) return -1;
+        tweaks.push_back(Tweak());
+        slot = (int)tweaks.size() - 1;
+    }
+    t.idx = slot; t.gone = false; t.busy = false;
+    tweaks[slot] = std::move(t);
+    Tweak& n = tweaks[slot];
+    byId[n.id] = slot;
+    if (Tab* tb = tab(n.tab)) {
+        tb->count++;
+        for (auto& s : tb->subs) if (s.id == n.sub) {
+            auto it = std::find(s.tweaks.begin(), s.tweaks.end(), base);
+            if (it == s.tweaks.end()) { s.tweaks.push_back(slot); break; }
+            ++it;
+            while (it != s.tweaks.end() && tweaks[*it].aiBase == base) ++it;
+            s.tweaks.insert(it, slot);
+            break;
+        }
+    }
+    return slot;
+}
+
+void Catalog::dropPreset(int idx) {
+    if (idx < 0 || idx >= (int)tweaks.size() || tweaks[idx].aiBase < 0) return;
+    Tweak& t = tweaks[idx];
+    if (Tab* tb = tab(t.tab)) {
+        tb->count--;
+        for (auto& s : tb->subs) s.tweaks.erase(std::remove(s.tweaks.begin(), s.tweaks.end(), idx), s.tweaks.end());
+    }
+    byId.erase(t.id);
+    t.gone = true;
 }

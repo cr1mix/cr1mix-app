@@ -1,0 +1,44 @@
+@tab.sto	Archiviazione
+@sub.sto.clean	Pulizia
+@sto.cleantemp.name	File temporanei
+@sto.cleantemp.desc	Elimina le cartelle temporanee, la cache dei download di Windows Update e di Ottimizzazione recapito, i file temporanei dei report degli errori, i vecchi dati di prefetch, i download di Edge Update, i log di traccia della telemetria e le cache di miniature e icone. I file in uso vengono saltati.
+@sto.cleanmgr.name	Pulizia disco
+@sto.cleanmgr.desc	Avvia Pulizia disco di Windows con tutte le categorie sicure selezionate: log di installazione e aggiornamento, vecchi file di chkdsk, pacchetti driver, dump della memoria, report degli errori, file di Ottimizzazione recapito, BranchCache e vecchi file di sincronizzazione. Il Cestino e i Download non vengono mai toccati.
+@sto.component.name	Pulizia dell'archivio componenti
+@sto.component.desc	Rimuove dall'archivio componenti (WinSxS) i file degli aggiornamenti di Windows sostituiti. Richiede qualche minuto; dopo, gli aggiornamenti installati non si possono più disinstallare.
+@sto.leftovers.name	Windows.old e residui di installazione
+@sto.leftovers.desc	Elimina Windows.old dall'ultimo aggiornamento delle funzionalità, le cartelle vuote IIS e PerfLogs, la cartella dell'agente di aggiornamento di WinRE e i log DumpStack. Non potrai più tornare alla versione precedente di Windows.
+@sto.shader.name	Cache degli shader
+@sto.shader.desc	Svuota le cache degli shader di NVIDIA, AMD, Intel e DirectX. I giochi le ricostruiscono al primo avvio, il che risolve gli scatti dovuti a una cache danneggiata.
+@sto.shaderweekly.name	Pulizia settimanale degli shader
+@sto.shaderweekly.desc	Svuota le cache degli shader ogni domenica alle 03:00 con una piccola attività nascosta di cr1mix app.
+@sto.appcache.name	Cache delle app
+@sto.appcache.desc	Svuota la cache web di Windows e le cache di Discord e Spotify. Niente di quello che hai salvato viene rimosso; le app scaricano di nuovo quello che serve.
+@sto.eventlogs.name	Registri eventi
+@sto.eventlogs.desc	Svuota tutti i registri eventi di Windows. Non usarlo se stai cercando la causa di un problema, perché i registri sono le prove.
+@sto.links.name	Collegamenti rotti nel menu Start
+@sto.links.desc	Rimuove i collegamenti del menu Start che puntano a programmi che non esistono più, e le cartelle vuote che lasciano.
+@sto.shellcache.name	Reimposta Start e Ricerca
+@sto.shellcache.desc	Reimposta i dati del menu Start, della Ricerca e delle app componenti della shell. Risolve un menu Start rotto o vuoto, ma le app aggiunte a Start tornano a quelle predefinite.
+@sub.sto.fs	File system
+@sto.ntfs.name	Ottimizzazione NTFS
+@sto.ntfs.desc	Dà a NTFS più paged pool per la cache dei metadati, ferma i suggerimenti delle copie shadow del volume, disattiva la compressione NTFS e i nomi brevi 8.3 e si assicura che TRIM resti attivo.
+@sto.reserved.name	Archiviazione riservata disattivata
+@sto.reserved.desc	Libera i circa 7 GB che Windows tiene da parte per gli aggiornamenti. Gli aggiornamenti si installano comunque, usando il normale spazio libero.
+@sto.storagesense.name	Sensore memoria
+@sto.storagesense.desc	Scegli se Windows pulisce da solo i file temporanei. Attivo pulisce i file temporanei ogni mese e svuota il Cestino dopo 30 giorni, senza mai toccare Download o i file di OneDrive.
+@sto.storagesense.opt.on	Pulizia mensile
+@sto.storagesense.opt.off	Disattivato
+@sub.sto.nvme	Unità e alimentazione
+@sto.optimize.name	Ottimizza le unità ora
+@sto.optimize.desc	Avvia Ottimizza unità di Windows su ogni unità: TRIM sugli SSD, deframmentazione sui dischi rigidi. Usalo ogni tanto se l'ottimizzazione settimanale programmata è disattivata, così gli SSD mantengono la loro velocità di scrittura.
+@sto.nvmethrottle.name	Suggerimento di throttling termico NVMe disattivato
+@sto.nvmethrottle.desc	Impedisce al driver NVMe di Microsoft di aggiungere un proprio throttling termico in più oltre a quello del firmware dell'unità.
+@sto.nvmeidle.name	Stati a basso consumo NVMe disattivati
+@sto.nvmeidle.desc	Tiene le unità NVMe fuori dagli stati di risparmio energetico profondi per un primo accesso più rapido. Sui portatili si perde un po' di autonomia.
+@sto.linkpower.name	Risparmio energetico del collegamento di archiviazione disattivato
+@sto.linkpower.desc	Disattiva la gestione energetica del collegamento SATA (HIPM, DIPM), il parcheggio delle testine dei dischi rigidi e il risparmio in idle di StorPort sui desktop, così le unità rispondono subito.
+@sto.nativenvme.name	Driver NVMe nativo
+@sto.nativenvme.desc	Passa le unità NVMe al nuovo stack NVMe nativo di Windows Server 2025 su Windows 11 24H2 e successivi, per una latenza più bassa e più I/O casuale. Alcuni strumenti di backup e crittografia non lo supportano ancora.
+@sto.writecache.name	Cache di scrittura su tutti i dischi
+@sto.writecache.desc	Attiva la cache di scrittura e la considera protetta da interruzioni di corrente, il che velocizza le scritture. I dati ancora nella cache possono andare persi con un'improvvisa mancanza di corrente.

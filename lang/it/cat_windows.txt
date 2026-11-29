@@ -1,0 +1,184 @@
+@tab.win	Windows
+@sub.win.boot	Avvio e accesso
+@win.logon.name	Accesso più rapido
+@win.logon.desc	Mostra il desktop senza aspettare il timeout dell'animazione di accesso e impedisce agli script di accesso e di avvio di bloccare la shell.
+@win.oobe.name	Schermate di configurazione per i nuovi account disattivate
+@win.oobe.desc	Salta le schermate di account online, contratto di licenza, Wi-Fi, registrazione del produttore, privacy e voce di Cortana quando si configura un nuovo utente, imposta le scelte sulla privacy su disattivato e consente la configurazione senza internet.
+@win.faststart.name	Avvio rapido disattivato
+@win.faststart.desc	Disattiva lo spegnimento ibrido, così ogni spegnimento è completo. Risolve i driver e gli aggiornamenti che si applicano solo dopo un vero riavvio.
+@win.autochk.name	Controllo del disco all'avvio disattivato
+@win.autochk.desc	Toglie il conto alla rovescia prima di un controllo del disco programmato e salta il controllo automatico dell'unità C all'avvio. Puoi comunque eseguire chkdsk da solo.
+@win.bootmenu.name	Menu di avvio classico
+@win.bootmenu.desc	Usa il menu di avvio testuale, così F8 apre di nuovo la Modalità provvisoria e le altre opzioni di avvio.
+@win.verbose.name	Messaggi di stato dettagliati
+@win.verbose.desc	Mostra cosa sta facendo Windows durante avvio, accesso e spegnimento invece di "Attendere".
+@win.lkg.name	Opzione di avvio Ultima configurazione valida
+@win.lkg.desc	Permette a Windows di tornare all'ultima configurazione che si è avviata quando un driver o un'impostazione rompono l'avvio.
+@win.utc.name	Orologio hardware in UTC
+@win.utc.desc	Considera l'orologio della scheda madre in UTC, come fa Linux. Attivalo solo se fai dual boot, altrimenti l'ora sarà sbagliata del tuo fuso orario.
+@sub.win.explorer	Esplora file
+@win.previews.name	Anteprime al passaggio più rapide
+@win.previews.desc	Mostra le miniature della barra delle applicazioni e l'anteprima del desktop dopo 250 ms invece del ritardo predefinito.
+@win.newapps.name	Evidenziazione delle nuove app disattivata
+@win.newapps.desc	Impedisce a Start di evidenziare le app appena installate e di avvisarti.
+@win.netthumbs.name	Thumbs.db nelle cartelle di rete disattivato
+@win.netthumbs.desc	Impedisce a Esplora file di scrivere file nascosti di cache delle miniature nelle cartelle di rete condivise.
+@win.cloudrecent.name	File cloud in Recenti disattivati
+@win.cloudrecent.desc	Nasconde i file recenti del tuo account cloud Microsoft 365 e OneDrive nella Home di Esplora file e in Start.
+@win.shellfast.name	Latenza della shell
+@win.shellfast.desc	Chiude i server COM inattivi dopo 1 secondo, copia i file con I/O bufferizzato, disattiva i contatori dettagliati di catalogo e Win32k, smette di controllare le cartelle di rete per modifiche remote e salta la configurazione delle notifiche push all'avvio.
+@win.explorerfast.name	Velocità di Esplora file
+@win.explorerfast.desc	Apre le finestre delle cartelle in un processo separato, impedisce a Esplora file di cercare stampanti e condivisioni in rete, di indovinare il tipo di ogni cartella e di controllare lo spazio libero sui dischi, e risolve i collegamenti senza lente ricerche in rete.
+@win.storeopen.name	"Cerca un'app nello Store" disattivato
+@win.storeopen.desc	Aprendo un tipo di file sconosciuto non viene più proposto di cercare un'app nello Store o sul web.
+@win.longpaths.name	Percorsi di file lunghi
+@win.longpaths.desc	Permette alle app che lo supportano di usare percorsi più lunghi di 260 caratteri.
+@win.hiddentasks.name	Mostra le attività pianificate nascoste
+@win.hiddentasks.desc	Fa elencare all'Utilità di pianificazione le attività che Windows di solito nasconde.
+@win.psopen.name	Esegui .ps1 con il doppio clic
+@win.psopen.desc	Fa partire gli script PowerShell quando li apri e aggiunge "Esegui come amministratore" al loro menu. Comodo, ma uno script scaricato parte appena lo apri.
+@sub.win.power	Alimentazione e spegnimento
+@win.lid.name	Chiusura del coperchio
+@win.lid.desc	Cosa fa il portatile quando chiudi il coperchio, collegato alla corrente e a batteria. Modifica il piano energetico attivo. Ibernazione funziona solo se l'ibernazione è attiva.
+@win.lid.opt.sleep	Sospendi
+@win.lid.opt.plugged	Non fare nulla quando è collegato
+@win.lid.opt.hibernate	Iberna
+@win.lid.opt.nothing	Non fare nulla
+@win.shutdown.name	Spegnimento più rapido
+@win.shutdown.desc	Dà alle app e ai servizi bloccati 5 secondi per chiudersi allo spegnimento invece di aspettare molto di più.
+@sub.win.input	Tastiera, audio e accessibilità
+@win.stickykeys.name	Popup delle scorciatoie di accessibilità disattivati
+@win.stickykeys.desc	Impedisce a Tasti permanenti, Filtro tasti, Segnali acustici, Tasti del mouse e Contrasto elevato di comparire quando premi Maiusc cinque volte o tieni premuti tasti nei giochi, e impedisce l'avvio dell'Assistente vocale con Win+Invio.
+@win.keyboard.name	Scorciatoie e ripetizione della tastiera
+@win.keyboard.desc	Usa il ritardo di ripetizione dei tasti più breve, disattiva le combinazioni Alt+Maiusc e Ctrl+Maiusc per cambiare layout e mantiene Stamp come semplice tasto per lo screenshot.
+@win.sound.name	Suoni e attenuazione disattivati
+@win.sound.desc	Impedisce a Windows di abbassare l'altro audio durante le chiamate, disattiva i suoni delle notifiche e i bip di sistema e nasconde i dispositivi audio scollegati nel pannello audio.
+@win.usbnotify.name	Avvisi USB disattivati
+@win.usbnotify.desc	Nasconde le notifiche "Dispositivo USB non riconosciuto" e di caricatore lento, che spesso compaiono per dispositivi che funzionano benissimo.
+@win.terminal.name	Terminale come console predefinita
+@win.terminal.desc	Apre Prompt dei comandi e PowerShell in Windows Terminal invece della vecchia finestra della console.
+@win.powermenu.name	Opzioni del menu di alimentazione
+@win.powermenu.desc	Mostra Sospendi nel menu di alimentazione e permette di spegnere dalla schermata di accesso senza accedere.
+@win.hibernate.name	Ibernazione disattivata
+@win.hibernate.desc	Disattiva l'ibernazione sui desktop ed elimina hiberfil.sys, liberando uno spazio pari a buona parte della tua RAM. I portatili la mantengono, così una batteria scarica non ti fa perdere il lavoro.
+@win.modernsb.name	Modern Standby disattivato
+@win.modernsb.desc	Riporta i desktop alla classica sospensione S3 invece di Modern Standby, che tiene attive la rete e le attività in background durante la sospensione. Saltato sui PC con batteria.
+@sub.win.crash	Crash
+@win.crash.name	Dump dei crash e schermate blu
+@win.crash.desc	Salva un piccolo dump della memoria invece di uno completo, mostra i dettagli del codice di arresto e resta sulla schermata blu invece di riavviare, così puoi leggere cosa si è rotto.
+@sub.win.security	Sicurezza
+@win.uac.name	Livello di Controllo account utente
+@win.uac.desc	Quanto spesso Windows chiede prima che un'app faccia modifiche che richiedono i permessi di amministratore. Predefinito è l'impostazione di Windows. Non notificare mai permette a qualsiasi programma che avvii di modificare il sistema senza chiedere, quindi il malware entra in silenzio. Il Controllo account utente resta sempre attivo, perché disattivarlo del tutto rompe le app dello Store.
+@win.uac.opt.always	Notifica sempre
+@win.uac.opt.default	Predefinito
+@win.uac.opt.nodim	Notifica senza oscurare lo schermo
+@win.uac.opt.never	Non notificare mai
+@win.printnight.name	Protezione di Point and Print
+@win.printnight.desc	Solo gli amministratori possono installare driver di stampa, e Windows avvisa sempre prima di farlo. Chiude la falla PrintNightmare.
+@win.dcom.name	Protezione del sistema
+@win.dcom.desc	Richiede l'integrità dei pacchetti per l'attivazione DCOM remota, blocca l'autenticazione Basic non crittografata nel client WinRM, impedisce agli installer di girare sempre con privilegi elevati e disattiva il vecchio comando AT.
+@win.dma.name	Protezione DMA del kernel
+@win.dma.desc	Blocca i dispositivi Thunderbolt e USB4 esterni che non supportano il remapping DMA finché non accedi. Più sicuro contro gli attacchi DMA, ma alcune docking station smettono di funzionare.
+@win.filehistory.name	Cronologia file disattivata
+@win.filehistory.desc	Disattiva i backup di Cronologia file. Lascialo attivo se la usi per fare backup su un disco esterno.
+@win.firewall.name	Profili del firewall
+@win.firewall.desc	Tiene il firewall attivo per ogni tipo di rete, blocca le connessioni in entrata non richieste, consente quelle in uscita, ferma le risposte unicast al multicast e nasconde i popup "app bloccata".
+@win.defender.name	Microsoft Defender
+@win.defender.desc	Scegli quanto di Defender resta. Disattiva spegne tramite criteri la protezione in tempo reale, l'invio al cloud, l'invio dei campioni, le notifiche e i suoi logger. Rimuovi elimina servizi, driver e file. Prima disattiva la Protezione da manomissioni in Sicurezza di Windows.
+@win.defender.opt.keep	Mantieni (ottimizzato)
+@win.defender.opt.disable	Disattiva
+@win.defender.opt.remove	Rimuovi
+@win.coinstallers.name	App dei dispositivi installate automaticamente disattivate
+@win.coinstallers.desc	Impedisce a Windows di eseguire i co-installer dei dispositivi quando colleghi qualcosa, così mouse, tastiere e cuffie non installano più da soli le app del produttore (Razer Synapse, Logitech e altre). I driver si installano normalmente.
+@win.autorun.name	AutoRun disattivato
+@win.autorun.desc	Impedisce a Windows di avviare automaticamente programmi da chiavette USB, CD e condivisioni di rete quando li colleghi.
+@win.bitlocker.name	Crittografia automatica del dispositivo disattivata
+@win.bitlocker.desc	Impedisce a Windows di crittografare in silenzio l'unità di sistema con BitLocker durante l'installazione o dopo l'accesso con un account Microsoft. Non decrittografa le unità già crittografate.
+@win.pslog.name	Logging di PowerShell disattivato
+@win.pslog.desc	Disattiva il logging dei moduli e dei blocchi di script di PowerShell, che scrive nel registro eventi ogni script che esegui.
+@win.msaoptional.name	Account Microsoft facoltativo
+@win.msaoptional.desc	Permette alle app dello Store che lo supportano di funzionare con un account locale invece di chiederti di accedere con un account Microsoft.
+@win.nomsa.name	Blocca l'aggiunta di account Microsoft
+@win.nomsa.desc	Impedisce di aggiungere nuovi account Microsoft a Windows. Gli account che accedono già con uno continuano a funzionare.
+@win.pwexpire.name	Scadenza delle password disattivata
+@win.pwexpire.desc	Impedisce alle password degli account locali di scadere ogni 42 giorni.
+@win.errormode.name	Popup di errore grave disattivati
+@win.errormode.desc	Registra gli errori gravi di sistema invece di mostrare finestre bloccanti, così un'app in background che fallisce non può bloccare il gioco dietro un messaggio.
+@win.linked.name	Unità mappate nelle app amministrative
+@win.linked.desc	Rende le unità di rete che hai mappato visibili anche ai programmi eseguiti come amministratore.
+@sub.win.repair	Riparazione e manutenzione
+@win.sfc.name	Ripara i file di sistema di Windows
+@win.sfc.desc	Esegue DISM per riparare l'archivio componenti di Windows, poi Controllo file di sistema per sostituire i file di sistema danneggiati. Richiede da 10 a 30 minuti e DISM ha bisogno di internet. Usalo quando Windows dà problemi, non come manutenzione abituale.
+@win.repairsvc.name	Ripara servizi principali e driver di avvio
+@win.repairsvc.desc	Riporta al tipo di avvio normale qualsiasi servizio di archiviazione, file system, rete o servizio principale di Windows che è stato disattivato, così un tweak troppo aggressivo non può mai lasciare il PC impossibile da avviare. Vengono toccati solo i servizi disattivati del tutto.
+@win.safemode.name	Prossimo riavvio
+@win.safemode.desc	Scegli come si avvia Windows dopo il prossimo riavvio. La Modalità provvisoria carica solo i driver di base, utile per rimuovere un driver rotto. Ricordati di tornare a Normale.
+@win.safemode.opt.normal	Normale
+@win.safemode.opt.minimal	Modalità provvisoria
+@win.safemode.opt.network	Modalità provvisoria con rete
+@win.stability.name	Ripara servizi di schermo, input e rete
+@win.stability.desc	Rimette in automatico e avvia i servizi di schermo, NVIDIA, font, sensori, penna, tastiera virtuale, archivio credenziali e rete, riporta MPO e scheduling GPU ai valori del driver e riattiva gli adattatori di rete virtuali. Usalo se qualcosa ha smesso di funzionare dopo i tweak.
+@win.timesync.name	Sincronizza l'orologio
+@win.timesync.desc	Imposta Ora di Windows su pool.ntp.org e sincronizza subito, per un orologio preciso nei giochi, in TLS e nei codici a due fattori.
+@win.recovery.name	Riattiva il Ripristino di Windows
+@win.recovery.desc	Riattiva l'Ambiente di ripristino di Windows, che altri strumenti di tweak lasciano spesso rotto, così Ripristino all'avvio e Reimposta il PC continuano a funzionare.
+@win.perfcounters.name	Ricostruisci i contatori delle prestazioni
+@win.perfcounters.desc	Ricostruisce il database dei contatori delle prestazioni e risincronizza WMI, il che sistema Gestione attività e le app di monitoraggio che non mostrano dati di CPU o disco.
+@win.gpupdate.name	Applica i criteri ora
+@win.gpupdate.desc	Aggiorna i Criteri di gruppo, così i tweak basati sui criteri si applicano senza riavviare.
+@win.netngen.name	Precompila .NET ora
+@win.netngen.desc	Esegue una volta la precompilazione in coda di .NET Framework, così dopo le app .NET si avviano più in fretta. Richiede qualche minuto.
+@win.efi.name	Nascondi la lettera della partizione EFI
+@win.efi.desc	Rimuove la lettera di unità che alcuni strumenti danno alla partizione di avvio EFI nascosta, così sparisce da Esplora file.
+@win.setupacct.name	Rimuovi l'account di installazione
+@win.setupacct.desc	Elimina l'account residuo defaultuser0 che a volte l'installazione di Windows lascia indietro.
+@sub.win.features	Funzionalità di Windows
+@win.features.name	Funzionalità aziendali inutilizzate
+@win.features.desc	Rimuove SMB Direct (RDMA), Compressione differenziale remota, Cartelle di lavoro e i servizi WCF 4.5, e disattiva il client App-V e il plug and play delle smart card, che i PC di casa non usano mai.
+@win.taskmaint.name	Attività di manutenzione e diagnostica disattivate
+@win.taskmaint.desc	Disattiva le attività in background che eseguono la diagnostica di disco, memoria e integrità dei dati, WinSAT, i backup del registro in idle, le scansioni chkdsk proattive, la risoluzione dei problemi, la pulizia silenziosa del disco, la pre-generazione dei certificati e altre manutenzioni che puoi fare a mano.
+@win.ngen.name	Compilazione .NET in background disattivata
+@win.ngen.desc	Impedisce a .NET Framework di ricompilare gli assembly in background dopo gli aggiornamenti, cosa che può saturare la CPU per minuti.
+@win.defragtask.name	Ottimizzazione programmata delle unità disattivata
+@win.defragtask.desc	Disattiva l'attività settimanale Ottimizza unità. Sugli SSD ferma anche il passaggio TRIM settimanale, quindi se lo attivi esegui Ottimizza unità a mano ogni tanto.
+@win.servicingtasks.name	Attività di manutenzione del sistema disattivate
+@win.servicingtasks.desc	Disattiva le attività di pulizia dell'archivio componenti, verifica di WinRE e sincronizzazione dei dispositivi Workplace Join. I vecchi file degli aggiornamenti si accumulano finché non li pulisci tu.
+@win.maintenance.name	Manutenzione automatica disattivata
+@win.maintenance.desc	Ferma la finestra di manutenzione notturna che deframmenta, analizza e aggiorna in background e può risvegliare il PC.
+@win.toasts.name	Notifiche delle app disattivate
+@win.toasts.desc	Disattiva tutte le notifiche popup e dei riquadri delle app, anche nella schermata di blocco. Non disturbare è più delicato se vuoi solo silenzio mentre giochi.
+@win.wmp.name	Rimuovi il vecchio Windows Media Player
+@win.wmp.desc	Rimuove il vecchio Windows Media Player e la funzionalità di riproduzione multimediale. La nuova app Lettore multimediale non viene toccata.
+@win.printing.name	Stampa disattivata
+@win.printing.desc	Per i PC che non stampano mai: toglie la stampa dai menu del tasto destro, nasconde la pagina Stampanti, blocca la stampa via web e rimuove le funzionalità di stampa, XPS e Stampa su PDF. Vedi anche il servizio Spooler di stampa.
+@win.nosearch.name	Rimuovi Windows Search
+@win.nosearch.desc	Rimuove la funzionalità del motore di ricerca e disattiva SearchHost. La ricerca in Start, nelle Impostazioni e in Esplora file smette di funzionare; Open-Shell o Everything sono buoni sostituti.
+@win.legacy.name	Rimuovi le vecchie funzionalità di Windows
+@win.legacy.desc	Rimuove SMBv1, Telnet, TFTP, i servizi TCP/IP semplici, PowerShell 2.0, MSMQ, IIS, WAS e i componenti di attivazione WCF. I vecchi NAS che parlano solo SMBv1 smettono di funzionare.
+@win.remoteassist.name	Assistenza remota disattivata
+@win.remoteassist.desc	Disattiva gli inviti di Assistenza remota e chiude le sue regole del firewall. Assistenza rapida e Desktop remoto sono separati.
+@win.safemodemsi.name	Installer in Modalità provvisoria
+@win.safemodemsi.desc	Permette al servizio Windows Installer di funzionare in Modalità provvisoria, così da lì puoi disinstallare un driver o un'app rotti.
+@win.sudo.name	Sudo per Windows
+@win.sudo.desc	Attiva il comando sudo integrato in modalità inline, così un comando con privilegi elevati gira nella stessa finestra del terminale.
+@win.wpbt.name	Programmi iniettati dal firmware disattivati
+@win.wpbt.desc	Impedisce a Windows di eseguire i programmi che il firmware della scheda madre inserisce all'avvio (WPBT), il trucco che alcuni produttori usano per installare a forza le loro utility.
+@sub.win.update	Windows Update
+@win.wuoff.name	Windows Update disattivato
+@win.wuoff.desc	Disattiva i servizi Windows Update, Update Orchestrator, Medic e Update Health, così non si aggiorna più niente. Non ricevi correzioni di sicurezza finché non lo riattivi.
+@win.healthtools.name	Rimuovi Update Health Tools
+@win.healthtools.desc	Disinstalla Microsoft Update Health Tools, Controllo integrità PC e l'Assistente installazione di Windows, che servono solo a spingere gli aggiornamenti delle funzionalità.
+@win.wumanual.name	Aggiornamenti manuali
+@win.wumanual.desc	Windows Update chiede prima di scaricare, non installa mai da solo, non riavvia mai mentre hai effettuato l'accesso e non tocca il canale degli altri prodotti Microsoft.
+@win.wudrivers.name	Driver da Windows Update disattivati
+@win.wudrivers.desc	Impedisce a Windows Update di sostituire i driver di GPU, chipset e altri che hai installato con le sue versioni più vecchie.
+@win.wuux.name	Richieste di aggiornamento disattivate
+@win.wuux.desc	Nasconde le notifiche di riavvio necessario, il banner "nuova versione di Windows", il collegamento allo Strumento di creazione supporti e blocca gli aggiornamenti del sistema distribuiti dallo Store.
+@win.wupause.name	Sospendi gli aggiornamenti
+@win.wupause.desc	Sospende gli aggiornamenti delle funzionalità e di qualità fino al 2033 e consente sospensioni fino a 10 anni nelle Impostazioni. Mentre sono sospesi non ricevi correzioni di sicurezza, quindi riprendili ogni tanto.
+@win.insider.name	Build Insider ed esperimenti disattivati
+@win.insider.desc	Blocca le build di anteprima di Windows Insider, il flighting delle configurazioni e gli esperimenti sulle funzionalità che Microsoft esegue sui PC normali, e nasconde la pagina Insider nelle Impostazioni.
+@win.appupdates.name	Aggiornamento automatico delle app disattivato
+@win.appupdates.desc	Impedisce a Microsoft Store e Windows Media Player di aggiornare le app da soli. Puoi comunque aggiornare dalla pagina Raccolta dello Store.
+@win.arso.name	Accesso automatico dopo gli aggiornamenti disattivato
+@win.arso.desc	Impedisce a Windows di usare le credenziali salvate per completare la configurazione dell'account dopo un riavvio per aggiornamento.

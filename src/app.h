@@ -4,15 +4,15 @@
 #include "engine.h"
 #include "stats.h"
 
-enum Page { P_SPLASH, P_LOGIN, P_HOME, P_TAB, P_SETUP, P_SETTINGS, P_INSTALL };
+enum Page { P_SPLASH, P_LOGIN, P_HOME, P_TAB, P_SETUP, P_SETTINGS, P_AI };
 
-bool setupMode();
 std::wstring installDir();
 bool isInstalled();
+int runInstall(bool desktop, bool relaunch);
 int runUninstall();
-void setUpdateTarget(const std::wstring& path);
+int runUpdate(const std::wstring& target);
 void refreshInstallInfo();
-void drawInstall();
+bool avBlocked(DWORD err);
 
 struct Prefs {
     int seed = 0x9EC9BD;
@@ -23,6 +23,7 @@ struct Prefs {
     bool offline = false;
     long long lastRestore = 0, lastBackup = 0;
     std::wstring backupDir;
+    int lang = -1;
     void load(); void save();
 };
 
@@ -47,7 +48,7 @@ struct App {
     bool planOpen = false; std::wstring planTitle; std::vector<JobItem> planItems; std::vector<u8> planSel;
     void openPlan(const std::wstring& title, const std::vector<JobItem>& items) { planTitle = title; planItems = items; planSel.assign(items.size(), 1); planOpen = true; detail = -1; }
 
-    Scroller scHome, scTab[16], scSetup, scSettings, scDetail, scSheet;
+    Scroller scHome, scTab[16], scSetup, scSettings, scDetail, scSheet, scAI;
 
     void go(Page p, int t = -1);
     void confirm(const std::wstring& title, const std::wstring& body, const std::wstring& ok, int risk, std::function<void()> fn);
@@ -76,6 +77,8 @@ void requestPick(int ti, const std::vector<int>& items);
 void requestRun(int ti, int opt = -1);
 void runTask(const std::wstring& title, std::function<void(SayFn)> fn);
 void applyMany(const std::wstring& title, const std::vector<JobItem>& items);
+void submitJob(const std::wstring& title, const std::vector<JobItem>& items);
+
 
 const char* tabIcon(const std::string& id);
 Col riskColor(int r);

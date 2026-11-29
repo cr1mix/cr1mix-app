@@ -131,6 +131,11 @@ tweak sto.storagesense | auto_delete
 
 sub nvme | Drives & power
 
+tweak sto.optimize | storage | action
+  name  Optimize drives now
+  desc  Runs Windows Optimize Drives on every drive: TRIM on SSDs, defragmenting on hard drives. Run it now and then if the weekly scheduled optimization is turned off, so SSDs keep their write speed.
+  C     defrag.exe /C /O /H
+
 tweak sto.nvmethrottle | device_thermostat | rec
   name  NVMe thermal throttle hint off
   desc  Stops the Microsoft NVMe driver from applying its own extra thermal throttling on top of the drive's firmware.

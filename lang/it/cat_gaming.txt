@@ -1,0 +1,32 @@
+@tab.game	Gaming
+@sub.game.sched	Scheduling dei giochi
+@game.mmcss.name	Priorità di giochi e audio
+@game.mmcss.desc	Ottimizza lo scheduler multimediale: riserva solo il 10% della CPU al lavoro in background, disattiva la sua modalità pigra e dà alle attività Giochi e Audio priorità alta per CPU, GPU e disco.
+@game.anticheat.name	Compatibilità anti-cheat
+@game.anticheat.desc	Dà a Vanguard (Valorant) e osu! le impostazioni di protezione dagli exploit che si aspettano, così continuano a funzionare quando la protezione dagli exploit di sistema è disattivata.
+@game.mode.name	Modalità gioco
+@game.mode.desc	Mantiene attiva la Modalità gioco, così Windows mette in pausa aggiornamenti e lavoro in background e dà la priorità al gioco mentre giochi.
+@game.fso.name	Ottimizzazioni schermo intero disattivate
+@game.fso.desc	Disattiva le ottimizzazioni a schermo intero, così i giochi che chiedono lo schermo intero esclusivo lo ottengono davvero.
+@game.flip.name	Ottimizzazioni per i giochi in finestra
+@game.flip.desc	Passa i giochi DirectX 10/11 in finestra e senza bordi al modello di presentazione flip, per una latenza più bassa e un VRR funzionante, e disattiva l'ottimizzazione VRR separata.
+@game.apppref.name	GPU e priorità dei giochi
+@game.apppref.desc	Mette i giochi installati (Steam, Epic, Riot, Battle.net, Ubisoft, Roblox, osu! e qualsiasi gioco Unreal Engine) sulla GPU ad alte prestazioni con priorità CPU alta, e Discord, Spotify e i launcher sulla GPU a risparmio energetico, con i launcher a priorità sotto il normale. Sui portatili tiene i giochi sulla GPU dedicata. Vengono toccati solo i giochi installati.
+@sub.game.capture	Game Bar e registrazione
+@game.dvr.name	Game DVR e registrazione in background disattivati
+@game.dvr.desc	Disattiva la registrazione in background di Game DVR, la cattura di audio, cursore e microfono e il presence writer della Game Bar che gira mentre giochi.
+@game.gamebar.name	Popup della Game Bar disattivati
+@game.gamebar.desc	Ferma i suggerimenti e il pannello di avvio della Game Bar e impedisce al tasto Xbox del controller di aprirla. Win+G funziona ancora.
+@sub.game.input	Latenza di input
+@game.mouse.name	Accelerazione del mouse disattivata
+@game.mouse.desc	Disattiva "Precisione puntatore avanzata" e appiattisce la curva di accelerazione, così il cursore si muove esattamente quanto la tua mano.
+@game.mousefeel.name	Reattività del puntatore
+@game.mousefeel.desc	Mostra i suggerimenti al passaggio dopo 100 ms, mantiene comoda la velocità del doppio clic e disattiva la scia del puntatore e lo spostamento sul pulsante predefinito.
+@game.rawthrottle.name	Limite dell'input raw in background
+@game.rawthrottle.desc	Limita l'input raw del mouse alle app in background (overlay, launcher) a ogni 20 ms, così il gioco in primo piano riceve l'input per primo.
+@game.devoff.name	Dispositivi di sistema poco usati disattivati
+@game.devoff.desc	Disattiva i dispositivi che non si usano quasi mai ma generano comunque interrupt: l'altoparlante di sistema, COM1, il vecchio sintetizzatore GS wavetable, l'emulazione controller AMD e crash defender, il monitoraggio piattaforma Intel e i controller PCI per RAM e acquisizione dati.
+@game.rit.name	Coalescenza dei timer dell'input raw disattivata
+@game.rit.desc	Impedisce al thread dell'input raw di raggruppare il lavoro dei timer di mouse e tastiera per risparmiare energia.
+@game.usbpower.name	Risparmio energetico USB e PCI disattivato
+@game.usbpower.desc	Tiene svegli controller, hub e dispositivi USB: niente sospensione selettiva, gestione energetica del collegamento o D3cold. Mouse, tastiere e cuffie non si addormentano mai.

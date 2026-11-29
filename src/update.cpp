@@ -5,14 +5,16 @@
 #include <wincrypt.h>
 
 Updater g_upd;
+bool avBlocked(DWORD err);
 
 static const wchar_t* kHosts[] = { L"https://cr1mix.pages.dev" };
+static const wchar_t* kReleaseDl = L"https://github.com/cr1mix/cr1mix-app/releases/download/";
 static std::wstring s_url, s_sha;
 
 static std::wstring updatesDir() { return expandEnv(L"%LOCALAPPDATA%\\cr1mix\\updates"); }
 
-static std::wstring sha256File(const std::wstring& f) {
-    std::string data = readFileBytes(f); if (data.empty()) return L"";
+static std::wstring sha256Bytes(const std::string& data) {
+    if (data.empty()) return L"";
     HCRYPTPROV prov = 0; HCRYPTHASH h = 0; std::wstring out;
     if (CryptAcquireContextW(&prov, nullptr, nullptr, PROV_RSA_AES, CRYPT_VERIFYCONTEXT)) {
         if (CryptCreateHash(prov, CALG_SHA_256, 0, 0, &h)) {
@@ -41,7 +43,7 @@ void Updater::cleanup() {
     for (auto dir : { L"%LOCALAPPDATA%\\cr1mix\\updates", L"%LOCALAPPDATA%\\cr1mix\\downloads" }) {
         std::wstring d = expandEnv(dir);
         if (!dirExists(d)) continue;
-        for (auto& f : globPaths(d + L"\\*")) DeleteFileW(f.c_str());
+        for (auto& f : globPaths(d + L"\\*")) { if (dirExists(f)) { for (auto& g2 : globPaths(f + L"\\*")) DeleteFileW(g2.c_str()); RemoveDirectoryW(f.c_str()); } else DeleteFileW(f.c_str()); }
         RemoveDirectoryW(d.c_str());
     }
     std::wstring old = selfPath() + L".old";
@@ -69,7 +71,9 @@ void Updater::check() {
             if (build <= 0 || url.empty()) continue;
             bool own = false;
             for (auto& h : hosts) if (url.rfind(h + L"/", 0) == 0) own = true;
+            if (url.rfind(kReleaseDl, 0) == 0) own = true;
             if (!own || url.find_first_of(L" \"<>\\") != std::wstring::npos) continue;
+            if (url.size() < 5 || _wcsicmp(url.c_str() + url.size() - 4, L".exe")) continue;
             if (sha.size() != 64 || sha.find_first_not_of(L"0123456789abcdef") != std::wstring::npos) continue;
             {
                 std::lock_guard<std::mutex> lk(mx);
@@ -91,18 +95,39 @@ void Updater::install() {
         std::wstring url, sha, ver; { std::lock_guard<std::mutex> lk(mx); url = s_url; sha = s_sha; ver = latest; }
         if (url.empty() || sha.size() != 64) return fail(L"No update information, check again later");
 
-        std::wstring dir = updatesDir(); ensureDir(dir);
-        std::wstring file = dir + L"\\cr1mix app setup " + ver + L".exe";
+        std::wstring dir = updatesDir() + L"\\" + std::to_wstring(GetTickCount64()); ensureDir(dir);
+        std::wstring file = dir + L"\\cr1mix app.exe";
         DeleteFileW(file.c_str());
-        if (!httpDownloadFile(url, file, 64u << 20)) { DeleteFileW(file.c_str()); return fail(L"The download failed. Check your connection and try again"); }
-        if (sha256File(file) != sha) { DeleteFileW(file.c_str()); return fail(L"The download did not match the website, nothing was installed"); }
-        if (productVersion(file) != ver) { DeleteFileW(file.c_str()); return fail(L"The download is not version " + ver + L", nothing was installed"); }
+        std::string data;
+        if (!httpGetText(url, data, 64u << 20) || data.empty()) return fail(L"The download failed. Check your connection and try again");
+        if (sha256Bytes(data) != sha) return fail(L"The download did not match the website, nothing was installed");
+        const std::wstring blocked = L"Windows Security removed the update before it could run. This is a false alarm. Download the new version from github.com/cr1mix/cr1mix-app instead";
+        HANDLE w = CreateFileW(file.c_str(), GENERIC_WRITE, 0, nullptr, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, nullptr);
+        if (w == INVALID_HANDLE_VALUE) return fail(avBlocked(GetLastError()) ? blocked : L"The update could not be saved, nothing was changed");
+        DWORD wr = 0; bool wrote = WriteFile(w, data.data(), (DWORD)data.size(), &wr, nullptr) && wr == data.size();
+        CloseHandle(w);
+        if (!wrote) { DeleteFileW(file.c_str()); return fail(L"The update could not be saved, nothing was changed"); }
+        Sleep(400);
+        HANDLE lock = CreateFileW(file.c_str(), GENERIC_READ, FILE_SHARE_READ, nullptr, OPEN_EXISTING, 0, nullptr);
+        if (lock == INVALID_HANDLE_VALUE) { DWORD e = GetLastError(); DeleteFileW(file.c_str()); return fail(avBlocked(e) || e == ERROR_FILE_NOT_FOUND ? blocked : L"The update could not be opened, nothing was changed"); }
+        std::string back(data.size(), 0); DWORD rd = 0;
+        bool same = ReadFile(lock, &back[0], (DWORD)back.size(), &rd, nullptr) && rd == back.size() && back == data;
+        auto drop = [&](const std::wstring& why) { CloseHandle(lock); DeleteFileW(file.c_str()); fail(why); };
+        if (!same) return drop(L"The saved update did not match the download, nothing was installed");
+        if (data.size() < 2048 || data[0] != 'M' || data[1] != 'Z') return drop(L"The download is not a Windows program, nothing was installed");
+        CloseHandle(lock);
 
-        std::wstring args = L"--update \"" + selfPath() + L"\"";
+        std::wstring args = L"--install --relaunch";
         SHELLEXECUTEINFOW sei{ sizeof(sei) };
-        sei.fMask = SEE_MASK_NOASYNC; sei.lpVerb = L"open"; sei.lpFile = file.c_str(); sei.lpParameters = args.c_str();
+        sei.fMask = SEE_MASK_NOASYNC | SEE_MASK_NOCLOSEPROCESS; sei.lpVerb = L"open"; sei.lpFile = file.c_str(); sei.lpParameters = args.c_str();
         sei.lpDirectory = dir.c_str(); sei.nShow = SW_SHOWNORMAL;
-        if (!ShellExecuteExW(&sei)) { DeleteFileW(file.c_str()); return fail(L"The installer could not be opened, nothing was changed"); }
+        if (!ShellExecuteExW(&sei)) { DWORD e = GetLastError(); DeleteFileW(file.c_str()); return fail(avBlocked(e) ? blocked : L"The new version could not be started, nothing was changed"); }
+        if (sei.hProcess) {
+            DWORD r = WaitForSingleObject(sei.hProcess, 1500);
+            DWORD code = 0;
+            if (r == WAIT_OBJECT_0 && GetExitCodeProcess(sei.hProcess, &code) && code != 0) { CloseHandle(sei.hProcess); return fail(code == 4 ? blocked : L"The update could not be installed, nothing was changed"); }
+            CloseHandle(sei.hProcess);
+        }
         state = Handover;
         if (HWND w = FindWindowW(L"cr1mixWnd", nullptr)) PostMessageW(w, WM_CLOSE, 0, 0);
     }).detach();

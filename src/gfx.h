@@ -43,6 +43,8 @@ struct Gfx {
     void line(float x1, float y1, float x2, float y2, const Col& c, float w = 1);
     void shadow(const Rect& r, float rad, float strength = 1);
     void gradientV(const Rect& r, const Col& top, const Col& bot, float rad = 0);
+    void gradient(const Rect& r, const Col& a, const Col& b, float rad = 0, float angle = 0, float strokeW = 0);
+    void softCircle(float cx, float cy, float rad, const Col& c);
     void pushClip(const Rect& r);
     void popClip();
     void pushLayer(float alpha, const Rect* clipRR = nullptr, float rad = 0);

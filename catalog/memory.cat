@@ -23,6 +23,18 @@ tweak mem.fth | healing | rec
 
 sub cache | Prefetch & caching
 
+tweak mem.pagefile | storage | reboot
+  name  Page file size
+  desc  How big the page file on C: is. System managed lets Windows grow it when RAM runs short and is right for almost every PC. A fixed size stops it growing and shrinking and keeps crash dumps working; it does not make games faster. There is no off option on purpose: without a page file, games and apps crash when RAM fills up.
+  opt   auto | System managed | rec
+  R     CC\Session Manager\Memory Management | PagingFiles | m:?:\pagefile.sys
+  opt   f4 | Fixed 4 GB
+  R     CC\Session Manager\Memory Management | PagingFiles | m:C:\pagefile.sys 4096 4096
+  opt   f8 | Fixed 8 GB
+  R     CC\Session Manager\Memory Management | PagingFiles | m:C:\pagefile.sys 8192 8192
+  opt   f16 | Fixed 16 GB
+  R     CC\Session Manager\Memory Management | PagingFiles | m:C:\pagefile.sys 16384 16384
+
 tweak mem.prefetch | cached | rec reboot
   name  Prefetch & SysMain off
   desc  Turns off the boot and app prefetcher, Superfetch and its tracing. Pointless on SSDs and frees memory and disk activity.

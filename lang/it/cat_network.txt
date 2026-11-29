@@ -1,0 +1,73 @@
+@tab.net	Rete
+@sub.net.tcp	Stack TCP/IP
+@net.tcpglobal.name	Impostazioni globali TCP
+@net.tcpglobal.desc	TCP orientato alla latenza: TCP Fast Open, proportional rate reduction, RACK e tail loss probe, finestra iniziale 10, RSS attivo, timestamp ed euristiche di window scaling disattivati. L'autotuning della finestra di ricezione resta normale.
+@net.throttle.name	Throttling di rete disattivato
+@net.throttle.desc	Impedisce allo scheduler multimediale di limitare il traffico di rete non multimediale mentre si riproducono audio o video.
+@net.ports.name	Più porte in uscita
+@net.ports.desc	Alza la porta dinamica più alta a 65534, così download pesanti e molte connessioni non esauriscono mai le porte.
+@net.afd.name	Buffer di invio Winsock
+@net.afd.desc	Porta a 2 KB la dimensione dei datagrammi che Winsock invia senza copiarli e mantiene attivi i buffer di invio dinamici, il che aiuta il traffico UDP dei giochi.
+@net.nagle.name	Conferme TCP immediate
+@net.nagle.desc	Invia subito gli ACK TCP e disattiva il raggruppamento di Nagle sugli adattatori cablati, abbassando la latenza nei giochi online.
+@net.tunnels.name	Adattatori tunnel IPv6 disattivati
+@net.tunnels.desc	Disattiva i tunnel Teredo, ISATAP e 6to4. Le chat di gruppo Xbox e alcuni giochi peer-to-peer usano Teredo, quindi lascialo stare se giochi su Xbox Live.
+@net.icmp.name	Reindirizzamenti ICMP disattivati
+@net.icmp.desc	Ignora i messaggi di reindirizzamento ICMP, che un dispositivo malevolo sulla tua rete potrebbe usare per deviare il tuo traffico.
+@net.ipv4.name	Preferisci IPv4
+@net.ipv4.desc	Fa usare a Windows IPv4 prima di IPv6 quando un sito li ha entrambi. IPv6 continua a funzionare. Aiuta con i provider le cui rotte IPv6 sono più lente.
+@net.repair.name	Ripara la rete
+@net.repair.desc	Rimette i servizi di rete ai loro tipi di avvio normali, riattiva i controlli di connessione, rinnova l'indirizzo IP e svuota le cache DNS, ARP e NetBIOS.
+@net.reset.name	Reimposta lo stack di rete
+@net.reset.desc	Riporta Winsock, TCP/IP e le impostazioni TCP ai valori predefiniti di Windows e rimuove i tweak Nagle per adattatore. Usalo quando internet smette di funzionare dopo i tweak. Richiede un riavvio; DNS personalizzati e IP statici vengono mantenuti.
+@sub.net.qos	Priorità del traffico
+@net.qos.name	Banda QoS riservata disattivata
+@net.qos.desc	Imposta allo 0% la banda che Windows può riservare al traffico QoS, lasciandola tutta alle tue app.
+@net.gameqos.name	Priorità del traffico dei giochi
+@net.gameqos.desc	Marca i pacchetti dei giochi online più diffusi con DSCP 46 (expedited forwarding), così i router che rispettano il QoS li inviano per primi. Copre CS2, Valorant, Fortnite, Apex, CoD, Overwatch 2, Rocket League, League, Dota 2, PUBG, Rust, Siege, Tarkov, GTA V, Roblox, Minecraft, The Finals e Battlefield 2042.
+@net.dop2p.name	Condivisione aggiornamenti (Ottimizzazione recapito) disattivata
+@net.dop2p.desc	Scarica gli aggiornamenti di Windows e dello Store solo da Microsoft, senza caricarli o scaricarli da altri PC.
+@net.dolimits.name	Limiti di Ottimizzazione recapito
+@net.dolimits.desc	Limita i download degli aggiornamenti al 10% della banda in background e al 70% in primo piano, e il caricamento verso altri PC al 50% e a 500 GB al mese.
+@net.bits.name	Limite di banda BITS
+@net.bits.desc	Limita i trasferimenti in background (Windows Update, Store) a 10 KB/s tra le 8:00 e le 17:00, così non competono mai con i tuoi giochi durante il giorno.
+@sub.net.dns	Risoluzione dei nomi
+@net.dnsserver.name	Server DNS
+@net.dnsserver.desc	Quali server DNS usano i tuoi adattatori cablati e Wi-Fi. I resolver pubblici sono spesso più veloci e affidabili di quelli del provider, ma i risultati dipendono da dove vivi. Quad9 e AdGuard bloccano anche domini noti di malware e pubblicità. Automatico torna a quelli forniti dal router. Su Windows 11 puoi poi attivare il DNS crittografato in Impostazioni, Rete, DNS.
+@net.dnsserver.opt.auto	Automatico (dal router)
+@net.dnsserver.opt.cloudflare	Cloudflare
+@net.dnsserver.opt.quad9	Quad9 (blocca malware)
+@net.dnsserver.opt.google	Google
+@net.dnsserver.opt.adguard	AdGuard (blocca pubblicità)
+@net.dns.name	Ottimizzazione del client DNS
+@net.dns.desc	Ricorda le ricerche fallite per soli 5 secondi, invia le query a tutti gli adattatori in un ordine fisso invece del riordino intelligente e risponde alle query ripetute senza raggrupparle.
+@net.llmnr.name	LLMNR disattivato
+@net.llmnr.desc	Disattiva Link-Local Multicast Name Resolution. A casa serve raramente ed è un metodo comune per rubare gli hash delle password sulle reti condivise.
+@net.netbios.name	NetBIOS su TCP/IP disattivato
+@net.netbios.desc	Disattiva il vecchio servizio nomi NetBIOS e la ricerca LMHOSTS su ogni adattatore. La condivisione file moderna non ne ha bisogno e chiacchiera di continuo sulla rete.
+@net.wpad.name	Rilevamento automatico del proxy disattivato
+@net.wpad.desc	Disattiva WPAD, che cerca uno script proxy su ogni rete. Risparmia una ricerca alla connessione e chiude un noto trucco di spoofing.
+@net.flushdns.name	Svuota la cache DNS
+@net.flushdns.desc	Cancella le risposte DNS in cache. Utile dopo aver cambiato server DNS o quando un sito si è spostato.
+@sub.net.nic	Adattatore
+@net.nicpower.name	Risparmio energetico dell'adattatore disattivato
+@net.nicpower.desc	Disattiva Energy Efficient Ethernet, Green Ethernet, la sospensione selettiva, wake-on-LAN e le altre funzioni di risparmio sugli adattatori cablati, e impedisce a Windows di spegnere gli adattatori.
+@net.niclatency.name	Impostazioni di latenza dell'adattatore
+@net.niclatency.desc	Disattiva interrupt moderation, controllo di flusso, large send e receive coalescing sugli adattatori cablati, mantiene attivo l'offload dei checksum e imposta buffer ragionevoli. Gli adattatori veloci da 2,5G in su mantengono l'interrupt moderation.
+@net.bindings.name	Protocolli di rilevamento disattivati
+@net.bindings.desc	Disattiva LLDP e il mapper e responder della topologia di livello collegamento su tutti i profili di rete. La Mappa di rete nel Pannello di controllo smette di funzionare.
+@net.wifi.name	Connessione automatica Wi-Fi disattivata
+@net.wifi.desc	Impedisce a Windows di collegarsi agli hotspot aperti suggeriti da Wi-Fi Sense o dal produttore del PC, e scollega il Wi-Fi quando colleghi un cavo.
+@net.newnetwork.name	Richiesta per le nuove reti disattivata
+@net.newnetwork.desc	Impedisce a Windows di chiedere se una rete appena collegata è pubblica o privata.
+@net.bluetooth.name	Radio Bluetooth disattivata
+@net.bluetooth.desc	Spegne la radio Bluetooth tramite criteri, per i PC senza dispositivi Bluetooth. Vedi anche i servizi Bluetooth.
+@net.wifisvc.name	Servizio Wi-Fi disattivato
+@net.wifisvc.desc	Disattiva il servizio Wi-Fi e Wi-Fi Direct, per i desktop che usano solo il cavo. Il Wi-Fi smette di funzionare del tutto.
+@net.vpn.name	Servizi VPN e proxy disattivati
+@net.vpn.desc	Disattiva la VPN integrata (SSTP, IPsec), l'accesso remoto e i servizi proxy automatici. Le app VPN di terze parti come WireGuard hanno i propri e continuano a funzionare.
+@sub.net.smb	Condivisione file
+@net.smb.name	Ottimizzazione della condivisione file
+@net.smb.desc	Rimuove il limite di banda SMB, mantiene attivi gli oplock, alza il limite di comandi del client e tiene aperte le connessioni inattive per 60 secondi.
+@net.adminshares.name	Condivisioni amministrative disattivate
+@net.adminshares.desc	Impedisce a Windows di creare all'avvio le condivisioni nascoste C$, D$ e ADMIN$. Gli strumenti di amministrazione remota che le usano smettono di funzionare.

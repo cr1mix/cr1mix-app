@@ -13,4 +13,4 @@ struct Updater {
     void cleanup();
 };
 extern Updater g_upd;
-#define kUpdateHow L"cr1mix app downloads the new version from cr1mix.pages.dev, checks it, installs it and opens again. Your tweaks and settings stay."
+#define kUpdateHow L"cr1mix app downloads the new version, checks its fingerprint, installs it and opens again. Your tweaks and settings stay."

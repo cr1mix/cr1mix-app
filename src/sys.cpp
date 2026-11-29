@@ -276,7 +276,18 @@ ProcResult runHidden(const std::wstring& cmdline, DWORD timeoutMs, bool capture)
         if (w == WAIT_OBJECT_0) break;
         if (GetTickCount() - start > timeoutMs) { TerminateProcess(pi.hProcess, 1); break; }
     }
-    if (capture) { DWORD n = 0; while (ReadFile(rd, buf, sizeof(buf), &n, nullptr) && n) if (r.out.size() < (1 << 20)) r.out.append(buf, n); CloseHandle(rd); }
+    if (capture) {
+        DWORD quiet = GetTickCount();
+        while (GetTickCount() - quiet < 250) {
+            DWORD avail = 0;
+            if (!PeekNamedPipe(rd, nullptr, 0, nullptr, &avail, nullptr)) break;
+            if (!avail) { Sleep(15); continue; }
+            DWORD n = 0; if (!ReadFile(rd, buf, std::min<DWORD>(avail, sizeof(buf)), &n, nullptr) || !n) break;
+            if (r.out.size() < (1 << 20)) r.out.append(buf, n);
+            quiet = GetTickCount();
+        }
+        CloseHandle(rd);
+    }
     GetExitCodeProcess(pi.hProcess, &r.code); r.ok = true;
     CloseHandle(pi.hThread); CloseHandle(pi.hProcess);
     return r;

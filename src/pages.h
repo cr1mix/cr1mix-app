@@ -15,6 +15,7 @@ void barsCard(const Rect& r, const char* icon, const std::wstring& title, const 
 void infoCard(const Rect& r, const char* icon, const std::wstring& title, const std::vector<std::pair<std::wstring, std::wstring>>& rows, const Col& c);
 void netCard(const Rect& r);
 void servicesCard(const Rect& r);
+float startupCard(const Rect& r, bool draw);
 void tabHero(int tab, const Rect& row);
 float automationCard(int tab, const Rect& r);
 std::vector<JobItem> recommendedFor(int tab, bool includeAdvanced);

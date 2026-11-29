@@ -1,0 +1,115 @@
+@tab.look	Aspetto
+@sub.look.taskbar	Barra delle applicazioni
+@look.widgets.name	Widget e notizie disattivati
+@look.widgets.desc	Disattiva tramite criteri la bacheca dei widget, notizie e interessi e i feed di Windows, così spariscono il pulsante sulla barra e il feed in background.
+@look.taskview.name	Pulsante Visualizzazione attività disattivato
+@look.taskview.desc	Toglie il pulsante Visualizzazione attività dalla barra delle applicazioni. Win+Tab la apre ancora.
+@look.chaticon.name	Icone Chat e Riunione immediata disattivate
+@look.chaticon.desc	Toglie le icone Chat di Teams e Riunione immediata dalla barra delle applicazioni.
+@look.searchbox.name	Ricerca sulla barra delle applicazioni
+@look.searchbox.desc	Scegli come appare la ricerca sulla barra delle applicazioni.
+@look.searchbox.opt.icon	Solo icona
+@look.searchbox.opt.hidden	Nascosta
+@look.searchbox.opt.box	Casella di ricerca
+@look.auxpins.name	Aggiunte automatiche alla barra disattivate
+@look.auxpins.desc	Impedisce a Windows di aggiungere da solo alla barra delle applicazioni Outlook, Copilot, LinkedIn, Dev Home, Clipchamp, Collegamento al telefono, To Do, Teams e altre app.
+@look.endtask.name	Termina attività sulla barra
+@look.endtask.desc	Aggiunge "Termina attività" al menu del tasto destro delle app sulla barra, così puoi chiudere un'app bloccata senza Gestione attività.
+@look.clock.name	Secondi e percentuale della batteria
+@look.clock.desc	Mostra i secondi nell'orologio della barra e la percentuale della batteria accanto alla sua icona.
+@look.tray.name	Mostra tutte le icone dell'area di notifica
+@look.tray.desc	Mostra sempre tutte le icone dell'area di notifica invece di nasconderle dietro la freccia.
+@look.badges.name	Badge e lampeggio sulla barra disattivati
+@look.badges.desc	Disattiva i badge con il numero di non letti sulle app della barra e impedisce ai pulsanti di lampeggiare per chiedere attenzione.
+@look.peek.name	Aero Peek disattivato
+@look.peek.desc	Disattiva l'anteprima del desktop dall'angolo della barra e le anteprime dal vivo delle finestre che mostra.
+@look.notifcenter.name	Centro notifiche disattivato
+@look.notifcenter.desc	Toglie il centro notifiche e il riquadro del calendario dall'orologio della barra. Le notifiche che compaiono si vedono comunque.
+@look.combine.name	Raggruppa i pulsanti della barra
+@look.combine.desc	Scegli quando le finestre della stessa app vengono raggruppate in un solo pulsante con le etichette nascoste.
+@look.combine.opt.always	Sempre
+@look.combine.opt.full	Quando la barra è piena
+@look.combine.opt.never	Mai
+@look.taskbarleft.name	Barra delle applicazioni a sinistra
+@look.taskbarleft.desc	Allinea le icone della barra a sinistra come in Windows 10 invece che al centro.
+@look.taskbarsmall.name	Pulsanti della barra piccoli
+@look.taskbarsmall.desc	Usa pulsanti più piccoli sulla barra, così ci stanno più app.
+@sub.look.theme	Tema
+@look.dark.name	Modalità scura
+@look.dark.desc	Passa Windows e le app al tema scuro.
+@look.transparency.name	Effetti di trasparenza disattivati
+@look.transparency.desc	Disattiva la sfocatura trasparente in barra delle applicazioni, Start e finestre.
+@look.visualfx.name	Effetti visivi per le prestazioni
+@look.visualfx.desc	Usa il preset prestazioni "personalizzato": niente animazioni di riduzione delle finestre e dei menu, niente scorrimento fluido, menu immediati, ma mantiene i caratteri ClearType e il contenuto delle finestre durante il trascinamento.
+@look.accentbars.name	Colore principale sulle barre del titolo
+@look.accentbars.desc	Mostra il colore principale sulle barre del titolo e sui bordi delle finestre, e su Start e la barra delle applicazioni.
+@look.autocolor.name	Colore principale dallo sfondo
+@look.autocolor.desc	Impedisce a Windows di scegliere un nuovo colore principale ogni volta che cambia lo sfondo, e mantiene cursore e icone del desktop quando cambi tema.
+@look.jpeg.name	Sfondo a piena qualità
+@look.jpeg.desc	Impedisce a Windows di ricomprimere lo sfondo in JPEG all'85% di qualità.
+@look.screensaver.name	Screen saver disattivato
+@look.screensaver.desc	Disattiva lo screen saver. Lo schermo si spegne comunque con il timer di risparmio energetico.
+@look.lighting.name	Illuminazione dinamica disattivata
+@look.lighting.desc	Impedisce a Windows di controllare l'illuminazione RGB di tastiera, mouse e altri dispositivi, così il controllo resta al software del produttore.
+@sub.look.windows	Finestre e Alt+Tab
+@look.alttab.name	Alt+Tab
+@look.alttab.desc	Scegli cosa mostra Alt+Tab.
+@look.alttab.opt.windows	Solo le finestre aperte
+@look.alttab.opt.classic	Icone classiche
+@look.alttab.opt.default	Predefinito di Windows
+@look.snap.name	Riquadro dei layout di ancoraggio disattivato
+@look.snap.desc	Impedisce alla griglia dei layout di ancoraggio di comparire quando passi sul pulsante di ingrandimento di una finestra. Win+Z la apre ancora.
+@look.shake.name	Scuoti per ridurre disattivato
+@look.shake.desc	Impedisce alle altre finestre di ridursi a icona quando scuoti la barra del titolo di una finestra.
+@sub.look.start	Menu Start
+@look.startpins.name	Elementi aggiunti a Start puliti
+@look.startpins.desc	Sostituisce gli elementi predefiniti di Start (pubblicità dello Store, Office, Xbox e altri) con solo Impostazioni, Esplora file e Terminale. Puoi aggiungerne altri dopo.
+@look.startrec.name	Consigli in Start disattivati
+@look.startrec.desc	Nasconde in Start la sezione Consigliati, le app più usate, le app aggiunte di recente, i file recenti e i siti web consigliati.
+@look.startlayout.name	Layout di Start
+@look.startlayout.desc	Mostra più elementi aggiunti e meno consigli, e apre Tutte le app come elenco.
+@look.startfolders.name	Nascondi le cartelle in Start
+@look.startfolders.desc	Lascia accanto al pulsante di accensione in Start solo il collegamento a Impostazioni e nasconde Documenti, Download, Esplora file, Musica, Immagini, Video, Rete e la cartella personale.
+@sub.look.explorer	Esplora file
+@look.thispc.name	Nascondi le cartelle di Questo PC
+@look.thispc.desc	Nasconde da Questo PC i collegamenti a Desktop, Documenti, Download, Musica, Immagini, Video e Oggetti 3D, lasciando solo le unità.
+@look.gallery.name	Pulizia del riquadro di spostamento
+@look.gallery.desc	Toglie dal riquadro di spostamento di Esplora file Galleria, Home, Rete e le voci duplicate delle unità rimovibili.
+@look.extensions.name	Estensioni dei file e percorso completo
+@look.extensions.desc	Mostra le estensioni dei file come .exe e .pdf, mostra il percorso completo nella barra del titolo e nasconde i suggerimenti al passaggio sui file.
+@look.explorerstyle.name	Layout di Esplora file
+@look.explorerstyle.desc	Apre Esplora file su Questo PC, usa una spaziatura compatta, nasconde le caselle di selezione degli elementi e mostra la finestra di copia dettagliata.
+@look.shortcut.name	Niente suffisso "- Collegamento"
+@look.shortcut.desc	I nuovi collegamenti prendono solo il nome del file, senza " - Collegamento".
+@look.hidden.name	Mostra file nascosti e di sistema
+@look.hidden.desc	Mostra in Esplora file i file nascosti e i file protetti del sistema operativo.
+@look.thispcdesk.name	Questo PC sul desktop
+@look.thispcdesk.desc	Mostra l'icona Questo PC sul desktop.
+@look.recyclebin.name	Cestino sul desktop
+@look.recyclebin.desc	Si assicura che l'icona del Cestino sia sul desktop.
+@look.iconcache.name	Cache delle icone più grande
+@look.iconcache.desc	Permette a Esplora file di tenere fino a 4096 icone in cache, così le cartelle con molti tipi di file non ridisegnano le icone.
+@sub.look.menus	Menu
+@look.classicmenu.name	Menu contestuale classico
+@look.classicmenu.desc	Riporta il menu completo del tasto destro di Windows 10, senza il passaggio "Mostra altre opzioni".
+@look.takeown.name	Voce "Diventa proprietario"
+@look.takeown.desc	Aggiunge "Diventa proprietario" al menu del tasto destro di file, DLL e cartelle (escluse quelle di sistema), così ottieni l'accesso ai file bloccati con un clic.
+@look.ctxclean.name	Pulizia del menu contestuale
+@look.ctxclean.desc	Toglie dal menu del tasto destro Condividi, Risoluzione problemi di compatibilità, Trasmetti al dispositivo, Includi nella raccolta e Centro sincronizzazione.
+@look.newmenu.name	Voci del menu Nuovo
+@look.newmenu.desc	Aggiunge File batch, Script PowerShell e File del Registro di sistema al menu Nuovo del tasto destro.
+@look.powfiles.name	Importa piani energetici .pow
+@look.powfiles.desc	Ti permette di importare un file di piano energetico .pow con un doppio clic.
+@sub.look.lock	Blocco e accesso
+@look.startsound.name	Suono di avvio disattivato
+@look.startsound.desc	Disattiva il suono di avvio di Windows.
+@look.logonbg.name	Sfondo di accesso semplice
+@look.logonbg.desc	Mostra un colore uniforme dietro il riquadro di accesso invece dell'immagine sfocata della schermata di blocco.
+@sub.look.motion	Movimento
+@look.xamlanim.name	Animazioni delle app XAML disattivate
+@look.xamlanim.desc	Disattiva le animazioni di scorrimento e dissolvenza in Impostazioni, Start e nelle altre app XAML. In alcune build di Windows 11 lascia riquadri e Start disegnati a metà, quindi usalo solo se funziona bene sul tuo PC.
+@look.shellanim.name	Animazioni e ombre della shell disattivate
+@look.shellanim.desc	Disattiva le animazioni dei parametri di sistema, le ombre delle finestre di DWM e l'animazione di scorrimento fluido della rotellina.
+@sub.look.viewer	Visualizzatore foto
+@look.photoviewer.name	Visualizzatore foto di Windows
+@look.photoviewer.desc	Riporta il veloce Visualizzatore foto classico di Windows e lo rende predefinito per JPG, PNG, GIF, BMP, TIFF, ICO e gli altri tipi di immagine comuni. Utile dopo aver rimosso l'app Foto.

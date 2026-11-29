@@ -1,0 +1,103 @@
+@tab.prv	Privacy
+@sub.prv.telemetry	Telemetria
+@prv.telemetry.name	Dati di diagnostica disattivati
+@prv.telemetry.desc	Imposta i dati di diagnostica al livello minimo (Sicurezza), disattiva gli esperimenti, la pipeline dei dati commerciali, l'invio del nome del dispositivo, le build di Windows Insider, i download OneSettings e la trascrizione degli eventi, e nasconde le richieste di consenso.
+@prv.feedback.name	Richieste di feedback disattivate
+@prv.feedback.desc	Impedisce a Windows di chiederti come ti trovi e nasconde le notifiche di feedback.
+@prv.wer.name	Segnalazione errori Windows disattivata
+@prv.wer.desc	Disattiva l'invio dei crash a Microsoft: niente upload, niente archivio, niente richieste di consenso e niente dati aggiuntivi. I dump dei crash per uso tuo restano disponibili.
+@prv.adid.name	ID pubblicità disattivato
+@prv.adid.desc	Disattiva l'ID pubblicità che le app usano per mostrarti annunci personalizzati tra un'app e l'altra.
+@prv.weblang.name	Elenco lingue per i siti web disattivato
+@prv.weblang.desc	Impedisce a Windows di inviare ai siti l'elenco delle lingue installate, che possono usare per identificarti.
+@prv.autologgers.name	Autologger diagnostici disattivati
+@prv.autologgers.desc	Ferma le sessioni di traccia all'avvio che alimentano telemetria e diagnostica (SQM, telemetria di installazione, sessione Wi-Fi, NetCore, NTFS, ReFS, spooler, UBPM e altre).
+@prv.logging.name	Log diagnostici disattivati
+@prv.logging.desc	Disattiva il logger globale WDI, Sleep Study, i log del framework dei driver e i canali di eventi diagnostici di DCOM, WLAN, Bluetooth, NLA e Criteri di gruppo.
+@prv.diag.name	Diagnostica programmata disattivata
+@prv.diag.desc	Impedisce a Windows di eseguire gli strumenti di risoluzione dei problemi secondo una pianificazione e di scaricare nuovi pacchetti da Microsoft.
+@prv.ceip.name	Programma esperienza clienti disattivato
+@prv.ceip.desc	Esclude dai programmi di miglioramento dell'esperienza utente di Windows, App-V, Internet Explorer e Messenger, dall'invio SQM, dalla vecchia segnalazione errori e dall'invio del ticket di attivazione.
+@prv.mrt.name	Strumento di rimozione malware disattivato
+@prv.mrt.desc	Impedisce a Windows Update di installare l'MSRT mensile e di inviare a Microsoft i dati sulle infezioni.
+@prv.office.name	Telemetria di Office disattivata
+@prv.office.desc	Impedisce a Microsoft Office 2016 e successivi di inviare dati dei clienti, metriche di qualità e telemetria del client, e disattiva le esperienze connesse di Office (immagini online, traduzione, presenza nella co-modifica).
+@prv.suggest.name	Suggerimenti e contenuti consumer disattivati
+@prv.suggest.desc	Disattiva i suggerimenti di Windows, le funzioni Spotlight, le app "suggerite" che si installano da sole, le esperienze personalizzate, i suggerimenti di terze parti, le promozioni di app nel menu di condivisione e i promemoria sull'account.
+@prv.helplinks.name	Guida e collegamenti online disattivati
+@prv.helplinks.desc	Impedisce a Guida, Visualizzatore eventi e Assistente ricerca di scaricare titoli, risultati della Knowledge Base e contenuti online, e disattiva la registrazione guidata.
+@prv.mediaplayer.name	Dati di Media Player disattivati
+@prv.mediaplayer.desc	Impedisce a Windows Media Player di tracciare l'utilizzo e di scaricare online licenze DRM e informazioni sui file multimediali.
+@prv.appcompat.name	Telemetria di compatibilità delle app disattivata
+@prv.appcompat.desc	Disattiva l'agente Application Impact Telemetry, l'inventario dei programmi, il tracciamento delle installazioni, il campionamento delle API e la segnalazione dell'impronta delle app.
+@prv.ifeoblock.name	Programmi di telemetria e promozione disattivati
+@prv.ifeoblock.desc	Impedisce del tutto l'avvio del runner di telemetria di compatibilità, dell'aggregatore di telemetria, del feature loader, dell'installer di Bing Chat e dei programmi che promuovono l'aggiornamento di Windows.
+@prv.compatengine.name	Motore di compatibilità delle app disattivato
+@prv.compatengine.desc	Disattiva il motore che applica le correzioni di compatibilità ai programmi vecchi. Fa risparmiare un po' di tempo all'avvio di ogni app, ma alcuni giochi e strumenti vecchi smettono di funzionare finché non lo riattivi.
+@prv.devtel.name	Telemetria degli strumenti per sviluppatori disattivata
+@prv.devtel.desc	Disattiva la telemetria di .NET CLI, Docker CLI, Google Cloud SDK, Visual Studio e VS Code per tutto il computer.
+@prv.fwblock.name	Blocco della telemetria nel firewall
+@prv.fwblock.desc	Aggiunge regole firewall in uscita che impediscono al servizio Esperienze utente connesse (DiagTrack) e a Segnalazione errori Windows di raggiungere internet.
+@prv.census.name	Device Census disattivato
+@prv.census.desc	Blocca DeviceCensus.exe, che fa l'inventario di hardware e app e lo invia a Microsoft.
+@sub.prv.tasks	Attività in background
+@prv.tasktel.name	Attività di telemetria disattivate
+@prv.tasktel.desc	Disattiva le attività pianificate che raccolgono e inviano la telemetria: Compatibility Appraiser, CEIP, feedback, flighting, SQM, sostenibilità e informazioni d'uso, invio della coda degli errori, informazioni sul dispositivo e i raccoglitori dei dati di diagnostica.
+@prv.tasksync.name	Attività di sincronizzazione e cloud disattivate
+@prv.tasksync.desc	Disattiva le attività che sincronizzano le impostazioni di input, tema e lingua, salvano nel cloud l'elenco delle tue app, collegano gli account di lavoro, scaricano modelli vocali e linguistici, aggiornano mappe e metadati dei dispositivi e mostrano richieste su account e posizione.
+@sub.prv.perms	Autorizzazioni delle app
+@prv.appperm.name	Accesso delle app ai tuoi dati disattivato
+@prv.appperm.desc	Nega alle app dello Store l'accesso ad account, contatti, calendario, email, messaggi, cronologia chiamate, telefono, attività, notifiche, posizione, movimento e diagnostica. Puoi comunque consentirlo alle singole app nelle Impostazioni.
+@prv.appsensors.name	Accesso delle app a sensori e radio disattivato
+@prv.appsensors.desc	Nega alle app dello Store l'accesso a Bluetooth, radio, dati cellulare, eye tracker, sensori di presenza, percezione spaziale, attivazione vocale, acquisizione dello schermo e generazione di testo e immagini con l'IA.
+@prv.consent.name	Interruttori della privacy nelle Impostazioni disattivati
+@prv.consent.desc	Disattiva per tutti gli utenti ogni interruttore in Impostazioni > Privacy, tranne fotocamera e microfono, che restano consentiti. Gli interruttori di Bluetooth, Wi-Fi e radio non vengono toccati.
+@prv.bgapps.name	App in background disattivate
+@prv.bgapps.desc	Impedisce alle app dello Store di girare in background quando non le stai usando.
+@sub.prv.location	Posizione
+@prv.location.name	Posizione e sensori disattivati
+@prv.location.desc	Disattiva il servizio di localizzazione, il provider di posizione di Windows, lo scripting della posizione e i sensori, e impedisce alla ricerca di usare la tua posizione.
+@prv.findmy.name	Trova il mio dispositivo disattivato
+@prv.findmy.desc	Disattiva Trova il mio dispositivo, che invia regolarmente la posizione di questo PC al tuo account Microsoft.
+@sub.prv.sync	Sincronizzazione e dispositivi
+@prv.settingsync.name	Sincronizzazione delle impostazioni disattivata
+@prv.settingsync.desc	Impedisce a Windows di sincronizzare tema, password, lingua e altre impostazioni con il tuo account Microsoft.
+@prv.activity.name	Cronologia attività disattivata
+@prv.activity.desc	Impedisce a Windows di raccogliere le app e i file che apri e di inviare quella sequenza temporale a Microsoft.
+@prv.mdm.name	Registrazione alla gestione dispositivi disattivata
+@prv.mdm.desc	Impedisce che questo PC venga registrato nella gestione dispositivi (MDM) di un'azienda e disattiva l'attestazione dell'integrità del dispositivo. Non usarlo su un PC di lavoro che ne ha bisogno.
+@prv.lockscreen.name	Fotocamera e notifiche nella schermata di blocco disattivate
+@prv.lockscreen.desc	Toglie la scorciatoia della fotocamera dalla schermata di blocco e nasconde lì le notifiche delle app, così nessuno vede i tuoi messaggi o scatta foto senza accedere.
+@prv.push.name	Notifiche cloud disattivate
+@prv.push.desc	Impedisce alle app di ricevere notifiche push e aggiornamenti dei riquadri tramite il servizio cloud delle notifiche di Windows.
+@sub.prv.typing	Digitazione e voce
+@prv.typing.name	Dati di digitazione e input penna disattivati
+@prv.typing.desc	Disattiva le informazioni sulla digitazione, la previsione del testo, la correzione automatica e il controllo ortografico sulle tastiere virtuale e fisica, e impedisce a Windows di imparare la tua grafia e il tuo modo di scrivere.
+@prv.voice.name	Voce e riconoscimento vocale disattivati
+@prv.voice.desc	Ferma l'attivazione vocale predefinita e nella schermata di blocco e impedisce a Windows di scaricare e aggiornare i modelli di riconoscimento vocale.
+@prv.crossdevice.name	Ripresa tra dispositivi disattivata
+@prv.crossdevice.desc	Blocca CrossDeviceResume.exe, che propone di continuare sul PC le app aperte sul telefono.
+@prv.cliphist.name	Cronologia degli appunti disattivata
+@prv.cliphist.desc	Disattiva la cronologia degli appunti (Win+V), così testo e immagini copiati non vengono conservati dopo averli incollati.
+@prv.cloudclip.name	Appunti nel cloud disattivati
+@prv.cloudclip.desc	Impedisce che la cronologia degli appunti si sincronizzi con altri dispositivi tramite il tuo account Microsoft.
+@prv.recent.name	Tracciamento dei file recenti disattivato
+@prv.recent.desc	Impedisce a Windows di tracciare i file aperti di recente e le jump list, nasconde gli elementi frequenti e recenti in Accesso rapido e svuota l'elenco quando esci.
+@prv.smartscreen.name	SmartScreen disattivato
+@prv.smartscreen.desc	Disattiva i controlli SmartScreen per le app scaricate, le app dello Store e gli allegati e impedisce l'avvio di smartscreen.exe. I programmi sconosciuti non verranno più controllati prima di partire.
+@prv.biometrics.name	Biometria disattivata
+@prv.biometrics.desc	Disattiva tramite criteri l'accesso con volto e impronta di Windows Hello. Usalo solo se non accedi mai con il volto o un'impronta.
+@prv.hostsclean.name	Pulisci il file hosts
+@prv.hostsclean.desc	Rimuove le voci di blocco 0.0.0.0 che altri strumenti hanno aggiunto al file hosts. La telemetria resta bloccata dai criteri qui sopra e Defender smette di segnalare il file hosts. Una copia di backup viene tenuta nella cartella dati di cr1mix app.
+@sub.prv.search	Ricerca
+@prv.websearch.name	Risultati web nella ricerca disattivati
+@prv.websearch.desc	Tiene locale la Ricerca di Windows: niente risultati di Bing, suggerimenti web, contenuti cloud o evidenziazioni quando scrivi in Start.
+@prv.cortana.name	Cortana disattivata
+@prv.cortana.desc	Disattiva Cortana ovunque: sopra la schermata di blocco, negli account di lavoro, durante l'installazione e in modalità ambiente.
+@prv.indexscope.name	Ambito dell'indicizzazione
+@prv.indexscope.desc	Impedisce all'indicizzatore di indicizzare la posta di Outlook, gli elementi crittografati e le unità rimovibili, lo mette in pausa a batteria e nelle modalità di risparmio energetico, blocca i componenti aggiuntivi di terze parti e disattiva il rilevamento automatico della lingua.
+@sub.prv.security	Funzioni di sicurezza
+@prv.phishing.name	Protezione avanzata dal phishing disattivata
+@prv.phishing.desc	Disattiva la funzione di Defender che controlla dove digiti la password di Windows e avvisa dei siti di phishing.
+@prv.appfiles.name	Accesso delle app ai tuoi file disattivato
+@prv.appfiles.desc	Le app dello Store non possono più aprire le cartelle Documenti, Immagini, Video, Musica e Download né sfogliare le unità. I programmi desktop non cambiano. App come Foto e Lettore multimediale aprono solo i file che scegli tu.

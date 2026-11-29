@@ -126,6 +126,18 @@ tweak win.psopen | terminal | risk2
 
 sub power | Power & shutdown
 
+tweak win.lid | laptop_windows | laptop
+  name  Closing the lid
+  desc  What the laptop does when you close the lid, plugged in and on battery. Changes the active power plan. Hibernate only works while hibernation is turned on.
+  opt   sleep | Sleep | rec
+  PW    4f971e89-eebd-4455-a8de-9e59040e7347 5ca83367-6e45-459f-a27b-476b1d01c936 1 1
+  opt   plugged | Do nothing when plugged in
+  PW    4f971e89-eebd-4455-a8de-9e59040e7347 5ca83367-6e45-459f-a27b-476b1d01c936 0 1
+  opt   hibernate | Hibernate
+  PW    4f971e89-eebd-4455-a8de-9e59040e7347 5ca83367-6e45-459f-a27b-476b1d01c936 2 2
+  opt   nothing | Do nothing
+  PW    4f971e89-eebd-4455-a8de-9e59040e7347 5ca83367-6e45-459f-a27b-476b1d01c936 0 0
+
 tweak win.shutdown | power_off | rec
   name  Faster shutdown
   desc  Gives hung apps and services 5 seconds to close at shutdown instead of waiting much longer.
@@ -226,6 +238,22 @@ tweak win.crash | report | rec
   R     CC\CrashControl | DisableEmoticon | d:1 | -
 
 sub security | Security
+
+tweak win.uac | admin_panel_settings | risk2
+  name  User Account Control level
+  desc  How often Windows asks before an app makes changes that need administrator rights. Default is the Windows setting. Never notify lets any program you run change the system without asking, so malware gets in silently. UAC itself always stays on, because turning it off fully breaks Store apps.
+  opt   always | Always notify
+  R     CV\Policies\System | ConsentPromptBehaviorAdmin | d:2
+  R     CV\Policies\System | PromptOnSecureDesktop | d:1
+  opt   default | Default | rec
+  R     CV\Policies\System | ConsentPromptBehaviorAdmin | d:5
+  R     CV\Policies\System | PromptOnSecureDesktop | d:1
+  opt   nodim | Notify without dimming the screen
+  R     CV\Policies\System | ConsentPromptBehaviorAdmin | d:5
+  R     CV\Policies\System | PromptOnSecureDesktop | d:0
+  opt   never | Never notify
+  R     CV\Policies\System | ConsentPromptBehaviorAdmin | d:0
+  R     CV\Policies\System | PromptOnSecureDesktop | d:0
 
 tweak win.printnight | print_lock | rec
   name  Point and Print hardening
@@ -423,6 +451,12 @@ tweak win.linked | drive_file_move | rec
   R     CV\Policies\System | EnableLinkedConnections | d:1 | -
 
 sub repair | Repair & maintenance
+
+tweak win.sfc | healing | action
+  name  Repair Windows system files
+  desc  Runs DISM to repair the Windows component store, then System File Checker to replace damaged system files. Takes 10 to 30 minutes and DISM needs an internet connection. Use it when Windows misbehaves, not as routine maintenance.
+  C     DISM.exe /Online /Cleanup-Image /RestoreHealth
+  C     sfc.exe /scannow
 
 tweak win.repairsvc | build_circle | action rec
   name  Repair core services & boot drivers

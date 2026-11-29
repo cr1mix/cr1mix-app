@@ -1,6 +1,7 @@
 #include "pages.h"
 #include "discord.h"
 #include "update.h"
+#include "i18n.h"
 #include <tuple>
 
 struct SetupState {
@@ -28,6 +29,7 @@ struct SetupState {
     bool lookWidgets = true, lookTaskbar = true, lookStart = true, lookFiles = true;
 };
 static SetupState ss;
+static std::wstring svcLabel(const char* key) { int i = g_cat.find("win.svcpreset"); if (i >= 0) for (auto& o : g_cat.tweaks[i].opts) if (o.key == key) return o.label; return u8to16(key); }
 
 static const char* kCovered[] = {
     "win.defender", "win.wumanual", "win.wudrivers", "win.wuoff", "cpu.vbs", "cpu.procmit", "cpu.downfall", "cpu.spectre",
@@ -240,7 +242,7 @@ void drawSetup(const Rect& area) {
 
     section(L"Performance", [&](float yy) { return rows(yy, {
         Q("rocket_launch", L"CPU & power tuning", L"Maximum uses the cr1mix app power plan with every core unparked. Lighter keeps Windows Balanced, best for laptops on battery.", 300, seg(HID("q_cpu"), ss.cpu, { L"Maximum", L"Lighter" })),
-        Q("dns", L"Service preset", L"Light only stops telemetry. Balanced is the safe daily set. Extreme also stops sharing, sync and remote services you rarely need.", 380, seg(HID("q_svc"), ss.svc, { L"Light", L"Balanced", L"Extreme" })),
+        Q("dns", L"Service preset", L"Light only stops telemetry. Balanced is the safe daily set. Extreme also stops sharing, sync and remote services you rarely need.", 380, seg(HID("q_svc"), ss.svc, { svcLabel("light"), svcLabel("balanced"), svcLabel("extreme") })),
         Q("event_busy", L"Background maintenance tasks", L"Disable stops the nightly maintenance window and the diagnostic tasks.", 300, seg(HID("q_tasks"), ss.tasks, { L"Disable", L"Keep" })),
         Q("search_off", L"Windows Search", L"Disable removes the search engine, so Start search stops working. Use it with Open-Shell.", 300, seg(HID("q_search"), ss.search, { L"Keep", L"Disable" })),
         Q("settings_input_component", L"MSI interrupt mode", L"Message-signaled interrupts for GPU, network and NVMe. Lower latency on most hardware.", 260, seg(HID("q_msi"), ss.msi, { L"On", L"Off" })),
@@ -298,8 +300,13 @@ void drawSettings(const Rect& area) {
         g.text(t2, card.x + 76, ry + 34, 12.5f, T.textFaint, TW_REG, card.w - 360);
     };
 
-    Rect ap = group(L"Appearance", 4 * 80 + 20);
+    Rect ap = group(L"Appearance", 5 * 80 + 20);
     float ry = ap.y + 10;
+    row(ap, ry, "translate", L"Language", L"English, Italiano or Русский");
+    int cur = g_lang;
+    int lg = ui.segmented(HID("langSeg"), { ap.r() - 330, ry + 12, 306, 40 }, { L"English", L"Italiano", L"Русский" }, cur);
+    if (lg != cur) { app.pf.lang = lg; app.pf.save(); i18nSet(lg); }
+    ry += 80;
     row(ap, ry, "contrast", L"Theme", L"Dark, light or follow Windows");
     int th = ui.segmented(HID("themeSeg"), { ap.r() - 330, ry + 12, 306, 40 }, { L"Dark", L"Light", L"System" }, app.pf.theme);
     if (th != app.pf.theme) { app.pf.theme = th; app.applyTheme(); app.pf.save(); }
@@ -369,7 +376,7 @@ void drawSettings(const Rect& area) {
             : us == Updater::Available ? L"Version " + v + L" is available"
             : us == Updater::Downloading ? L"Downloading version " + v + L"…"
             : us == Updater::Handover ? L"Installing version " + v + L"…"
-            : us == Updater::Failed ? v : us == Updater::Offline ? L"Could not check right now. Try again later" : L"Updates come from cr1mix.pages.dev";
+            : us == Updater::Failed ? v : us == Updater::Offline ? L"Could not check right now. Try again later" : L"Updates come from the official cr1mix app releases";
         row(up, up.y + 10, "system_update_alt", L"App updates", line.c_str());
         Rect b{ up.r() - 190, up.y + 19, 166, 42 };
         if (us == Updater::Available) { if (ui.btnFilled(HID("updNow"), b, L"Update", "download")) app.confirm(L"Update to " + v + L"?", kUpdateHow, L"Update", 1, [] { g_upd.install(); }); }

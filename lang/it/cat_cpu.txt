@@ -1,0 +1,63 @@
+@tab.cpu	CPU
+@sub.cpu.power	Piano energetico e boost
+@cpu.plan.name	Piano energetico
+@cpu.plan.desc	Crea il piano ottimizzato di cr1mix app partendo da Prestazioni eccellenti e lo attiva: niente core parking, niente riduzione in idle, boost aggressivo, niente risparmio energetico per PCIe, USB, dischi e Wi-Fi e niente timer di sospensione. Il profilo portatile mantiene il risparmio di batteria quando è scollegato. Bilanciato torna al piano standard di Windows.
+@cpu.plan.opt.desktop	Desktop
+@cpu.plan.opt.laptop	Portatile
+@cpu.plan.opt.balanced	Bilanciato di Windows
+@cpu.park.name	Core parking disattivato
+@cpu.park.desc	Tiene attivi tutti i core (minimo 100%), così il lavoro non aspetta mai che un core addormentato si risvegli.
+@cpu.boost.name	Boost aggressivo
+@cpu.boost.desc	Imposta la modalità boost del processore su Aggressiva, così la CPU passa subito alle frequenze massime quando è collegata alla corrente.
+@cpu.idle.name	Stati di inattività CPU disattivati
+@cpu.idle.desc	Disattiva gli stati di inattività del processore (C-state) per la latenza di risveglio più bassa. La CPU scalda e consuma sempre, quindi usalo solo per benchmark o sessioni competitive.
+@cpu.throttle.name	Power throttling disattivato
+@cpu.throttle.desc	Impedisce a Windows di mettere i processi in background nella corsia a basso consumo EcoQoS, così niente di quello che usi viene rallentato.
+@sub.cpu.sched	Scheduler
+@cpu.hetero.name	Scheduling dei core ibridi
+@cpu.hetero.desc	Sulle CPU Intel con P-core ed E-core manda prima ai core veloci i thread importanti e brevi. Nessun effetto sulle altre CPU.
+@cpu.quota.name	Quote CPU e coalescenza dei trigger disattivate
+@cpu.quota.desc	Disattiva i limiti di velocità CPU per processo, lo spegnimento dei processori congelati e il ritardo che Windows aggiunge prima di avviare i servizi a trigger.
+@cpu.fgprio.name	Priorità in primo piano
+@cpu.fgprio.desc	Come la finestra che stai usando divide il tempo CPU con le app in background (Win32PrioritySeparation). Gli intervalli brevi reagiscono più in fretta, il boost dà al gioco più tempo delle app in background. Scegli quello che risulta più fluido nei tuoi giochi.
+@cpu.fgprio.opt.default	Predefinito di Windows
+@cpu.fgprio.opt.38	Brevi, variabili, con boost (38)
+@cpu.fgprio.opt.42	Brevi, fissi, con boost (42)
+@cpu.fgprio.opt.26	Lunghi, fissi, con boost (26)
+@cpu.bgprio.name	Priorità dei processi in background
+@cpu.bgprio.desc	Esegue il servizio licenze, Collegamento al telefono e Gaming Services a priorità minima, e Ricerca e l'host di input testuale sotto il normale, così non competono mai con le tue app.
+@cpu.instr.name	Strumentazione di debug disattivata
+@cpu.instr.desc	Disattiva il logging dell'heap del desktop, le stack trace GDI e USER, il tracing degli stack di chiamata di Media Foundation, il tracing di debug di LSA e dei criteri e altri agganci diagnostici che costano tempo CPU.
+@cpu.powertel.name	Contabilità energetica e telemetria disattivate
+@cpu.powertel.desc	Disattiva la stima dei consumi, la contabilità dell'utilizzo, il processore degli eventi energetici, la telemetria termica e di Sleep Study e la coalescenza di I/O e timer per il risparmio energetico.
+@cpu.tsx.name	Intel TSX
+@cpu.tsx.desc	Consente le Intel Transactional Synchronization Extensions sulle CPU che le hanno ancora. Non fa nulla dove il chip ha eliminato TSX.
+@cpu.svcmit.name	Criterio di mitigazione svchost disattivato
+@cpu.svcmit.desc	Rimuove le restrizioni aggiuntive su firma del codice e codice dinamico che Windows applica a ogni host dei servizi. Risparmia CPU all'avvio dei servizi.
+@sub.cpu.timers	Timer e tick
+@cpu.tick.name	Tick del kernel costante
+@cpu.tick.desc	Disattiva il tick dinamico e il tick sintetico della piattaforma e rimuove l'eventuale clock HPET forzato, così gli interrupt del timer restano regolari. Richiede un riavvio.
+@cpu.coalesce.name	Coalescenza dei timer disattivata
+@cpu.coalesce.desc	Impedisce al kernel di raggruppare i timer per risparmiare energia, così i timer scattano puntuali.
+@cpu.timerres.name	Risoluzione del timer
+@cpu.timerres.desc	Mantiene il timer di sistema a una risoluzione fissa per un frame pacing e un input più fluidi. cr1mix app si registra come una piccola attività nascosta all'accesso che tiene solo il timer (nessuna finestra, quasi niente memoria). La CPU può comunque andare in idle.
+@cpu.timerres.opt.off	Predefinito di Windows
+@cpu.timerres.opt.10000	1,0 ms
+@cpu.timerres.opt.5000	0,5 ms
+@cpu.timerres.opt.5040	0,504 ms
+@cpu.x2apic.name	Modalità interrupt x2APIC
+@cpu.x2apic.desc	Dice al boot loader di usare il controller x2APIC quando l'hardware lo ha, che gestisce gli interrupt con meno overhead.
+@sub.cpu.mitig	Mitigazioni di sicurezza
+@cpu.spectre.name	Mitigazioni Spectre e Meltdown disattivate
+@cpu.spectre.desc	Disattiva le correzioni per l'esecuzione speculativa. Il guadagno è maggiore sulle CPU Intel più vecchie. Indebolisce la protezione contro codice malevolo in esecuzione sul PC.
+@cpu.vbs.name	Sicurezza basata sulla virtualizzazione disattivata
+@cpu.vbs.desc	Disattiva VBS, l'integrità della memoria (HVCI), System Guard, gli shadow stack del kernel, Credential Guard e l'hypervisor. Libera qualche punto percentuale di CPU. Lascialo attivo se usi Hyper-V, WSL2 o le app Android.
+@cpu.procmit.name	Protezione dagli exploit disattivata
+@cpu.procmit.desc	Disattiva la protezione dagli exploit a livello di sistema (SEHOP, ASLR, audit CFG e altri) e imposta DEP su opt-in. Vanguard (Valorant) mantiene CFG, di cui ha bisogno.
+@cpu.dep.name	Prevenzione esecuzione dati
+@cpu.dep.desc	Scegli quanto ampiamente DEP blocca l'esecuzione di codice nella memoria dati. Opt-in protegge Windows stesso ed è quello che usa la maggior parte dei tweak per il gaming; Sempre attiva è la più sicura; Sempre disattivata può sistemare giochi molto vecchi ma non è sicura, e alcuni anti-cheat si rifiutano di partire.
+@cpu.dep.opt.optin	Opt-in
+@cpu.dep.opt.on	Sempre attiva
+@cpu.dep.opt.off	Sempre disattivata
+@cpu.downfall.name	Mitigazione Downfall (GDS) disattivata
+@cpu.downfall.desc	Disattiva la correzione microcode per Gather Data Sampling sulle CPU Intel di 6a-11a generazione interessate, che può costare fino al 50% nei carichi pesanti in AVX.

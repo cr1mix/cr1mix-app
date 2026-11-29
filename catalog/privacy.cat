@@ -266,7 +266,7 @@ tweak prv.appcompat | apps_outage | rec
   desc  Turns off the Application Impact Telemetry agent, the program inventory collector, install tracing, API sampling and app footprint reporting.
   R     PW\AppCompat | AITEnable | d:0 | -
   R     PW\AppCompat | DisableInventory | d:1 | -
-  R     PW\AppCompat | DisableAPISampling | d:1 | -
+  R     PW\AppCompat | DisableAPISamping | d:1 | -
   R     PW\AppCompat | DisableApplicationFootprint | d:1 | -
   R     PW\AppCompat | DisableInstallTracing | d:1 | -
   R     PW\AppCompat | DisableWin32AppBackup | d:1 | -
@@ -414,6 +414,16 @@ tweak prv.appperm | app_blocking | rec
   R     PW\AppPrivacy | LetAppsAccessUserDataTasks | d:2 | -
   R     PW\AppPrivacy | LetAppsAccessUserNotificationListener | d:2 | -
   R     PW\AppPrivacy | LetAppsAccessAppDiagnostics | d:2 | -
+
+tweak prv.appfiles | folder_off
+  name  App access to your files off
+  desc  Store apps can no longer open your Documents, Pictures, Videos, Music and Downloads folders or browse your drives. Desktop programs are not affected. Apps like Photos and Media Player then only open files you pick yourself.
+  R     CV\CapabilityAccessManager\ConsentStore\documentsLibrary | Value | s:Deny | s:Allow
+  R     CV\CapabilityAccessManager\ConsentStore\picturesLibrary | Value | s:Deny | s:Allow
+  R     CV\CapabilityAccessManager\ConsentStore\videosLibrary | Value | s:Deny | s:Allow
+  R     CV\CapabilityAccessManager\ConsentStore\musicLibrary | Value | s:Deny | s:Allow
+  R     CV\CapabilityAccessManager\ConsentStore\downloadsFolder | Value | s:Deny | s:Allow
+  R     CV\CapabilityAccessManager\ConsentStore\broadFileSystemAccess | Value | s:Deny | s:Allow
 
 tweak prv.appsensors | sensors_off | rec
   name  App access to sensors & radios off
@@ -649,7 +659,6 @@ tweak prv.smartscreen | gpp_maybe | risk2
   R     CV\AppHost | Enabled | d:0 | -
   R     CV\AppHost | PreventOverride | d:0 | -
   R     CV\Policies\Attachments | ScanWithAntiVirus | d:1 | -
-  R     NT\Image File Execution Options\smartscreen.exe | Debugger | s:%SYSTEMROOT%\System32\taskkill.exe | -
   R     UCV\Policies\Attachments | SaveZoneInformation | d:1 | -
   R     PW\System | EnableWebContentEvaluation | d:0 | -
   KILL  smartscreen

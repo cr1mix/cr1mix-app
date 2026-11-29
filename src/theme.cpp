@@ -70,5 +70,12 @@ Theme makeTheme(bool dark, int seedHex, float transparency) {
         t.good = hsl(150, 0.55f, 0.34f); t.warn = hsl(38, 0.85f, 0.40f); t.danger = hsl(356, 0.62f, 0.46f); t.dangerC = hsl(356, 0.70f, 0.92f);
         t.track = hsl(h, ns * 2.4f, 0.86f);
     }
+    if (dark) {
+        t.ai = t.tertiary; t.ai2 = hsl(h + 40, ps * 0.8f, 0.72f); t.onAi = hsl(h + 70, ps * 0.7f, 0.15f);
+        t.aiC = t.tertiaryC; t.onAiC = t.onTertiaryC;
+    } else {
+        t.ai = t.tertiary; t.ai2 = hsl(h + 40, ps, 0.40f); t.onAi = rgb(0xFFFFFF);
+        t.aiC = t.tertiaryC; t.onAiC = t.onTertiaryC;
+    }
     return t;
 }

@@ -8,6 +8,7 @@
 #include <winioctl.h>
 #include <tlhelp32.h>
 #include <memory>
+#include <sddl.h>
 
 Engine g_eng;
 
@@ -539,10 +540,24 @@ static void clearEventLogs() {
     EvtClose(en);
 }
 
-static void runOwnTask(const std::wstring& name, const std::wstring& args, const std::wstring& schedule) {
-    std::wstring dir = expandEnv(L"%ProgramData%\\cr1mix"); ensureDir(dir);
+static std::wstring ownTaskExe() {
+    std::wstring dir = expandEnv(L"%ProgramData%\\cr1mix");
+    PSECURITY_DESCRIPTOR psd = nullptr;
+    if (ConvertStringSecurityDescriptorToSecurityDescriptorW(L"D:PAI(A;OICI;FA;;;SY)(A;OICI;FA;;;BA)(A;OICI;0x1200a9;;;BU)", SDDL_REVISION_1, &psd, nullptr)) {
+        SECURITY_ATTRIBUTES sa{ sizeof(sa), psd, FALSE };
+        if (!CreateDirectoryW(dir.c_str(), &sa) && GetLastError() == ERROR_ALREADY_EXISTS) SetFileSecurityW(dir.c_str(), DACL_SECURITY_INFORMATION | PROTECTED_DACL_SECURITY_INFORMATION, psd);
+        LocalFree(psd);
+    } else ensureDir(dir);
     std::wstring exe = dir + L"\\cr1mix.exe";
-    CopyFileW(selfPath().c_str(), exe.c_str(), FALSE);
+    for (auto& f : globPaths(dir + L"\\*")) if (_wcsicmp(f.c_str(), exe.c_str())) { if (dirExists(f)) deleteTree(f, false, nullptr); else DeleteFileW(f.c_str()); }
+    if (!CopyFileW(selfPath().c_str(), exe.c_str(), FALSE)) {
+        SetFileAttributesW(exe.c_str(), FILE_ATTRIBUTE_NORMAL);
+        CopyFileW(selfPath().c_str(), exe.c_str(), FALSE);
+    }
+    return exe;
+}
+static void runOwnTask(const std::wstring& name, const std::wstring& args, const std::wstring& schedule) {
+    std::wstring exe = ownTaskExe();
     runHidden(L"schtasks.exe /Create /F /TN \"cr1mix\\" + name + L"\" /TR \"\\\"" + exe + L"\\\" " + args + L"\" " + schedule + L" /RU SYSTEM /RL HIGHEST");
 }
 
@@ -624,6 +639,13 @@ static int nvCheck(const Act& a) {
     unsigned v = 0; int st = nvdrs::s_shared->read((unsigned)a.n, v);
     if (st == 0) return 0;
     return v == (unsigned)wcstoul(a.b.c_str(), nullptr, 0) ? 1 : 0;
+}
+
+bool nvReadGlobal(const std::vector<unsigned>& ids, std::vector<std::pair<int, unsigned>>& out) {
+    out.assign(ids.size(), { 0, 0u });
+    nvdrs::Session ses; if (!ses.open()) return false;
+    for (size_t i = 0; i < ids.size(); i++) { unsigned v = 0; int st = ses.read(ids[i], v); out[i] = { st, v }; }
+    return true;
 }
 
 static std::vector<std::wstring> steamLibraries() {

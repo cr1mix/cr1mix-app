@@ -40,7 +40,7 @@ struct Act {
     std::wstring a, b, c, d;
 };
 
-struct Opt { std::string key; std::wstring label; bool rec = false; bool hidden = false; std::vector<Act> acts; std::vector<std::string> uses; };
+struct Opt { std::string key; std::wstring label, labelEn; bool rec = false; bool hidden = false; std::vector<Act> acts; std::vector<std::string> uses; };
 
 enum TweakKind : u8 { TK_TOGGLE, TK_CHOICE, TK_PICK, TK_ACTION };
 enum : u32 {
@@ -52,7 +52,7 @@ enum : u32 {
 
 struct Tweak {
     std::string id, tab, sub, icon;
-    std::wstring name, desc, src;
+    std::wstring name, desc, src, nameEn, descEn;
     TweakKind kind = TK_TOGGLE;
     u32 fl = 0;
     int risk = 1;
@@ -63,10 +63,13 @@ struct Tweak {
     std::vector<u8> picked;
     bool busy = false;
     int idx = 0;
+    int aiBase = -1;
+    bool gone = false;
+    std::vector<std::wstring> aiNotes;
 };
 
-struct Sub { std::string id; std::wstring title; std::vector<int> tweaks; };
-struct Tab { std::string id; std::wstring title; std::string icon; std::vector<Sub> subs; int count = 0; };
+struct Sub { std::string id; std::wstring title, titleEn; std::vector<int> tweaks; };
+struct Tab { std::string id; std::wstring title, titleEn; std::string icon; std::vector<Sub> subs; int count = 0; };
 
 struct Catalog {
     std::vector<Tab> tabs;
@@ -76,6 +79,8 @@ struct Catalog {
     int find(const std::string& id) const { auto it = byId.find(id); return it == byId.end() ? -1 : it->second; }
     Tab* tab(const std::string& id) { for (auto& t : tabs) if (t.id == id) return &t; return nullptr; }
     int tabIndex(const std::string& id) const { for (size_t i = 0; i < tabs.size(); i++) if (tabs[i].id == id) return (int)i; return -1; }
+    int addPreset(Tweak t);
+    void dropPreset(int idx);
 };
 extern Catalog g_cat;
 

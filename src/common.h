@@ -1,6 +1,6 @@
 #pragma once
-#define CR1MIX_VERSION L"0.1v"
-#define CR1MIX_BUILD 1
+#define CR1MIX_VERSION L"0.2v"
+#define CR1MIX_BUILD 2
 #define _WIN32_WINNT 0x0A00
 #define WINVER 0x0A00
 #define NTDDI_VERSION 0x0A00000C
@@ -70,6 +70,7 @@ struct Theme {
     Col accent, onAccent, accentDim, primaryC, onPrimaryC;
     Col tertiary, tertiaryC, onTertiaryC;
     Col good, warn, danger, dangerC, track;
+    Col ai, ai2, onAi, aiC, onAiC;
 };
 Theme makeTheme(bool dark, int seedHex, float transparency);
 Col hsl(float h, float s, float l, float a = 1);

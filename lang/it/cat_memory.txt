@@ -1,0 +1,23 @@
+@tab.mem	Memoria
+@sub.mem.kernel	Memoria del kernel
+@mem.kernel.name	Kernel sempre in RAM
+@mem.kernel.desc	Impedisce a Windows di spostare su disco il codice del kernel e dei driver e disattiva la combinazione delle pagine. Conviene solo con 12 GB di RAM o più.
+@mem.svchost.name	Raggruppa gli host dei servizi
+@mem.svchost.desc	Esegue i servizi di Windows in pochi processi svchost condivisi invece che uno per servizio, risparmiando memoria e overhead dei processi.
+@mem.fth.name	Fault Tolerant Heap disattivato
+@mem.fth.desc	Impedisce a Windows di applicare in silenzio shim dell'heap più lenti e anti-crash alle app che sono già andate in crash.
+@sub.mem.cache	Prefetch e cache
+@mem.pagefile.name	Dimensione del file di paging
+@mem.pagefile.desc	Quanto è grande il file di paging su C:. Gestito dal sistema lascia che Windows lo ingrandisca quando la RAM non basta ed è la scelta giusta per quasi tutti i PC. Una dimensione fissa gli impedisce di crescere e restringersi e mantiene funzionanti i dump dei crash; non rende i giochi più veloci. Non c'è un'opzione per disattivarlo, di proposito: senza file di paging giochi e app vanno in crash quando la RAM si riempie.
+@mem.pagefile.opt.auto	Gestito dal sistema
+@mem.pagefile.opt.f4	Fisso 4 GB
+@mem.pagefile.opt.f8	Fisso 8 GB
+@mem.pagefile.opt.f16	Fisso 16 GB
+@mem.prefetch.name	Prefetch e SysMain disattivati
+@mem.prefetch.desc	Disattiva il prefetcher di avvio e delle app, Superfetch e il relativo tracing. Inutili sugli SSD, liberano memoria e attività del disco.
+@mem.compress.name	Compressione della memoria disattivata
+@mem.compress.desc	Impedisce a Windows di comprimere le pagine di memoria nella RAM. Con 4 GB o più risparmia tempo CPU; sui PC con poca RAM la compressione aiuta, quindi lì viene saltata.
+@mem.readyboost.name	Cache ReadyBoost disattivate
+@mem.readyboost.desc	Impedisce a Windows di creare cache ReadyBoost su chiavette USB e schede SD. Inutile con un SSD.
+@mem.inputpre.name	Precaricamento app di input disattivato
+@mem.inputpre.desc	Impedisce a Windows di tenere in memoria la tastiera virtuale e il pannello per la scrittura a mano nel caso servano.

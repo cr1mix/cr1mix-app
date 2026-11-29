@@ -540,3 +540,10 @@ tweak apps.edgeai | smart_toy | rec
   R     PM\Edge | EdgeHistoryAISearchEnabled | d:0 | -
   R     PM\Edge | ComposeInlineEnabled | d:0 | -
   R     PM\Edge | GenAILocalFoundationalModelSettings | d:1 | -
+
+sub chrome | Google Chrome
+
+tweak apps.chromeclean | public
+  name  Chrome clean-up
+  desc  If you use Google Chrome: no usage or crash reports, no Privacy Sandbox ad topics or ad measurement, no promotional tabs, no running in the background after you close it, Memory Saver on, and no download of the on-device AI model. Chrome shows "Managed by your organization" while this is on.
+  POLICY HKLM\SOFTWARE\Policies\Google\Chrome | MetricsReportingEnabled=0 UserFeedbackAllowed=0 PrivacySandboxPromptEnabled=0 PrivacySandboxAdTopicsEnabled=0 PrivacySandboxSiteEnabledAdsEnabled=0 PrivacySandboxAdMeasurementEnabled=0 PromotionalTabsEnabled=0 BackgroundModeEnabled=0 HighEfficiencyModeEnabled=1 GenAILocalFoundationalModelSettings=1
