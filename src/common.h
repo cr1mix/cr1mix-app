@@ -1,6 +1,6 @@
 #pragma once
-#define CR1MIX_VERSION L"0.2v"
-#define CR1MIX_BUILD 2
+#define CR1MIX_VERSION L"0.3v"
+#define CR1MIX_BUILD 3
 #define _WIN32_WINNT 0x0A00
 #define WINVER 0x0A00
 #define NTDDI_VERSION 0x0A00000C

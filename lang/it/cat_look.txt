@@ -40,7 +40,7 @@
 @look.transparency.name	Effetti di trasparenza disattivati
 @look.transparency.desc	Disattiva la sfocatura trasparente in barra delle applicazioni, Start e finestre.
 @look.visualfx.name	Effetti visivi per le prestazioni
-@look.visualfx.desc	Usa il preset prestazioni "personalizzato": niente animazioni di riduzione delle finestre e dei menu, niente scorrimento fluido, menu immediati, ma mantiene i caratteri ClearType e il contenuto delle finestre durante il trascinamento.
+@look.visualfx.desc	Usa il preset prestazioni "personalizzato": niente animazioni di riduzione delle finestre, dei menu e della barra delle applicazioni, niente scorrimento fluido, menu immediati, ma mantiene i caratteri ClearType e il contenuto delle finestre durante il trascinamento.
 @look.accentbars.name	Colore principale sulle barre del titolo
 @look.accentbars.desc	Mostra il colore principale sulle barre del titolo e sui bordi delle finestre, e su Start e la barra delle applicazioni.
 @look.autocolor.name	Colore principale dallo sfondo
@@ -89,6 +89,8 @@
 @look.recyclebin.desc	Si assicura che l'icona del Cestino sia sul desktop.
 @look.iconcache.name	Cache delle icone più grande
 @look.iconcache.desc	Permette a Esplora file di tenere fino a 4096 icone in cache, così le cartelle con molti tipi di file non ridisegnano le icone.
+@look.confirmdel.name	Chiedi prima di eliminare i file
+@look.confirmdel.desc	Mostra una conferma ogni volta che elimini un file o lo sposti nel Cestino.
 @sub.look.menus	Menu
 @look.classicmenu.name	Menu contestuale classico
 @look.classicmenu.desc	Riporta il menu completo del tasto destro di Windows 10, senza il passaggio "Mostra altre opzioni".

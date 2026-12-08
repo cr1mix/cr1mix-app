@@ -305,7 +305,7 @@ tweak cpu.coalesce | schedule | rec reboot desktop
 
 tweak cpu.timerres | avg_pace | rec
   name  Timer resolution
-  desc  Holds the system timer at a fixed resolution for smoother frame pacing and input. cr1mix app registers itself as a tiny hidden logon task that only holds the timer (no window, almost no memory). The CPU can still idle.
+  desc  Holds the system timer at a fixed resolution for smoother frame pacing and input. cr1mix app registers itself as a tiny hidden logon task that only holds the timer (no window, almost no memory). The CPU can still idle. On battery it lets go of the timer to save power and takes it back when you plug in.
   opt   off | Windows default
   TIMER 0
   R-    CC\Session Manager\Kernel | GlobalTimerResolutionRequests

@@ -30,6 +30,7 @@ static const IconRow ICONS[]={
 {"battery_full",0xE1A5},
 {"battery_unknown",0xE1A6},
 {"bedtime",0xF159},
+{"bedtime_off",0xEB76},
 {"block",0xF08C},
 {"bluetooth",0xE1A7},
 {"bluetooth_disabled",0xE1A9},
@@ -84,10 +85,12 @@ static const IconRow ICONS[]={
 {"developer_board_off",0xE4FF},
 {"device_thermostat",0xE1FF},
 {"devices",0xE326},
+{"dialpad",0xE0BC},
 {"dns",0xE875},
 {"done_all",0xE877},
 {"donut_large",0xE917},
 {"download",0xF090},
+{"draw",0xE746},
 {"drive_file_move",0xE9A1},
 {"eco",0xEA35},
 {"electric_bolt",0xEC1C},
@@ -244,6 +247,7 @@ static const IconRow ICONS[]={
 {"settings_applications",0xE8B9},
 {"settings_ethernet",0xE8BE},
 {"settings_input_component",0xE8C1},
+{"settings_power",0xE8C6},
 {"share_off",0xF6CB},
 {"shield",0xE9E0},
 {"shield_with_heart",0xE78F},
@@ -311,4 +315,4 @@ static const IconRow ICONS[]={
 {"window",0xF088},
 {"work",0xE943},
 };
-static const int ICONS_N=309;
+static const int ICONS_N=313;

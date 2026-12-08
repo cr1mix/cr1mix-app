@@ -292,3 +292,10 @@ tweak net.adminshares | folder_off | rec reboot
   name  Admin shares off
   desc  Stops Windows from creating the hidden C$, D$ and ADMIN$ shares at startup. Remote admin tools that rely on them stop working.
   R     SV\LanmanServer\Parameters | AutoShareWks | d:0 | -
+
+tweak net.smbsecure | lock
+  name  File sharing client hardening
+  desc  Blocks insecure guest logons to shared folders and requires SMB signing, like Windows 11 24H2 does by default. Old NAS drives and routers that only allow guest access stop working, and signing costs some speed on very fast links.
+  R     PW\LanmanWorkstation | AllowInsecureGuestAuth | d:0 | -
+  R     SV\LanmanWorkstation\Parameters | AllowInsecureGuestAuth | d:0 | -
+  R     SV\LanmanWorkstation\Parameters | RequireSecuritySignature | d:1 | -

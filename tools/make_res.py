@@ -87,6 +87,7 @@ _build = int(re.search(r'CR1MIX_BUILD (\d+)', _common).group(1))
 _nums = [int(x) for x in re.findall(r'\d+', _ver)][:3]
 _nums += [0] * (3 - len(_nums))
 _fv = '%d,%d,%d,%d' % (_nums[0], _nums[1], _nums[2], _build)
+_fvs = '%d.%d.%d.%d' % (_nums[0], _nums[1], _nums[2], _build)
 rc += r'''
 1 VERSIONINFO
 FILEVERSION %(fv)s
@@ -103,7 +104,7 @@ BEGIN
     BEGIN
       VALUE "CompanyName", "cr1mix"
       VALUE "FileDescription", "cr1mix app"
-      VALUE "FileVersion", "%(ver)s"
+      VALUE "FileVersion", "%(fvs)s"
       VALUE "InternalName", "cr1mix app"
       VALUE "LegalCopyright", "Copyright (C) 2026 cr1mix"
       VALUE "OriginalFilename", "cr1mix app.exe"
@@ -117,7 +118,7 @@ BEGIN
     VALUE "Translation", 0x409, 1200
   END
 END
-''' % {'fv': _fv, 'ver': _ver}
+''' % {'fv': _fv, 'fvs': _fvs, 'ver': _ver}
 open(os.path.join(RES, 'cr1mix.rc'), 'w', encoding='utf-8').write(rc)
 open(os.path.join(RES, 'logo.png'), 'wb').write(png)
 man = r'''<?xml version="1.0" encoding="UTF-8" standalone="yes"?>

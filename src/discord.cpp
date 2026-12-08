@@ -3,9 +3,11 @@
 #include <winhttp.h>
 #include <winsock2.h>
 #include <ws2tcpip.h>
+#include <bcrypt.h>
 #include <thread>
 #pragma comment(lib,"winhttp")
 #pragma comment(lib,"ws2_32")
+#pragma comment(lib,"bcrypt")
 
 Discord g_dc;
 
@@ -109,9 +111,8 @@ static const char* kCallbackHtml =
 "else{t.textContent='Sign-in was cancelled';m.textContent='You can close this tab and try again in cr1mix app.';}</script></body></html>";
 
 static std::string s_state;
-extern "C" BOOLEAN NTAPI SystemFunction036(PVOID buf, ULONG len);
 static std::string newState() {
-    unsigned char r[16]{}; SystemFunction036(r, sizeof(r));
+    unsigned char r[16]{}; BCryptGenRandom(nullptr, r, sizeof(r), BCRYPT_USE_SYSTEM_PREFERRED_RNG);
     std::string s; char b[3];
     for (unsigned char c : r) { snprintf(b, 3, "%02x", c); s += b; }
     return s;

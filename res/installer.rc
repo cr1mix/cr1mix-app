@@ -9,8 +9,8 @@ FONTIC1 RCDATA "icons1.woff"
 LOGO    RCDATA "logo.png"
 
 1 VERSIONINFO
-FILEVERSION 1,0,0,0
-PRODUCTVERSION 1,0,0,0
+FILEVERSION 1,1,0,0
+PRODUCTVERSION 1,1,0,0
 FILEFLAGSMASK 0x3fL
 FILEFLAGS 0x0L
 FILEOS 0x40004L
@@ -23,13 +23,13 @@ BEGIN
     BEGIN
       VALUE "CompanyName", "cr1mix"
       VALUE "FileDescription", "cr1mix app installer"
-      VALUE "FileVersion", "1.0"
+      VALUE "FileVersion", "1.1.0.0"
       VALUE "InternalName", "cr1mix-app-installer"
       VALUE "LegalCopyright", "Copyright (C) 2026 cr1mix"
       VALUE "OriginalFilename", "cr1mix-app-installer.exe"
       VALUE "ProductName", "cr1mix app"
-      VALUE "ProductVersion", "1.0"
-      VALUE "Comments", "Downloads and installs the official cr1mix app release from GitHub. Open source, GPL-3.0 - https://github.com/cr1mix/cr1mix-app"
+      VALUE "ProductVersion", "1.1"
+      VALUE "Comments", "Downloads the official cr1mix app release from cr1mix.pages.dev, checks its SHA-256 and installs it. Open source, GPL-3.0 - https://github.com/cr1mix/cr1mix-app"
     END
   END
   BLOCK "VarFileInfo"

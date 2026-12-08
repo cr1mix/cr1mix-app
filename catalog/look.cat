@@ -111,7 +111,7 @@ tweak look.transparency | blur_off
 
 tweak look.visualfx | auto_awesome | rec
   name  Visual effects for performance
-  desc  Uses the "custom" performance preset: no window minimize and menu animations, no smooth scrolling, instant menus, but keeps ClearType fonts and window contents while dragging.
+  desc  Uses the "custom" performance preset: no window minimize, menu and taskbar animations, no smooth scrolling, instant menus, but keeps ClearType fonts and window contents while dragging.
   R     UCV\Explorer\VisualEffects | VisualFXSetting | d:3 | d:0
   R     HKCU\Control Panel\Desktop | UserPreferencesMask | b:9012038010000000 | b:9e1e078012000000
   R     HKCU\Control Panel\Desktop | FontSmoothing | s:2 | s:2
@@ -120,6 +120,7 @@ tweak look.visualfx | auto_awesome | rec
   R     HKCU\Control Panel\Desktop | SmoothScroll | d:0 | -
   R     HKCU\Control Panel\Desktop\WindowMetrics | MinAnimate | s:0 | s:1
   R     HKCU\Control Panel\Personalization\Desktop Slideshow | AnimationDuration | d:0 | -
+  R     UCV\Explorer\Advanced | TaskbarAnimations | d:0 | d:1
   R     UCV\Explorer\Advanced | ListviewAlphaSelect | d:1 | -
   R     UCV\Explorer\Advanced | ListviewShadow | d:0 | -
   R     HKCU\Control Panel\Cursors | GestureVisualization | s:0 | -
@@ -279,6 +280,11 @@ tweak look.iconcache | photo_size_select_large | rec
   name  Bigger icon cache
   desc  Lets Explorer keep up to 4096 icons in its cache, so folders with many file types do not redraw icons.
   R     CV\Explorer | Max Cached Icons | s:4096 | -
+
+tweak look.confirmdel | delete
+  name  Ask before deleting files
+  desc  Shows a confirmation every time you delete a file or move it to the Recycle Bin.
+  R     HKCU\Software\Microsoft\Windows\CurrentVersion\Policies\Explorer | ConfirmFileDelete | d:1 | -
 
 sub menus | Menus
 

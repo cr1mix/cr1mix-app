@@ -16,7 +16,7 @@
 
 <br>
 
-cr1mix app is a free and open source Windows tweaking utility built from scratch in C++20. It ships as a single 2.2 MB executable with no runtime and no background service, in English, Italian and Russian.
+cr1mix app is a free and open source Windows tweaking utility built from scratch in C++20. It ships as a single 2.1 MB executable with no runtime and no background service, in English, Italian and Russian.
 
 Every tweak is written by hand, says what it does in plain words, and can be switched back. Nothing changes until you choose it.
 
@@ -88,7 +88,7 @@ Service presets go from Light to Extreme, and you keep any service you still use
 
 ## Tweaks
 
-315 tweaks across 10 categories, each one explained on its own card.
+323 tweaks across 10 categories, each one explained on its own card.
 
 <img src="docs/img/tweaks.png" alt="Tweak categories" width="100%">
 
@@ -118,13 +118,13 @@ Everything cr1mix app changes can be undone.
 
 ## Building from source
 
-Requires [llvm-mingw](https://github.com/mstorsjo/llvm-mingw) `20261104` (ucrt, x86_64), extracted to `.tools\llvm-mingw-20261104-ucrt-x86_64`.
+Requires Visual Studio 2022 or newer, or just the free Build Tools, with the **Desktop development with C++** workload (MSVC and the Windows SDK), plus Python 3 for the resource step. `build.ps1` finds the compiler on its own.
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File build.ps1
 ```
 
-The build writes `build\cr1mix.exe` and `build\cr1mix-app-installer.exe`, a small installer that downloads the app from the latest GitHub release, checks its SHA-256 and installs it to Program Files.
+The build writes `build\cr1mix.exe` and `build\cr1mix-app-installer.exe`, a small installer that downloads the app, checks its SHA-256 and installs it to Program Files. To build with [llvm-mingw](https://github.com/mstorsjo/llvm-mingw) `20261104` instead, extract it to `.tools\llvm-mingw-20261104-ucrt-x86_64` and add `-Toolchain mingw`.
 
 <img src="docs/img/structure.png" alt="Project structure" width="100%">
 

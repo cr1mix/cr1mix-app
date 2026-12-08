@@ -742,6 +742,7 @@ static void execute(Ctx& c, const std::vector<Act>& acts, std::function<void(con
             RegVal au = regRead(p, L"MitigationAuditOptions");
             size_t n = au.exists && au.data.size() ? au.data.size() : 24;
             std::string b(n, (char)0x22);
+            if (n > 5) b[5] = 0x20;
             setValue(c, p, L"MitigationOptions", REG_BINARY, b); setValue(c, p, L"MitigationAuditOptions", REG_BINARY, b);
         } break;
         case V_SPV: {
@@ -983,7 +984,7 @@ static void revertDefaults(Ctx& c, const Tweak& t) {
     if (t.hasOff) { execute(c, t.off, nullptr); return; }
     for (auto it = t.on.rbegin(); it != t.on.rend(); ++it) {
         const Act& a = *it;
-        if (a.v == V_REG && a.b.size() >= 0 && !(a.f & (AF_EXISTS | AF_DEEP))) {
+        if (a.v == V_REG && !(a.f & (AF_EXISTS | AF_DEEP))) {
             bool policy = icontains(a.a, L"\\Policies\\");
             if (a.d == L"-" || (a.d.empty() && policy)) { std::vector<RegPath> ks; expandKeys(a.a, a.f, ks); for (auto& k : ks) regDeleteValue(k, a.b, (a.f & AF_TI) != 0); }
             else if (a.d.size() > 2 && a.d[1] == L':') { DWORD ty; std::string d; if (encodeValue((u8)a.d[0], a.d.substr(2), ty, d)) { std::vector<RegPath> ks; expandKeys(a.a, a.f, ks); for (auto& k : ks) regWriteRaw(k, a.b, ty, d, (a.f & AF_TI) != 0); } }
@@ -1247,11 +1248,19 @@ typedef LONG(NTAPI* NtSetTimerResolution_t)(ULONG, BOOLEAN, PULONG);
 int Engine::runTimerMode(int res) {
     HMODULE nt = GetModuleHandleW(L"ntdll.dll");
     auto fn = (NtSetTimerResolution_t)GetProcAddress(nt, "NtSetTimerResolution");
-    if (!fn) return 1;
-    ULONG cur = 0; fn((ULONG)res, TRUE, &cur);
+    if (!fn || res <= 0) return 1;
+    HANDLE one = CreateMutexW(nullptr, TRUE, L"Global\\cr1mix.timer");
+    if (one && GetLastError() == ERROR_ALREADY_EXISTS) return 0;
+    PROCESS_POWER_THROTTLING_STATE pt{ PROCESS_POWER_THROTTLING_CURRENT_VERSION, PROCESS_POWER_THROTTLING_IGNORE_TIMER_RESOLUTION, 0 };
+    SetProcessInformation(GetCurrentProcess(), ProcessPowerThrottling, &pt, sizeof(pt));
     SetPriorityClass(GetCurrentProcess(), IDLE_PRIORITY_CLASS);
-    for (;;) Sleep(INFINITE);
-    return 0;
+    bool held = false;
+    for (;;) {
+        SYSTEM_POWER_STATUS ps{};
+        bool want = !GetSystemPowerStatus(&ps) || ps.ACLineStatus != 0;
+        if (want != held) { ULONG cur = 0; fn((ULONG)res, want, &cur); held = want; }
+        Sleep(30000);
+    }
 }
 int Engine::runCleanMode(const std::wstring& what) {
     if (what != L"shader") return 0;

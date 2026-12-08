@@ -618,9 +618,8 @@ tweak prv.cloudclip | content_paste_off | rec
 tweak prv.recent | history_toggle_off
   name  Recent files tracking off
   desc  Stops Windows from tracking recently opened files and jump lists, hides frequent and recent items in Quick access and clears the list when you sign out.
-  R     PW\Explorer | NoRecentDocsHistory | d:1 | -
+  R     CV\Policies\Explorer | NoRecentDocsHistory | d:1 | -
   R     PW\Explorer | HideRecentJumplists | d:1 | -
-  R     PW\Explorer | NoInstrumentation | d:1 | -
   R     HKCU\Software\Microsoft\Windows\CurrentVersion\Policies\Explorer | ClearRecentDocsOnExit | d:1 | -
   R     HKCU\Software\Microsoft\Windows\CurrentVersion\Policies\Explorer | NoResolveSearch | d:1 | -
   R     HKCU\Software\Microsoft\Windows\CurrentVersion\Policies\Explorer | NoResolveTrack | d:1 | -

@@ -170,11 +170,17 @@ tweak win.stickykeys | accessibility_new | rec
 tweak win.keyboard | keyboard | rec
   name  Keyboard shortcuts & repeat
   desc  Uses the shortest key repeat delay, turns off the Alt+Shift and Ctrl+Shift layout switching hotkeys and keeps Print Screen as a plain screenshot key.
-  R     HKCU\Control Panel\Keyboard | KeyboardDelay | d:0 | s:1
+  R     HKCU\Control Panel\Keyboard | KeyboardDelay | s:0 | s:1
   R     HKCU\Keyboard Layout\Toggle | Hotkey | s:3 | s:1
   R     HKCU\Keyboard Layout\Toggle | Language Hotkey | s:3 | s:1
   R     HKCU\Keyboard Layout\Toggle | Layout Hotkey | s:3 | s:2
   R     HKCU\Control Panel\Keyboard | PrintScreenKeyForSnippingEnabled | d:0 | -
+
+tweak win.numlock | dialpad
+  name  Num Lock on at startup
+  desc  Turns Num Lock on at the sign-in screen and for your account, so the number pad works right away. If it still starts off, switch it on in the BIOS or turn off Fast startup.
+  R     HKU\.DEFAULT\Control Panel\Keyboard | InitialKeyboardIndicators | s:2147483650 | s:2147483648
+  R     HKCU\Control Panel\Keyboard | InitialKeyboardIndicators | s:2 | s:0
 
 tweak win.sound | volume_down | rec
   name  Sounds & ducking off
@@ -529,6 +535,16 @@ tweak win.setupacct | person_remove | action rec
   desc  Deletes the leftover defaultuser0 account that Windows setup sometimes leaves behind.
   C     net user defaultuser0 /delete
 
+tweak win.fwrestart | settings_power | action risk2
+  name  Restart to UEFI firmware
+  desc  Restarts the PC straight into the UEFI firmware settings (BIOS setup), so you don't have to catch the right key at boot. Save your work first. Only works on UEFI systems.
+  C     shutdown /r /fw /t 0
+
+tweak win.advstart | build_circle | action risk2
+  name  Restart to advanced startup
+  desc  Restarts the PC into the Windows recovery menu with Safe Mode, System Restore, Startup Repair and the command prompt. Save your work first.
+  C     shutdown /r /o /t 0
+
 sub features | Windows features
 
 tweak win.features | extension_off | rec reboot
@@ -606,6 +622,11 @@ tweak win.maintenance | build | rec
   R     NT\Schedule\Maintenance | MaintenanceDisabled | d:1 | -
   R     PW\Task Scheduler\Maintenance | WakeUp | d:0 | -
 
+tweak win.wakemaint | bedtime_off | rec
+  name  Maintenance wake-ups off
+  desc  Stops Automatic Maintenance from waking the PC from sleep for its nightly run. Maintenance still runs while the PC is on.
+  R     PW\Task Scheduler\Maintenance | WakeUp | d:0 | -
+
 tweak win.toasts | notifications_off
   name  App notifications off
   desc  Turns off all toast and tile notifications from apps, including on the lock screen. Do Not Disturb is gentler if you only want quiet while gaming.
@@ -634,6 +655,11 @@ tweak win.printing | print_disabled | risk2 reboot
   T     disable \Microsoft\Windows\Printing\PrinterCleanupTask
   T     disable \Microsoft\Windows\Printing\PrintJobCleanupTask
   T     disable \Microsoft\Windows\Printing\EduPrintProv
+
+tweak win.printer | print
+  name  Windows managing the default printer off
+  desc  Keeps the default printer you chose instead of switching it to the printer you used last.
+  R     HKCU\Software\Microsoft\Windows NT\CurrentVersion\Windows | LegacyDefaultPrinterMode | d:1 | d:0
 
 tweak win.nosearch | search_off | risk3 reboot
   name  Remove Windows Search
@@ -674,6 +700,11 @@ tweak win.wpbt | memory | rec
   name  Firmware-injected programs off
   desc  Stops Windows from running programs that the motherboard firmware drops in at boot (WPBT), the trick some vendors use to force-install their utilities.
   R     CC\Session Manager | DisableWpbtExecution | d:1 | -
+
+tweak win.ink | draw
+  name  Windows Ink Workspace off
+  desc  Turns off Windows Ink Workspace through policy. Pen input and inking inside apps keep working.
+  R     PM\WindowsInkWorkspace | AllowWindowsInkWorkspace | d:0 | -
 
 sub update | Windows Update
 

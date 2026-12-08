@@ -51,6 +51,8 @@
 @win.stickykeys.desc	Impedisce a Tasti permanenti, Filtro tasti, Segnali acustici, Tasti del mouse e Contrasto elevato di comparire quando premi Maiusc cinque volte o tieni premuti tasti nei giochi, e impedisce l'avvio dell'Assistente vocale con Win+Invio.
 @win.keyboard.name	Scorciatoie e ripetizione della tastiera
 @win.keyboard.desc	Usa il ritardo di ripetizione dei tasti più breve, disattiva le combinazioni Alt+Maiusc e Ctrl+Maiusc per cambiare layout e mantiene Stamp come semplice tasto per lo screenshot.
+@win.numlock.name	Bloc Num attivo all'avvio
+@win.numlock.desc	Attiva Bloc Num nella schermata di accesso e per il tuo account, così il tastierino numerico funziona subito. Se all'avvio è ancora spento, attivalo nel BIOS o disattiva l'Avvio rapido.
 @win.sound.name	Suoni e attenuazione disattivati
 @win.sound.desc	Impedisce a Windows di abbassare l'altro audio durante le chiamate, disattiva i suoni delle notifiche e i bip di sistema e nasconde i dispositivi audio scollegati nel pannello audio.
 @win.usbnotify.name	Avvisi USB disattivati
@@ -132,6 +134,10 @@
 @win.efi.desc	Rimuove la lettera di unità che alcuni strumenti danno alla partizione di avvio EFI nascosta, così sparisce da Esplora file.
 @win.setupacct.name	Rimuovi l'account di installazione
 @win.setupacct.desc	Elimina l'account residuo defaultuser0 che a volte l'installazione di Windows lascia indietro.
+@win.fwrestart.name	Riavvia nel firmware UEFI
+@win.fwrestart.desc	Riavvia il PC direttamente nelle impostazioni del firmware UEFI (setup del BIOS), senza dover premere il tasto giusto all'avvio. Salva prima il tuo lavoro. Funziona solo sui sistemi UEFI.
+@win.advstart.name	Riavvia nell'avvio avanzato
+@win.advstart.desc	Riavvia il PC nel menu di ripristino di Windows con Modalità provvisoria, Ripristino configurazione di sistema, Ripristino all'avvio e prompt dei comandi. Salva prima il tuo lavoro.
 @sub.win.features	Funzionalità di Windows
 @win.features.name	Funzionalità aziendali inutilizzate
 @win.features.desc	Rimuove SMB Direct (RDMA), Compressione differenziale remota, Cartelle di lavoro e i servizi WCF 4.5, e disattiva il client App-V e il plug and play delle smart card, che i PC di casa non usano mai.
@@ -145,12 +151,16 @@
 @win.servicingtasks.desc	Disattiva le attività di pulizia dell'archivio componenti, verifica di WinRE e sincronizzazione dei dispositivi Workplace Join. I vecchi file degli aggiornamenti si accumulano finché non li pulisci tu.
 @win.maintenance.name	Manutenzione automatica disattivata
 @win.maintenance.desc	Ferma la finestra di manutenzione notturna che deframmenta, analizza e aggiorna in background e può risvegliare il PC.
+@win.wakemaint.name	Risvegli per la manutenzione disattivati
+@win.wakemaint.desc	Impedisce alla manutenzione automatica di riattivare il PC dalla sospensione per l'esecuzione notturna. La manutenzione viene comunque eseguita mentre il PC è acceso.
 @win.toasts.name	Notifiche delle app disattivate
 @win.toasts.desc	Disattiva tutte le notifiche popup e dei riquadri delle app, anche nella schermata di blocco. Non disturbare è più delicato se vuoi solo silenzio mentre giochi.
 @win.wmp.name	Rimuovi il vecchio Windows Media Player
 @win.wmp.desc	Rimuove il vecchio Windows Media Player e la funzionalità di riproduzione multimediale. La nuova app Lettore multimediale non viene toccata.
 @win.printing.name	Stampa disattivata
 @win.printing.desc	Per i PC che non stampano mai: toglie la stampa dai menu del tasto destro, nasconde la pagina Stampanti, blocca la stampa via web e rimuove le funzionalità di stampa, XPS e Stampa su PDF. Vedi anche il servizio Spooler di stampa.
+@win.printer.name	Gestione della stampante predefinita da parte di Windows disattivata
+@win.printer.desc	Mantiene la stampante predefinita che hai scelto invece di passare all'ultima stampante usata.
 @win.nosearch.name	Rimuovi Windows Search
 @win.nosearch.desc	Rimuove la funzionalità del motore di ricerca e disattiva SearchHost. La ricerca in Start, nelle Impostazioni e in Esplora file smette di funzionare; Open-Shell o Everything sono buoni sostituti.
 @win.legacy.name	Rimuovi le vecchie funzionalità di Windows
@@ -163,6 +173,8 @@
 @win.sudo.desc	Attiva il comando sudo integrato in modalità inline, così un comando con privilegi elevati gira nella stessa finestra del terminale.
 @win.wpbt.name	Programmi iniettati dal firmware disattivati
 @win.wpbt.desc	Impedisce a Windows di eseguire i programmi che il firmware della scheda madre inserisce all'avvio (WPBT), il trucco che alcuni produttori usano per installare a forza le loro utility.
+@win.ink.name	Windows Ink Workspace disattivato
+@win.ink.desc	Disattiva Windows Ink Workspace tramite criterio. L'input con la penna e l'inchiostro nelle app continuano a funzionare.
 @sub.win.update	Windows Update
 @win.wuoff.name	Windows Update disattivato
 @win.wuoff.desc	Disattiva i servizi Windows Update, Update Orchestrator, Medic e Update Health, così non si aggiorna più niente. Non ricevi correzioni di sicurezza finché non lo riattivi.

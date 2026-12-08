@@ -71,3 +71,5 @@
 @net.smb.desc	Rimuove il limite di banda SMB, mantiene attivi gli oplock, alza il limite di comandi del client e tiene aperte le connessioni inattive per 60 secondi.
 @net.adminshares.name	Condivisioni amministrative disattivate
 @net.adminshares.desc	Impedisce a Windows di creare all'avvio le condivisioni nascoste C$, D$ e ADMIN$. Gli strumenti di amministrazione remota che le usano smettono di funzionare.
+@net.smbsecure.name	Protezione del client di condivisione file
+@net.smbsecure.desc	Blocca gli accessi guest non sicuri alle cartelle condivise e richiede la firma SMB, come fa Windows 11 24H2 per impostazione predefinita. I vecchi NAS e router che consentono solo l'accesso guest smettono di funzionare e la firma costa un po' di velocità sui collegamenti molto veloci.

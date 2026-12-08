@@ -40,7 +40,7 @@
 @cpu.coalesce.name	Coalescenza dei timer disattivata
 @cpu.coalesce.desc	Impedisce al kernel di raggruppare i timer per risparmiare energia, così i timer scattano puntuali.
 @cpu.timerres.name	Risoluzione del timer
-@cpu.timerres.desc	Mantiene il timer di sistema a una risoluzione fissa per un frame pacing e un input più fluidi. cr1mix app si registra come una piccola attività nascosta all'accesso che tiene solo il timer (nessuna finestra, quasi niente memoria). La CPU può comunque andare in idle.
+@cpu.timerres.desc	Mantiene il timer di sistema a una risoluzione fissa per un frame pacing e un input più fluidi. cr1mix app si registra come una piccola attività nascosta all'accesso che tiene solo il timer (nessuna finestra, quasi niente memoria). La CPU può comunque andare in idle. A batteria rilascia il timer per risparmiare energia e lo riprende quando colleghi l'alimentazione.
 @cpu.timerres.opt.off	Predefinito di Windows
 @cpu.timerres.opt.10000	1,0 ms
 @cpu.timerres.opt.5000	0,5 ms
