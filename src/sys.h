@@ -32,6 +32,9 @@ bool dirExists(const std::wstring& p);
 bool deleteTree(const std::wstring& p, bool contentOnly, int* removed);
 bool deleteFileHard(const std::wstring& p);
 bool writeFileUtf8(const std::wstring& p, const std::string& s);
+bool writeFileSafe(const std::wstring& p, const std::string& s);
+bool appendFileUtf8(const std::wstring& p, const std::string& s);
+bool regTreeEmpty(const RegPath& p);
 std::string readFileBytes(const std::wstring& p);
 bool ensureDir(const std::wstring& p);
 

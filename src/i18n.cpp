@@ -165,6 +165,8 @@ static bool tryOne(const std::wstring& s, std::wstring& out, bool templates = tr
         if (!t.toks.back().ph) { const std::wstring& l = t.toks.back().lit; if (s.size() < l.size() || s.compare(s.size() - l.size(), l.size(), l) != 0) continue; }
         if (match(t, 0, s, 0, caps)) {
             if (t.litLen <= 3 && t.toks[0].ph) { bool ok = true; for (auto& k : t.toks) if (k.ph && !numeric(caps[k.idx])) ok = false; if (!ok) continue; }
+            bool plural = true; for (auto& k : t.toks) if (k.ph && t.out.find(L"{" + std::to_wstring(k.idx) + L"|") != std::wstring::npos && !numeric(caps[k.idx])) plural = false;
+            if (!plural) continue;
             out = render(t.out, caps); return true;
         }
     }

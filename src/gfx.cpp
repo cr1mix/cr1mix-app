@@ -124,8 +124,9 @@ void Gfx::resize() {
     if (!swap) return;
     RECT rc; GetClientRect(hwnd, &rc);
     int nw = std::max<int>(1, rc.right - rc.left), nh = std::max<int>(1, rc.bottom - rc.top);
+    float was = dpi;
     dpi = (float)GetDpiForWindow(hwnd); scale = dpi / 96.f;
-    if (target && nw == pw && nh == ph) { W = pw / scale; H = ph / scale; return; }
+    if (target && nw == pw && nh == ph && was == dpi) { W = pw / scale; H = ph / scale; return; }
     pw = nw; ph = nh; W = pw / scale; H = ph / scale;
     dc->SetTarget(nullptr); Rel(target);
     swap->ResizeBuffers(2, pw, ph, DXGI_FORMAT_B8G8R8A8_UNORM, 0);
@@ -159,7 +160,8 @@ void Gfx::end() {
 }
 
 void Gfx::release() {
-    Rel(logo); Rel(author); Rel(brush); Rel(target); Rel(dc); Rel(d2dev); Rel(d2f);
+    epoch++;
+    Rel(logo); Rel(author); Rel(roundStroke); Rel(brush); Rel(target); Rel(dc); Rel(d2dev); Rel(d2f);
     Rel(dvisual); Rel(dtarget); Rel(dcomp); Rel(swap); Rel(dxgi); Rel(d3d);
 }
 
@@ -270,7 +272,7 @@ struct LayEntry { IDWriteTextLayout* l; u64 last; };
 static std::unordered_map<std::wstring, LayEntry> s_lay;
 IDWriteTextLayout* Gfx::layout(const std::wstring& s, float size, int weight, float maxW, bool wrap, int align, float maxH) {
     wchar_t kb[96];
-    swprintf(kb, 96, L"\x1%d|%d|%d|%d|%d|%d|", (int)(size * 10), weight, (int)maxW, wrap ? 1 : 0, align, g_lang);
+    swprintf(kb, 96, L"\x1%d|%d|%d|%d|%d|%d|%d|", (int)(size * 10), weight, (int)maxW, wrap ? 1 : 0, align, g_lang, (int)maxH);
     std::wstring key = kb; key += s;
     auto it = s_lay.find(key);
     if (it != s_lay.end()) { it->second.last = frame; return it->second.l; }
@@ -280,7 +282,7 @@ IDWriteTextLayout* Gfx::layout(const std::wstring& s, float size, int weight, fl
     if (!l) return nullptr;
     l->SetWordWrapping(wrap ? DWRITE_WORD_WRAPPING_WRAP : DWRITE_WORD_WRAPPING_NO_WRAP);
     l->SetTextAlignment(align == AL_CENTER ? DWRITE_TEXT_ALIGNMENT_CENTER : align == AL_RIGHT ? DWRITE_TEXT_ALIGNMENT_TRAILING : DWRITE_TEXT_ALIGNMENT_LEADING);
-    if (!wrap) {
+    if (!wrap || maxH < 4000) {
         DWRITE_TRIMMING trim{ DWRITE_TRIMMING_GRANULARITY_CHARACTER, 0, 0 };
         IDWriteInlineObject* ell = nullptr; dw->CreateEllipsisTrimmingSign(l, &ell);
         l->SetTrimming(&trim, ell); if (ell) ell->Release();
@@ -317,6 +319,13 @@ float Gfx::textR(const std::wstring& s, const Rect& r, float size, const Col& c,
     brush->SetColor(C(op(c)));
     dc->DrawTextLayout(D2D1::Point2F(r.x, y), l, brush, D2D1_DRAW_TEXT_OPTIONS_NONE);
     return m.height;
+}
+void Gfx::textBox(const std::wstring& s, const Rect& r, float size, const Col& c, int weight) {
+    if (s.empty() || r.w < 1 || r.h < 1) return;
+    IDWriteTextLayout* l = layout(s, size, weight, r.w, true, AL_LEFT, r.h);
+    if (!l) return;
+    brush->SetColor(C(op(c)));
+    dc->DrawTextLayout(D2D1::Point2F(r.x, r.y), l, brush, D2D1_DRAW_TEXT_OPTIONS_CLIP);
 }
 void Gfx::icon(const char* name, float cx, float cy, float size, const Col& c, bool filled) {
     int cp = iconCodepoint(name);
@@ -373,11 +382,10 @@ void Gfx::imageCircle(ID2D1Bitmap* b, float cx, float cy, float rad, float alpha
 ID2D1PathGeometry* Gfx::path() { ID2D1PathGeometry* p = nullptr; d2f->CreatePathGeometry(&p); return p; }
 void Gfx::fillGeo(ID2D1Geometry* geo, const Col& c) { brush->SetColor(C(op(c))); dc->FillGeometry(geo, brush); }
 void Gfx::strokeGeo(ID2D1Geometry* geo, const Col& c, float w, bool round) {
-    static ID2D1StrokeStyle* rs = nullptr;
-    if (!rs) {
+    if (!roundStroke) {
         D2D1_STROKE_STYLE_PROPERTIES sp = D2D1::StrokeStyleProperties(D2D1_CAP_STYLE_ROUND, D2D1_CAP_STYLE_ROUND, D2D1_CAP_STYLE_ROUND, D2D1_LINE_JOIN_ROUND);
-        d2f->CreateStrokeStyle(sp, nullptr, 0, &rs);
+        d2f->CreateStrokeStyle(sp, nullptr, 0, &roundStroke);
     }
     brush->SetColor(C(op(c)));
-    dc->DrawGeometry(geo, brush, w, round ? rs : nullptr);
+    dc->DrawGeometry(geo, brush, w, round ? roundStroke : nullptr);
 }

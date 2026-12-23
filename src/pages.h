@@ -19,4 +19,6 @@ float startupCard(const Rect& r, bool draw);
 void tabHero(int tab, const Rect& row);
 float automationCard(int tab, const Rect& r);
 std::vector<JobItem> recommendedFor(int tab, bool includeAdvanced);
+std::wstring agoText(long long t);
 int recOption(const Tweak& t);
+bool rangeWanted(const Tweak& t);

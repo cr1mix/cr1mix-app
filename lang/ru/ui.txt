@@ -571,3 +571,80 @@ Each startup app	Каждое приложение автозагрузки
 {0} of {1} start with Windows. Same switches as Task Manager, they take effect at the next sign-in.	{0} из {1} запускаются вместе с Windows. Это те же переключатели, что и в диспетчере задач, они действуют со следующего входа.
 Nothing starts with Windows.	Ничего не запускается вместе с Windows.
 all users	все пользователи
+{0} min	{0} мин
+{0} s	{0} с
+{0} px	{0} пикс.
+1 day	1 день
+{0} days	{0} {0|день|дня|дней}
+1 line	1 строка
+{0} lines	{0} {0|строка|строки|строк}
+1 character	1 символ
+{0} characters	{0} {0|символ|символа|символов}
+Always	Всегда
+One page	Одна страница
+No delay	Без задержки
+Windows default: {0}	По умолчанию в Windows: {0}
+Windows default · {0}	По умолчанию · {0}
+Default {0}	По умолчанию: {0}
+Recommended {0}	Рекомендуется: {0}
+Recommended: {0}	Рекомендуется: {0}
+Recommended · {0}	Рекомендуется · {0}
+AI pick · {0}	Выбор ИИ · {0}
+Set with cr1mix app	Задано в cr1mix app
+Your own value	Ваше значение
+Not on this PC	Нет на этом ПК
+Now {0}	Сейчас {0}
+Now: {0}	Сейчас: {0}
+Before: {0}	Раньше: {0}
+not set	не задано
+empty	пусто
+Restore the value from before	Вернуть прежнее значение
+Put back the value from before	Вернуть прежнее значение
+Windows does not have this setting on this PC	В Windows на этом ПК нет такой настройки
+This PC is already set this way, switch it off for the Windows default	На этом ПК уже так настроено, выключите, чтобы вернуть значение Windows
+All	Все
+Sliders	Ползунки
+Needs a restart	Нужна перезагрузка
+No tweaks in this filter	В этом фильтре нет твиков
+Show all tweaks	Показать все твики
+Find anything · Ctrl+K	Найти что угодно · Ctrl+K
+Find a tweak, a page or an action	Найдите твик, страницу или действие
+↑ ↓ to move, Enter to open, Esc to close	↑ ↓ — выбор, Enter — открыть, Esc — закрыть
+Try a shorter word or its English name	Попробуйте слово покороче или английское название
+Page	Страница
+Action	Действие
+Changes	Изменения
+Every change cr1mix app made, with the value from before	Все изменения cr1mix app с прежними значениями
+Nothing changed yet	Изменений пока нет
+{0} change, newest first	{0} изменение, сначала новые
+{0} changes, newest first	{0} {0|изменение|изменения|изменений}, сначала новые
+When you apply a tweak it shows up here, and one click puts the old value back.	Применённые твики появляются здесь, и прежнее значение можно вернуть одним нажатием.
+Removed apps can be installed again from the Microsoft Store.	Удалённые приложения можно снова установить из Microsoft Store.
+{0} restored	Восстановлено: {0}
+It may not help on this PC. Apply anyway?	На этом ПК может не помочь. Всё равно применить?
+Turn off display after	Отключать экран через
+Energy saver turns on at	Экономия заряда включается при
+Sleep after	Сон через
+Hibernate after	Гибернация через
+{0}:  plugged in {1}, battery {2}	{0}:  от сети {1}, от батареи {2}
+{0}:  plugged in {1}	{0}:  от сети {1}
+{0}:  battery {1}	{0}:  от батареи {1}
+Adaptive brightness	Адаптивная яркость
+Allow hybrid sleep	Гибридный спящий режим
+Allow wake timers	Таймеры пробуждения
+Core parking: maximum cores	Парковка ядер, максимум активных
+Core parking: minimum cores	Парковка ядер, минимум активных
+Energy performance preference	Предпочтение энергии или производительности
+Hard disk turn off after	Отключать жёсткий диск через
+Integrated graphics power policy	Питание встроенной графики
+Latency sensitivity hint	Чувствительность к задержкам
+Lid close action	Действие при закрытии крышки
+Maximum processor state	Максимальное состояние процессора
+Minimum processor state	Минимальное состояние процессора
+PCI Express link state power management	Энергосбережение PCI Express
+Processor boost mode	Режим ускорения процессора
+Processor boost policy	Политика ускорения процессора
+USB 3 link power management	Энергосбережение USB 3
+USB selective suspend	Выборочное отключение USB
+Wireless adapter power saving	Энергосбережение Wi-Fi
+See {0} changes	Показать {0} {0|изменение|изменения|изменений}

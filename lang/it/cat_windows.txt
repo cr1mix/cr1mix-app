@@ -45,7 +45,7 @@
 @win.lid.opt.hibernate	Iberna
 @win.lid.opt.nothing	Non fare nulla
 @win.shutdown.name	Spegnimento più rapido
-@win.shutdown.desc	Dà alle app e ai servizi bloccati 5 secondi per chiudersi allo spegnimento invece di aspettare molto di più.
+@win.shutdown.desc	Dà ad app e servizi 2 secondi per chiudersi allo spegnimento, poi li chiude senza chiedere. Salva prima il lavoro, perché un'app con modifiche non salvate non blocca più lo spegnimento.
 @sub.win.input	Tastiera, audio e accessibilità
 @win.stickykeys.name	Popup delle scorciatoie di accessibilità disattivati
 @win.stickykeys.desc	Impedisce a Tasti permanenti, Filtro tasti, Segnali acustici, Tasti del mouse e Contrasto elevato di comparire quando premi Maiusc cinque volte o tieni premuti tasti nei giochi, e impedisce l'avvio dell'Assistente vocale con Win+Invio.
@@ -194,3 +194,47 @@
 @win.appupdates.desc	Impedisce a Microsoft Store e Windows Media Player di aggiornare le app da soli. Puoi comunque aggiornare dalla pagina Raccolta dello Store.
 @win.arso.name	Accesso automatico dopo gli aggiornamenti disattivato
 @win.arso.desc	Impedisce a Windows di usare le credenziali salvate per completare la configurazione dell'account dopo un riavvio per aggiornamento.
+@sub.win.feel	Mouse e scrittura
+@win.pointerspeed.name	Velocità del puntatore
+@win.pointerspeed.desc	Quanto si muove veloce il puntatore, la stessa impostazione di Mouse nelle Impostazioni di Windows. 10 è la posizione centrale con cui parte Windows.
+@win.doubleclick.name	Tempo del doppio clic
+@win.doubleclick.desc	La pausa più lunga tra due clic che conta ancora come doppio clic. Alzala se i doppi clic non vengono presi, abbassala se i clic singoli vengono uniti.
+@win.hovertime.name	Ritardo al passaggio del mouse
+@win.hovertime.desc	Per quanto il puntatore deve restare fermo su un elemento prima che Windows lo consideri un passaggio del mouse e mostri un suggerimento.
+@win.scrolllines.name	Righe per scatto della rotellina
+@win.scrolllines.desc	Di quante righe si muove una pagina a ogni scatto della rotellina del mouse.
+@win.scrollchars.name	Caratteri per scatto laterale
+@win.scrollchars.desc	Di quanto si sposta di lato una pagina quando inclini la rotellina del mouse.
+@win.keydelay.name	Ritardo di ripetizione dei tasti
+@win.keydelay.desc	Per quanto tieni premuto un tasto prima che inizi a ripetersi. 0 è l'attesa più breve, circa un quarto di secondo, e 3 è circa un secondo.
+@win.keyrate.name	Velocità di ripetizione dei tasti
+@win.keyrate.desc	Quanto in fretta si ripete un tasto tenuto premuto, da circa 2 volte al secondo a 0 a circa 30 volte al secondo a 31.
+@win.caretblink.name	Lampeggio del cursore di testo
+@win.caretblink.desc	Quanto in fretta lampeggia il cursore di testo. Scegli Mai per un cursore sempre fermo.
+@win.caretwidth.name	Larghezza del cursore di testo
+@win.caretwidth.desc	Quanto è spesso il cursore di testo, se la linea sottile è difficile da trovare.
+@win.menudelay.name	Ritardo dei sottomenu
+@win.menudelay.desc	Per quanto il puntatore resta su una voce di menu prima che si apra il suo sottomenu.
+@win.notiftime.name	Durata delle notifiche
+@win.notiftime.desc	Per quanto una notifica resta sullo schermo prima di scomparire.
+@win.dispac.name	Spegni schermo, con alimentatore
+@win.dispac.desc	Quanto resta inattivo il PC collegato alla corrente prima che lo schermo si spenga.
+@win.dispdc.name	Spegni schermo, a batteria
+@win.dispdc.desc	Quanto resta inattivo il PC a batteria prima che lo schermo si spenga.
+@win.sleepac.name	Sospensione, con alimentatore
+@win.sleepac.desc	Quanto resta inattivo il PC collegato alla corrente prima di andare in sospensione.
+@win.sleepdc.name	Sospensione, a batteria
+@win.sleepdc.desc	Quanto resta inattivo il PC a batteria prima di andare in sospensione.
+@win.saver.name	Soglia del risparmio energia
+@win.saver.desc	Il livello di batteria a cui il risparmio energia si attiva da solo.
+@win.lsa.name	Protezione dei dati di accesso
+@win.lsa.desc	Fa girare come processo protetto la parte di Windows che conserva password e token di accesso, così il malware fa più fatica a rubarli. Richiede Windows 11 22H2 o successivo. Vecchi componenti per smart card o password potrebbero non caricarsi più.
+@win.wufeature.name	Rinvio delle nuove versioni di Windows
+@win.wufeature.desc	Quanti giorni aspetta Windows prima di proporre una nuova versione annuale. Così altri trovano prima i problemi. Microsoft lo supporta su Pro, Education ed Enterprise.
+@win.wuquality.name	Rinvio degli aggiornamenti mensili
+@win.wuquality.desc	Quanti giorni aspetta Windows prima di proporre l'aggiornamento di sicurezza mensile. Tieni il rinvio breve, perché corregge falle note. Microsoft lo supporta su Pro, Education ed Enterprise.
+@win.activehours.name	Ore senza riavvii per aggiornamenti
+@win.activehours.desc	Imposta la parte della giornata in cui Windows Update non può riavviare il PC da solo. Windows permette al massimo 18 ore.
+@win.activehours.opt.day	Dalle 8:00 alle 2:00
+@win.activehours.opt.late	Dalle 12:00 alle 6:00
+@win.activehours.opt.night	Dalle 16:00 alle 10:00

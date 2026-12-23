@@ -3,13 +3,14 @@
 #include <deque>
 #include <atomic>
 
-enum AiOp : u8 { AO_APPLY, AO_OFF, AO_CHOOSE, AO_PICK, AO_RUN };
+enum AiOp : u8 { AO_APPLY, AO_OFF, AO_CHOOSE, AO_PICK, AO_RUN, AO_SET };
 
 struct AiPick {
     int tweak = -1;
     AiOp op = AO_APPLY;
     int opt = -1;
     std::vector<int> items;
+    int value = -1;
     std::wstring reason;
     bool sel = true;
     long long when = 0;

@@ -64,6 +64,7 @@ static std::vector<JobItem> buildPlan() {
             int o = recOption(t);
             if (o >= 0 && t.state != o) out.push_back({ t.idx, J_CHOOSE, o, {} });
         }
+        else if (rec && rangeWanted(t)) out.push_back({ t.idx, J_SET, -1, {}, t.rg.rec });
     }
     if (ss.defender > 0) choose("win.defender", ss.defender);
     if (ss.updates >= 1) { apply("win.wumanual"); apply("win.wudrivers"); }
@@ -305,7 +306,8 @@ void drawSettings(const Rect& area) {
     row(ap, ry, "translate", L"Language", L"English, Italiano or Русский");
     int cur = g_lang;
     int lg = ui.segmented(HID("langSeg"), { ap.r() - 330, ry + 12, 306, 40 }, { L"English", L"Italiano", L"Русский" }, cur);
-    if (lg != cur) { app.pf.lang = lg; app.pf.save(); i18nSet(lg); }
+    if (lg != cur && g_eng.running) app.showToast(L"Wait for the current change to finish", 2);
+    else if (lg != cur) { app.pf.lang = lg; app.pf.save(); i18nSet(lg); }
     ry += 80;
     row(ap, ry, "contrast", L"Theme", L"Dark, light or follow Windows");
     int th = ui.segmented(HID("themeSeg"), { ap.r() - 330, ry + 12, 306, 40 }, { L"Dark", L"Light", L"System" }, app.pf.theme);
@@ -336,18 +338,17 @@ void drawSettings(const Rect& area) {
     row(ap, ry, "animation", L"Animations", L"Springy transitions and moving shapes");
     if (ui.toggle(HID("motion"), ap.r() - 80, ry + 14, app.pf.motion)) { app.pf.motion = !app.pf.motion; app.pf.save(); }
 
-    Rect sf = group(L"Safety", 2 * 80 + 20);
+    Rect sf = group(L"Safety", 3 * 80 + 20);
     ry = sf.y + 10;
+    row(sf, ry, "history", L"Changes", L"Every change cr1mix app made, with the value from before");
+    if (ui.btnOutlined(HID("openHist"), { sf.r() - 190, ry + 12, 166, 42 }, L"Open", "history")) app.openHistory();
+    ry += 80;
     row(sf, ry, "backup", L"Restore point before changes", L"Windows restore point before each batch of changes");
     if (ui.toggle(HID("rp2"), sf.r() - 80, ry + 14, app.pf.restorePoint)) { app.pf.restorePoint = !app.pf.restorePoint; g_eng.restorePoint = app.pf.restorePoint; app.pf.save(); }
     ry += 80;
     row(sf, ry, "undo", L"Undo everything", L"Switch back every tweak cr1mix app applied, using the saved values");
     if (ui.btnOutlined(HID("undoall"), { sf.r() - 190, ry + 12, 166, 42 }, L"Undo all", "undo", !g_eng.running)) {
-        std::vector<JobItem> items;
-        for (auto& t : g_cat.tweaks) if (t.kind != TK_PICK && t.kind != TK_ACTION && g_eng.journaled(t)) items.push_back({ t.idx, J_REVERT, -1, {} });
-        if (items.empty()) app.showToast(L"Nothing to undo");
-        else app.confirm(L"Undo everything?", std::to_wstring(items.size()) + L" tweaks go back to the values they had before cr1mix app changed them. Removed apps are not reinstalled.", L"Undo all", 2,
-            [items] { Job j; j.title = L"Undo everything"; j.items = items; for (auto& it : items) g_cat.tweaks[it.tweak].busy = true; g_eng.submit(j); });
+        requestUndoAll();
     }
 
     Rect ac = group(L"Account", 100);
@@ -426,7 +427,7 @@ void drawProgress() {
     if (run) ui.wavyRing(r.x + 42, r.y + 42, 18, 4, std::max(0.04f, (float)g_eng.progress), T.accent, T.track, ui.time * 5, 1.6f, 7);
     else iconBlob(r.x + 42, r.y + 42, 40, fail ? "warning" : "check", fail ? T.warn : T.accent, fail ? rgb(0x2A1B00) : T.onAccent, 1, 0);
     g.text(run ? title : (fail ? L"Finished with warnings" : L"All done"), r.x + 76, r.y + 20, 15, T.text, TW_BOLD, r.w - 300);
-    std::wstring sub = run ? cur : (g_eng.lastTask && !log.empty()) ? log.back().s : std::to_wstring(ok) + L" applied" + (fail ? L" · " + std::to_wstring(fail) + L" with warnings" : L"") + (g_eng.needReboot ? L" · restart to finish" : L"");
+    std::wstring sub = run ? cur : (g_eng.lastTask && !log.empty()) ? log.back().s : std::to_wstring(ok) + (g_eng.lastUndo ? L" restored" : L" applied") + (fail ? L" · " + std::to_wstring(fail) + L" with warnings" : L"") + (g_eng.needReboot ? L" · restart to finish" : L"");
     g.text(sub, r.x + 76, r.y + 44, 12.5f, T.textDim, TW_REG, r.w - (g_eng.needReboot && !run ? 330 : 140));
     if (!run && g_eng.needReboot) { if (ui.btnFilled(HID("reboot"), { r.r() - 236, r.y + 20, 140, 44 }, L"Restart", "restart_alt")) app.confirm(L"Restart now?", L"Save your work first. cr1mix app finishes the changes that need a restart.", L"Restart", 1, [] { runReboot(); }); }
     if (ui.iconBtn(HID("progExp"), r.r() - 82, r.y + 42, app.sheet ? "expand_more" : "expand_less", 40)) app.sheet = !app.sheet;

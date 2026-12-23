@@ -109,6 +109,11 @@ std::vector<std::wstring> regValueNames(const RegPath& p) {
     for (DWORD i = 0;; i++) { DWORD n = 16384; if (RegEnumValueW(k, i, name, &n, nullptr, nullptr, nullptr, nullptr) != ERROR_SUCCESS) break; out.push_back(name); }
     RegCloseKey(k); return out;
 }
+bool regTreeEmpty(const RegPath& p) {
+    if (!regValueNames(p).empty()) return false;
+    for (auto& s : regSubkeys(p)) { RegPath k = p; k.sub += L"\\" + s; if (!regTreeEmpty(k)) return false; }
+    return true;
+}
 std::wstring regString(const RegPath& p, const std::wstring& name) {
     RegVal v = regRead(p, name);
     if (!v.exists || (v.type != REG_SZ && v.type != REG_EXPAND_SZ && v.type != REG_MULTI_SZ)) return L"";
@@ -241,6 +246,20 @@ bool deleteTree(const std::wstring& p, bool contentOnly, int* removed) {
 bool writeFileUtf8(const std::wstring& p, const std::string& s) {
     size_t sl = p.find_last_of(L'\\'); if (sl != std::wstring::npos) ensureDir(p.substr(0, sl));
     HANDLE h = CreateFileW(p.c_str(), GENERIC_WRITE, 0, nullptr, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, nullptr);
+    if (h == INVALID_HANDLE_VALUE) return false;
+    DWORD w = 0; BOOL ok = WriteFile(h, s.data(), (DWORD)s.size(), &w, nullptr); CloseHandle(h);
+    return ok && w == s.size();
+}
+bool writeFileSafe(const std::wstring& p, const std::string& s) {
+    std::wstring t = p + L".tmp";
+    if (!writeFileUtf8(t, s)) return false;
+    for (int i = 0; i < 8; i++) { if (MoveFileExW(t.c_str(), p.c_str(), MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH)) return true; Sleep(25); }
+    DeleteFileW(t.c_str()); return false;
+}
+bool appendFileUtf8(const std::wstring& p, const std::string& s) {
+    if (p.empty()) return false;
+    size_t sl = p.find_last_of(L'\\'); if (sl != std::wstring::npos) ensureDir(p.substr(0, sl));
+    HANDLE h = CreateFileW(p.c_str(), FILE_APPEND_DATA, FILE_SHARE_READ, nullptr, OPEN_ALWAYS, FILE_ATTRIBUTE_NORMAL, nullptr);
     if (h == INVALID_HANDLE_VALUE) return false;
     DWORD w = 0; BOOL ok = WriteFile(h, s.data(), (DWORD)s.size(), &w, nullptr); CloseHandle(h);
     return ok && w == s.size();

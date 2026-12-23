@@ -1,5 +1,6 @@
 #include "pages.h"
 #include "ai.h"
+#include "i18n.h"
 
 static int shapeFor(const std::string& id) { u64 h = HID(id); return (int)(h % 6) + 1; }
 
@@ -17,6 +18,7 @@ static const char* verbIcon(Verb v) {
     }
 }
 
+static float controlWidth(const Tweak& t);
 static float tileChips(const Tweak& t, float x, float y, float maxX) {
     struct C { const char* ic; std::wstring s; Col c; };
     std::vector<C> cs;
@@ -42,6 +44,27 @@ static float tileChips(const Tweak& t, float x, float y, float maxX) {
     return x;
 }
 
+static std::unordered_map<int, int> s_draft;
+static bool rangeDirty(const Tweak& t) {
+    auto it = s_draft.find(t.idx); if (it == s_draft.end()) return false;
+    if (it->second == t.pos && t.rg.exact(t.raw)) { s_draft.erase(it); return false; }
+    return true;
+}
+static int rangePos(const Tweak& t) { auto it = s_draft.find(t.idx); return it != s_draft.end() ? it->second : t.pos < 0 ? t.rg.def : t.pos; }
+static float valueSize(const std::wstring& s) { return g.measure(s, 19, TW_BOLD).width > 104 ? 15.f : 19.f; }
+static std::wstring rangeText(const Tweak& t) { return t.pos < 0 ? L"—" : rangeDirty(t) ? t.rg.text(s_draft[t.idx]) : t.rg.rawText(t.raw); }
+static void rangeSlider(Tweak& t, u64 id, const Rect& track) {
+    StepMarks m; m.count = t.rg.count(); m.cur = t.pos; m.def = t.rg.def; m.rec = t.rg.rec;
+    m.defTip = L"Windows default: " + t.rg.text(t.rg.def);
+    if (m.rec >= 0) m.recTip = L"Recommended: " + t.rg.text(m.rec);
+    if (const AiPick* pk = g_ai.pickFor(t.idx)) if (pk->op == AO_SET) { m.ai = pk->value; m.aiTip = L"AI pick: " + t.rg.text(pk->value); }
+    bool commit = false, cancel = false; int at = rangePos(t);
+    int p = ui.stepSlider(id, track, at, m, t.pos >= 0 && !t.busy, &commit, &cancel);
+    if (p != at) s_draft[t.idx] = p;
+    if (cancel) s_draft.erase(t.idx);
+    if (commit && rangeDirty(t)) requestRange(t.idx, p);
+}
+
 static std::wstring choiceLabel(const Tweak& t) { return t.state >= 0 && t.state < (int)t.opts.size() ? t.opts[t.state].label : L"Choose"; }
 static bool switchOn(const Tweak& t) { return t.state == 1; }
 static std::wstring statusText(const Tweak& t) {
@@ -49,6 +72,7 @@ static std::wstring statusText(const Tweak& t) {
     case TK_TOGGLE: return t.state == 1 ? L"Applied" : L"Not applied";
     case TK_CHOICE: return t.state >= 0 ? t.opts[t.state].label : L"Not set";
     case TK_PICK: return L"Pick what to remove";
+    case TK_RANGE: return t.pos < 0 ? std::wstring(L"Not on this PC") : rangeDirty(t) ? L"Now " + t.rg.rawText(t.raw) : t.state == 1 ? std::wstring(L"Set with cr1mix app") : t.pos == t.rg.def && t.rg.exact(t.raw) ? std::wstring(L"Windows default") : std::wstring(L"Your own value");
     default: return t.opts.empty() ? L"Runs once" : L"Choose one, runs once";
     }
 }
@@ -71,6 +95,21 @@ static void tweakTile(const Rect& r, int ti) {
             else requestToggle(ti, t.state != 1);
         }
         ctrlHot = ui.hot == (id ^ 0xA1);
+    } else if (t.kind == TK_RANGE) {
+        u64 before = ui.hot, sid = HID(t.id, 0xA3);
+        std::wstring val = rangeText(t);
+        g.textR(val, { r.r() - 20 - controlWidth(t), r.y + 18, controlWidth(t), 36 }, valueSize(val), t.pos < 0 ? T.textFaint : rangeDirty(t) ? T.accent : T.text, TW_BOLD, AL_RIGHT);
+        rangeSlider(t, sid, { r.x + 26, r.b() - 84, r.w - 52, 12 });
+        if (busy) ui.spinner(r.r() - 30, r.b() - 24, 8, 2.5f, T.accent);
+        else if (rangeDirty(t)) {
+            float aw = g.measure(L"Apply", 14, TW_MED).width + 56, cw = g.measure(L"Cancel", 14, TW_MED).width + 32;
+            if (ui.btnFilled(HID(t.id, 0xA4), { r.r() - 18 - aw, r.b() - 42, aw, 32 }, L"Apply", "check", !g_eng.running)) requestRange(ti, rangePos(t));
+            if (ui.btnText(HID(t.id, 0xA5), { r.r() - 24 - aw - cw, r.b() - 42, cw, 32 }, L"Cancel")) s_draft.erase(ti);
+        } else if (t.state == 1) {
+            if (ui.iconBtn(HID(t.id, 0xA6), r.r() - 32, r.b() - 26, "undo", 32)) requestToggle(ti, false);
+            ui.tip(HID(t.id, 0xA6), L"Restore the value from before");
+        }
+        ctrlHot = ui.hot != before || (ui.active == sid && ui.in.down);
     } else {
         std::wstring lbl = ctrlLabel(t);
         bool aiOpt = pk && pk->op == AO_CHOOSE && pk->opt >= 0 && pk->opt < (int)t.opts.size();
@@ -101,6 +140,7 @@ static void tweakTile(const Rect& r, int ti) {
 }
 static float controlWidth(const Tweak& t) {
     if (t.kind == TK_TOGGLE) return 74;
+    if (t.kind == TK_RANGE) { std::wstring s = rangeText(t); return std::min(150.f, g.measure(s, valueSize(s), TW_BOLD).width + 10); }
     std::wstring lbl = ctrlLabel(t);
     if (const AiPick* pk = g_ai.pickFor(t.idx)) if (pk->op == AO_CHOOSE && pk->opt >= 0 && pk->opt < (int)t.opts.size()) lbl = t.opts[pk->opt].label;
     return std::min(170.f, g.measure(lbl, 13.5f, TW_MED).width + 58) + 22;
@@ -159,17 +199,37 @@ static void tileContent(const Rect& r, int ti) {
     else if (pk) st += L" · AI agrees";
     g.text(st, r.x + 74, r.y + 41, 12, sc, TW_MED, tw);
     Rect dr{ r.x + 20, r.y + 74, r.w - 40, r.h - 74 - 40 };
-    float lh = g.measure(L"Ag", 12.5f, TW_REG).height;
-    dr.h = floorf(dr.h / lh) * lh + 1;
-    g.pushClip(dr);
-    g.text(t.desc, dr.x, dr.y, 12.5f, T.textDim, TW_REG, dr.w, AL_LEFT, true);
-    g.popClip();
-    tileChips(t, r.x + 18, r.b() - 38, r.r() - 18);
+    bool range = t.kind == TK_RANGE;
+    if (range) dr.h -= 50;
+    g.textBox(t.desc, dr, 12.5f, T.textDim);
+    if (range && rangeDirty(t)) return;
+    float cx = r.x + 18, mx = r.r() - (range ? 54 : 18);
+    if (range && t.pos >= 0) {
+        auto legend = [&](bool rec, const std::wstring& s) {
+            float w = g.measure(s, 11.5f, TW_MED).width; if (cx + 18 + w > mx) return;
+            if (rec) g.circle(cx + 6, r.b() - 25, 4, T.accent); else g.fill({ cx + 4.5f, r.b() - 30, 3, 10 }, T.textDim, 1.5f);
+            g.textR(s, { cx + 15, r.b() - 38, w + 4, 26 }, 11.5f, T.textFaint, TW_MED); cx += w + 32;
+        };
+        legend(false, L"Default " + t.rg.text(t.rg.def));
+        if (t.rg.rec >= 0) legend(true, L"Recommended " + t.rg.text(t.rg.rec));
+    }
+    tileChips(t, cx, r.b() - 38, mx);
 }
 
 static bool matches(const Tweak& t, const std::wstring& q) {
-    if (q.empty()) return true;
-    return icontains(t.name, q) || icontains(t.desc, q);
+    return q.empty() || findScore(t, q) > 0;
+}
+
+static const wchar_t* kFilters[] = { L"All", L"Recommended", L"Applied", L"Not applied", L"Sliders", L"Needs a restart" };
+static bool filterFits(const Tweak& t, int f) {
+    switch (f) {
+    case 1: return ((t.fl & TF_REC) || (t.kind == TK_RANGE && t.rg.rec >= 0)) && t.risk < 3 && g_eng.requirementsMet(t);
+    case 2: return tweakOn(t);
+    case 3: return t.kind != TK_ACTION && !tweakOn(t);
+    case 4: return t.kind == TK_RANGE;
+    case 5: return (t.fl & TF_REBOOT) != 0;
+    default: return true;
+    }
 }
 
 void drawTab(const Rect& area) {
@@ -201,36 +261,60 @@ void drawTab(const Rect& area) {
     float sw = std::min(320.f, col.w * 0.34f);
     Rect sr{ col.r() - sw, y + 8, sw, 46 };
     ui.textField(HID("tabsearch", app.tab), sr, app.search, L"Search all tweaks", "search");
-    y += 84;
+    y += 80;
+    {
+        float fx = col.x;
+        for (int f = 0; f < 6; f++) {
+            int n = 0; for (auto& s : tb.subs) for (int i : s.tweaks) if (tweakVisible(g_cat.tweaks[i])) n += filterFits(g_cat.tweaks[i], f);
+            if (f && !n && app.filter != f) continue;
+            std::wstring l = tr(kFilters[f]) + L"  " + std::to_wstring(n);
+            float w = ui.chipW(l, app.filter == f ? "check" : nullptr);
+            if (fx + w > col.r() && fx > col.x) { fx = col.x; y += 40; }
+            if (ui.chip(HID("tabFilter", f), fx, y, l, app.filter == f)) { app.filter = app.filter == f ? 0 : f; sc.scrollTo(0); }
+            fx += w + 8;
+        }
+        y += 48;
+    }
 
-    float hh = 230;
-    tabHero(app.tab, { col.x, y, col.w, hh });
-    int cols = columnsFor(col.w);
-    y += hh + 16 + (cols == 2 ? hh + 16 : cols == 1 ? (hh + 16) * 2 : 0);
+    bool narrowed = !app.search.empty() || app.filter;
+    if (!narrowed) {
+        float hh = 230;
+        tabHero(app.tab, { col.x, y, col.w, hh });
+        int cols = columnsFor(col.w);
+        y += hh + 16 + (cols == 2 ? hh + 16 : cols == 1 ? (hh + 16) * 2 : 0);
+    }
 
-    if (app.search.empty() && tb.id != "look") { automationCard(app.tab, { col.x, y, col.w, 104 }); y += 104 + 28; }
+    if (!narrowed && tb.id != "look") { automationCard(app.tab, { col.x, y, col.w, 104 }); y += 104 + 28; }
 
     int tc = col.w >= 1100 ? 3 : col.w >= 680 ? 2 : 1;
     Grid gr{ col.x, col.w, 14, tc };
-    float th2 = 168;
     int shown = 0;
+    auto tiles = [&](const std::vector<int>& list) {
+        for (size_t k = 0; k < list.size(); k += tc) {
+            size_t e = std::min(list.size(), k + tc);
+            float h = 168; for (size_t i = k; i < e; i++) if (g_cat.tweaks[list[i]].kind == TK_RANGE) h = 206;
+            for (size_t i = k; i < e; i++) {
+                Rect r = gr.cell((int)i, y, h);
+                shown++;
+                if (list[i] == g_ai.focus && !g_ai.focusScrolled) { sc.scrollTo(r.y + sc.off - area.y - area.h * 0.30f); g_ai.focusScrolled = true; }
+                if (list[i] == app.reveal) { sc.scrollTo(r.y + sc.off - area.y - area.h * 0.30f); app.reveal = -1; }
+                if (r.b() < area.y - 20 || r.y > area.b() + 20) continue;
+                tileBackground(r, list[i]);
+                tileContent(r, list[i]);
+                tweakTile(r, list[i]);
+            }
+            y += h + 14;
+        }
+        y += 18;
+    };
     for (auto& sub : tb.subs) {
-        std::vector<int> list; for (int i : sub.tweaks) if (tweakVisible(g_cat.tweaks[i]) && matches(g_cat.tweaks[i], app.search)) list.push_back(i);
+        std::vector<int> list; for (int i : sub.tweaks) if (tweakVisible(g_cat.tweaks[i]) && filterFits(g_cat.tweaks[i], app.filter) && matches(g_cat.tweaks[i], app.search)) list.push_back(i);
         if (list.empty()) continue;
         int sOn = 0, sAll = 0; for (int i : list) { if (g_cat.tweaks[i].kind != TK_ACTION) { sAll++; sOn += tweakOn(g_cat.tweaks[i]); } }
         sectionTitle(col.x, y, sub.title, sAll ? std::to_wstring(sOn) + L" of " + std::to_wstring(sAll) + L" on" : L"");
         y += 40;
-        for (size_t k = 0; k < list.size(); k++) {
-            Rect r = gr.cell((int)k, y + (k / tc) * (th2 + 14), th2);
-            if (list[k] == g_ai.focus && !g_ai.focusScrolled) { sc.scrollTo(r.y + sc.off - area.y - area.h * 0.30f); g_ai.focusScrolled = true; }
-            if (r.b() < area.y - 20 || r.y > area.b() + 20) continue;
-            tileBackground(r, list[k]);
-            tileContent(r, list[k]);
-            tweakTile(r, list[k]);
-            shown++;
-        }
-        y += ((list.size() + tc - 1) / tc) * (th2 + 14) + 18;
-        if (tb.id == "apps" && sub.id == "startup" && app.search.empty()) {
+        tiles(list);
+        if (tb.id == "apps" && sub.id == "startup" && !narrowed) {
             Rect r{ col.x, y, col.w, 0 };
             float h = startupCard(r, false);
             if (y + h >= area.y - 20 && y <= area.b() + 20) startupCard(r, true);
@@ -245,18 +329,16 @@ void drawTab(const Rect& area) {
             if (other.size() > 24) other.resize(24);
             sectionTitle(col.x, y, L"In other categories", std::to_wstring(found) + L" found" + (found > other.size() ? L", showing 24" : L""));
             y += 40;
-            for (size_t k = 0; k < other.size(); k++) {
-                Rect r = gr.cell((int)k, y + (k / tc) * (th2 + 14), th2);
-                if (r.b() < area.y - 20 || r.y > area.b() + 20) continue;
-                tileBackground(r, other[k]);
-                tileContent(r, other[k]);
-                tweakTile(r, other[k]);
-            }
-            y += ((other.size() + tc - 1) / tc) * (th2 + 14) + 18;
-            shown += (int)other.size();
+            tiles(other);
         }
     }
-    if (!app.search.empty() && !shown) { g.textR(L"Nothing here matches \"" + app.search + L"\"", { col.x, y, col.w, 60 }, 15, T.textDim, TW_MED, AL_CENTER); y += 60; }
+    if (narrowed && !shown) {
+        y += 40; iconBlob(col.x + col.w / 2, y + 34, 68, app.search.empty() ? "filter_list" : "search", T.primaryC, T.onPrimaryC, 1, 0); y += 84;
+        g.textR(app.search.empty() ? std::wstring(L"No tweaks in this filter") : L"Nothing here matches \"" + app.search + L"\"", { col.x, y, col.w, 28 }, 16, T.text, TW_BOLD, AL_CENTER); y += 38;
+        float bw = g.measure(L"Show all tweaks", 14, TW_MED).width + 64;
+        if (ui.btnTonal(HID("tabReset"), { col.x + (col.w - bw) / 2, y, bw, 42 }, L"Show all tweaks", "grid_view")) { app.search.clear(); app.filter = 0; }
+        y += 60;
+    }
     y += 80;
     sc.end(area, y + sc.off - area.y);
 }
@@ -334,11 +416,11 @@ static float presetEditor(Tweak& t, int ti, float x, float y, float cw, const Re
 void drawDetailSheet() {
     int ti = app.detail; if (ti < 0) return;
     Tweak& t = g_cat.tweaks[ti]; const Theme& T = app.th;
-    float a = ui.anim(HID("sheetIn", ti), 1.f, 16, 0.f);
+    float a = ui.anim(HID("sheetIn"), 1.f, 16, 0.f);
     g.fill({ 0, 0, g.W, g.H }, withA(rgb(0x000000), 0.32f * a), 0);
     float w = std::min(560.f, std::max(420.f, g.W * 0.40f));
     Rect r{ g.W - w * a - 12 * a, 44, w, g.H - 56 };
-    if (ui.in.pressed && !r.hit(ui.in.mx, ui.in.my) && ui.in.my > 40 && !app.confirmOpen) { app.detail = -1; return; }
+    if (ui.in.pressed && !r.hit(ui.in.mx, ui.in.my) && ui.in.my > 40 && !ui.blocked) { app.detail = -1; return; }
     g.shadow(r, 28, 1.2f);
     g.fill(r, T.surfHi, 28);
     addNoDrag(r);
@@ -353,7 +435,7 @@ void drawDetailSheet() {
     g.text(t.name, x, y, 24, T.text, TW_BOLD, cw - 40, AL_LEFT, true); y += g.measure(t.name, 24, TW_BOLD, cw - 40, true).height + 6;
     std::wstring tabName = g_cat.tab(t.tab) ? g_cat.tab(t.tab)->title : L"";
     g.text(tabName, x, y, 13, T.textFaint, TW_MED); y += 28;
-    tileChips(t, x - 2, y, x + cw); y += 40;
+    if (tileChips(t, x - 2, y, x + cw) > x) y += 40;
     float dh = g.measure(t.desc, 14, TW_REG, cw, true).height;
     g.text(t.desc, x, y, 14, T.textDim, TW_REG, cw, AL_LEFT, true); y += dh + 22;
 
@@ -400,17 +482,49 @@ void drawDetailSheet() {
     }
 
     if (t.kind == TK_TOGGLE) {
-        Rect row{ x - 8, y, cw + 16, 64 };
+        std::wstring hint = g_eng.journaled(t) ? L"Your previous values are saved, switch it off to restore them" : t.state == 1 ? L"This PC is already set this way, switch it off for the Windows default" : L"Switch it on to apply";
+        Rect row{ x - 8, y, cw + 16, std::max(64.f, 50 + g.measure(hint, 12, TW_MED, cw + 16 - 108, true).height) };
         surfaceCard(row, 20, T.surfHi);
         std::wstring head = t.state == 1 ? L"Applied" : L"Not applied";
-        std::wstring hint = g_eng.journaled(t) ? L"Your previous values are saved, switch it off to restore them" : L"Switch it on to apply";
         g.text(head, row.x + 20, row.y + 13, 15, T.text, TW_BOLD);
-        g.text(hint, row.x + 20, row.y + 35, 12, T.textFaint, TW_MED);
+        g.text(hint, row.x + 20, row.y + 35, 12, T.textFaint, TW_MED, row.w - 108, AL_LEFT, true);
         int ai = g_ai.toggleState(t); bool userOn = switchOn(t);
         if (ui.toggleAI(HID("dtoggle", ti), row.r() - 72, row.y + 16, userOn, ai, true, t.busy)) {
             if ((ai == 1 && !userOn) || (ai == 2 && userOn)) g_ai.confirmPick(ti); else requestToggle(ti, t.state != 1);
         }
-        y += 80;
+        y += row.h + 16;
+    } else if (t.kind == TK_RANGE) {
+        bool dirty = rangeDirty(t); int at = rangePos(t);
+        struct Quick { int pos; std::wstring s; const char* ic; };
+        std::vector<Quick> quick{ { t.rg.def, tr(L"Windows default") + L" · " + tr(t.rg.text(t.rg.def)), "window" } };
+        if (t.rg.rec >= 0 && t.rg.rec != t.rg.def) quick.push_back({ t.rg.rec, tr(L"Recommended") + L" · " + tr(t.rg.text(t.rg.rec)), "verified" });
+        int lines = 1; { float qx = 0; for (auto& q : quick) { float w = ui.chipW(q.s, q.ic); if (qx > 0 && qx + w > cw - 24) { lines++; qx = 0; } qx += w + 8; } }
+        bool can = t.pos >= 0, foot = dirty || t.state == 1;
+        Rect box{ x - 8, y, cw + 16, (can ? 136.f + lines * 40 : 74.f) + (foot ? 56 : 0) };
+        surfaceCard(box, 20, T.surfHi);
+        g.textR(rangeText(t), { box.x + 20, box.y + 14, box.w * 0.5f, 34 }, 24, dirty ? T.accent : T.text, TW_BOLD);
+        g.textR(statusText(t), { box.x + box.w * 0.5f, box.y + 14, box.w * 0.5f - 20, 34 }, 12.5f, T.textFaint, TW_MED, AL_RIGHT);
+        if (can) {
+            Rect tr2{ box.x + 26, box.y + 66, box.w - 52, 12 };
+            rangeSlider(t, HID("drange", ti), tr2);
+            g.textR(t.rg.text(0), { tr2.x - 4, tr2.b() + 27, tr2.w * 0.4f, 18 }, 11.5f, T.textFaint, TW_MED);
+            g.textR(t.rg.text(t.rg.count() - 1), { tr2.r() + 4 - tr2.w * 0.4f, tr2.b() + 27, tr2.w * 0.4f, 18 }, 11.5f, T.textFaint, TW_MED, AL_RIGHT);
+            float qx = box.x + 18, qy = box.y + 130;
+            for (auto& q : quick) {
+                float w = ui.chipW(q.s, q.ic); if (qx > box.x + 18 && qx + w > box.r() - 14) { qx = box.x + 18; qy += 40; }
+                if (ui.chip(HID("rquick", ti * 1000 + q.pos), qx, qy, q.s, at == q.pos, q.ic) && !t.busy) s_draft[ti] = q.pos;
+                qx += w + 8;
+            }
+        } else g.text(L"Windows does not have this setting on this PC", box.x + 20, box.y + 46, 12.5f, T.textFaint, TW_REG, box.w - 40);
+        if (dirty) {
+            float aw = std::max(130.f, g.measure(L"Apply", 14, TW_MED).width + 64);
+            if (ui.btnFilled(HID("rapply", ti), { box.x + 16, box.b() - 56, aw, 42 }, L"Apply", "check", !t.busy && !g_eng.running)) requestRange(ti, rangePos(t));
+            if (ui.btnText(HID("rcancel", ti), { box.x + 24 + aw, box.b() - 56, g.measure(L"Cancel", 14, TW_MED).width + 40, 42 }, L"Cancel")) s_draft.erase(ti);
+        } else if (t.state == 1) {
+            float bw = g.measure(L"Restore previous", 14, TW_MED).width + 64;
+            if (ui.btnOutlined(HID("dundo", ti), { box.x + 16, box.b() - 56, bw, 42 }, L"Restore previous", "undo", !t.busy)) requestToggle(ti, false);
+        }
+        y += box.h + 20;
     } else if (t.kind == TK_CHOICE) {
         g.text(L"Choose", x, y, 13, T.textFaint, TW_BOLD); y += 26;
         for (size_t i = 0; i < t.opts.size(); i++) {
@@ -478,21 +592,28 @@ void drawDetailSheet() {
     }
 
     g.text(L"What this changes", x, y, 16, T.text, TW_BOLD); y += 32;
+    std::vector<Act> ranged; if (t.kind == TK_RANGE) ranged = rangeActs(t, rangePos(t));
     std::vector<const Act*> acts;
-    if (t.kind == TK_CHOICE) { int o = t.state >= 0 ? t.state : 0; for (size_t i = 0; i < t.opts.size(); i++) if (!t.opts[i].hidden && (int)i == o) for (auto& a : t.opts[i].acts) acts.push_back(&a); }
+    if (t.kind == TK_RANGE) for (auto& a : ranged) acts.push_back(&a);
+    else if (t.kind == TK_CHOICE) { int o = t.state >= 0 ? t.state : 0; for (size_t i = 0; i < t.opts.size(); i++) if (!t.opts[i].hidden && (int)i == o) for (auto& a : t.opts[i].acts) acts.push_back(&a); }
     else if (t.kind == TK_PICK) { for (auto& o : t.opts) for (auto& a : o.acts) acts.push_back(&a); }
     else { for (auto& a : t.on) acts.push_back(&a); if (t.kind == TK_ACTION && s_actFor == ti && s_actOpt < (int)t.opts.size()) for (auto& a : t.opts[s_actOpt].acts) acts.push_back(&a); }
     if (t.kind == TK_CHOICE) { g.text(L"Showing: " + choiceLabel(t), x, y - 4, 12, T.textFaint, TW_MED); y += 18; }
+    static int noteFor = -1, noteGen = -1, noteState = -9; static bool noteSaved = false; static std::vector<std::wstring> notes;
+    if ((noteFor != ti || noteGen != g_eng.generation || noteState != t.state || notes.size() != acts.size()) && !g_eng.running) { noteFor = ti; noteGen = g_eng.generation; noteState = t.state; noteSaved = t.kind != TK_ACTION && g_eng.journaled(t); notes = g_eng.actValues(t, acts, noteSaved); }
     int shownN = 0;
-    for (auto* a : acts) {
+    for (size_t ai = 0; ai < acts.size(); ai++) {
+        const Act* a = acts[ai];
+        const std::wstring note = noteFor == ti && ai < notes.size() ? notes[ai] : L"";
         if (shownN >= 220) { g.text(L"… and " + std::to_wstring(acts.size() - shownN) + L" more", x, y, 12.5f, T.textFaint, TW_MED); y += 24; break; }
         std::wstring d = describeAct(*a); if (d.empty()) continue;
         float hh = g.measure(d, 12.5f, TW_REG, cw - 34, true).height;
         if (y + hh > r.y - 40 && y < r.b() + 40) {
             g.icon(verbIcon(a->v), x + 9, y + 9, 15, T.accent);
             g.text(d, x + 28, y, 12.5f, T.textDim, TW_REG, cw - 34, AL_LEFT, true);
+            if (!note.empty()) g.text((noteSaved ? L"Before: " : L"Now: ") + note, x + 28, y + hh + 1, 11.5f, noteSaved ? T.accent : T.textFaint, TW_MED, cw - 34);
         }
-        y += hh + 8; shownN++;
+        y += hh + (note.empty() ? 8 : 24); shownN++;
     }
     if (t.hasOff && t.kind != TK_ACTION) {
         y += 10; g.text(L"Switching it off runs", x, y, 13, T.textFaint, TW_BOLD); y += 24;
@@ -508,6 +629,8 @@ static std::wstring planLine(const JobItem& it) {
     case J_CHOOSE: return L"Set to " + (it.opt >= 0 && it.opt < (int)t.opts.size() ? t.opts[it.opt].label : L"?");
     case J_PICK: { std::wstring s = L"Remove: "; for (size_t k = 0; k < it.items.size(); k++) { if (k) s += L", "; s += t.opts[it.items[k]].label; } return s; }
     case J_RUN: return L"Run once";
+    case J_SET: return L"Set to " + t.rg.text(it.value);
+    case J_REVERT: return L"Restore what it was before";
     default: return L"Apply";
     }
 }
@@ -517,7 +640,7 @@ void drawPlanSheet() {
     g.fill({ 0, 0, g.W, g.H }, withA(rgb(0x000000), 0.32f * a), 0);
     float w = std::min(600.f, std::max(440.f, g.W * 0.42f));
     Rect r{ g.W - w * a - 12 * a, 44, w, g.H - 56 };
-    if (ui.in.pressed && !r.hit(ui.in.mx, ui.in.my) && ui.in.my > 40 && !app.confirmOpen) { app.planOpen = false; return; }
+    if (ui.in.pressed && !r.hit(ui.in.mx, ui.in.my) && ui.in.my > 40 && !ui.blocked) { app.planOpen = false; return; }
     g.shadow(r, 28, 1.2f);
     g.fill(r, T.surfHi, 28);
     addNoDrag(r);

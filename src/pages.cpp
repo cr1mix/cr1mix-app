@@ -65,7 +65,7 @@ void barsCard(const Rect& r, const char* icon, const std::wstring& title, const 
         g.fill(b, app.th.track, std::min(bw / 2, 8.f));
         float hh = std::max(std::min(bw, 8.f), b.h * val);
         g.fill({ b.x, b.b() - hh, bw, hh }, mix(withA(c, 0.55f), c, val), std::min(bw / 2, 8.f));
-        if (!labels.empty() && i < (int)labels.size()) g.textR(labels[i], { b.x - 2, area.b() + 8, bw + 4, 18 }, 11, app.th.textFaint, TW_MED, AL_CENTER);
+        if (!labels.empty() && i < (int)labels.size()) { g.textR(labels[i], { b.x - 2, area.b() + 8, bw + 4, 18 }, n > 6 ? 10.f : 11.f, app.th.textFaint, TW_MED, AL_CENTER); if (ui.mouseIn({ b.x, b.y, bw, b.h + 26 })) ui.hint(HID("barTip", i), tr(labels[i]) + L" · " + std::to_wstring((int)(v[i] + 0.5f)) + L"%"); }
     }
 }
 void infoCard(const Rect& r, const char* icon, const std::wstring& title, const std::vector<std::pair<std::wstring, std::wstring>>& rows, const Col& c) {
@@ -213,6 +213,7 @@ int recOption(const Tweak& t) {
     for (size_t i = 0; i < t.opts.size(); i++) if (!t.opts[i].hidden) return (int)i;
     return -1;
 }
+bool rangeWanted(const Tweak& t) { return t.kind == TK_RANGE && t.rg.rec >= 0 && t.pos >= 0 && t.state != 1 && (t.pos != t.rg.rec || !t.rg.exact(t.raw)); }
 std::vector<JobItem> recommendedFor(int tab, bool adv) {
     std::vector<JobItem> out;
     for (auto& t : g_cat.tweaks) {
@@ -224,6 +225,7 @@ std::vector<JobItem> recommendedFor(int tab, bool adv) {
         if (t.kind == TK_TOGGLE) { if (t.state != 1) out.push_back({ t.idx, J_APPLY, -1, {} }); }
         else if (t.kind == TK_CHOICE) { int o = recOption(t); if (o >= 0 && t.state != o) out.push_back({ t.idx, J_CHOOSE, o, {} }); }
         else if (t.kind == TK_PICK) { std::vector<int> it; for (size_t i = 0; i < t.opts.size(); i++) if (t.opts[i].rec && !t.picked[i]) it.push_back((int)i); if (!it.empty()) out.push_back({ t.idx, J_PICK, -1, it }); }
+        else if (rangeWanted(t)) out.push_back({ t.idx, J_SET, -1, {}, t.rg.rec });
     }
     return out;
 }
@@ -342,7 +344,7 @@ void tabHero(int tab, const Rect& row) {
         ringCard(a, g_cat.tabs[tab].icon.c_str(), g_cat.tabs[tab].title + L" tweaks", total ? (float)on / total : 0, bf, L"Applied in this category. Each one can be switched back on its own.", T.accent);
         int sb = 0; for (auto& s : g_cat.tabs[tab].subs) sb += !s.tweaks.empty();
         std::vector<float> per; std::vector<std::wstring> lab;
-        for (auto& s : g_cat.tabs[tab].subs) { if (s.tweaks.empty()) continue; int n = 0, m = 0; for (int i : s.tweaks) { if (g_cat.tweaks[i].kind == TK_ACTION) continue; n++; m += tweakOn(g_cat.tweaks[i]); } per.push_back(n ? 100.f * m / n : 0); std::wstring l = s.title; size_t sp = l.find_first_of(L" &"); if (sp != std::wstring::npos) l = l.substr(0, sp); lab.push_back(l); if (per.size() >= 8) break; }
+        for (auto& s : g_cat.tabs[tab].subs) { if (s.tweaks.empty()) continue; int n = 0, m = 0; for (int i : s.tweaks) { if (g_cat.tweaks[i].kind == TK_ACTION) continue; n++; m += tweakOn(g_cat.tweaks[i]); } per.push_back(n ? 100.f * m / n : 0); std::wstring l = s.title; size_t sp = l.find_first_of(L" &,"); if (sp != std::wstring::npos) l = l.substr(0, sp); lab.push_back(l); if (per.size() >= 8) break; }
         barsCard(b, "bar_chart", L"By section", per, lab, (int)per.size() < sb ? L"First " + std::to_wstring(per.size()) + L" of " + std::to_wstring(sb) + L" sections" : std::to_wstring(sb) + L" sections", T.tertiary);
         infoCard(c, "computer", L"This PC", { {L"Windows build", std::to_wstring(g_eng.mc.build)}, {L"Type", g_eng.mc.laptop ? L"Laptop" : L"Desktop"}, {L"Memory", fmtBytes(S.ramTotalGB * 1073741824.0)}, {L"Uptime", fmtDur(S.uptimeSec)}, {L"Virtual machine", g_eng.mc.vm ? L"Yes" : L"No"} }, T.accent);
     }
@@ -352,7 +354,7 @@ static std::wstring greeting() {
     SYSTEMTIME st; GetLocalTime(&st);
     return st.wHour < 5 ? L"Good night" : st.wHour < 12 ? L"Good morning" : st.wHour < 18 ? L"Good afternoon" : L"Good evening";
 }
-static std::wstring agoText(long long t) {
+std::wstring agoText(long long t) {
     if (t <= 0) return L"Never";
     long long d = (long long)time(nullptr) - t;
     if (d < 90) return L"Just now";
@@ -445,6 +447,8 @@ static void optimizationTile(const Rect& r) {
     float bw = std::min(r.w - 40, g.measure(lbl, 13.5f, TW_MED).width + 64);
     if (ui.btnFilled(HID("homeOpt"), { r.x + 20, r.b() - 56, bw, 40 }, lbl, rec.empty() ? "check" : "view_list", !rec.empty()))
         app.openPlan(L"Safe tweaks", rec);
+    if (ui.iconBtn(HID("homeHist"), r.r() - 40, r.b() - 36, "history", 40, &T.onPrimaryC)) app.openHistory();
+    ui.tip(HID("homeHist"), L"Changes");
     ui.th.accent = sav; ui.th.onAccent = savOn;
 }
 
@@ -496,7 +500,7 @@ void drawHome(const Rect& area) {
         float tx = a1.r() - 70, ty = a1.b() - 52;
         g.textR(L"Auto", { tx - 64, ty, 58, 32 }, 12.5f, T.textDim, TW_MED, AL_RIGHT);
         if (ui.toggle(HID("rpToggle"), tx, ty, app.pf.restorePoint)) { app.pf.restorePoint = !app.pf.restorePoint; g_eng.restorePoint = app.pf.restorePoint; app.pf.save(); app.showToast(app.pf.restorePoint ? L"A restore point is made before every change" : L"Automatic restore points off"); }
-        if (ui.mouseIn({ tx - 64, ty, 120, 32 })) ui.tooltip = L"Create a restore point automatically before every change";
+        if (ui.mouseIn({ tx - 64, ty, 120, 32 })) ui.hint(HID("rpToggle"), L"Create a restore point automatically before every change");
     }
 
     if (actionTile(a2, HID("homeBk"), "save", T.accentDim, T.accent, 4, L"Registry backup", L"Last: " + agoText(app.pf.lastBackup), L"Back up", "save", false, !busy))
@@ -506,7 +510,7 @@ void drawHome(const Rect& area) {
         });
     if (!app.pf.backupDir.empty() && dirExists(app.pf.backupDir)) {
         if (ui.iconBtn(HID("homeBkOpen"), a2.r() - 40, a2.b() - 36, "folder_open", 40)) ShellExecuteW(nullptr, L"open", app.pf.backupDir.c_str(), nullptr, nullptr, SW_SHOWNORMAL);
-        if (ui.mouseIn({ a2.r() - 60, a2.b() - 56, 40, 40 })) ui.tooltip = L"Open the backup folder";
+        ui.tip(HID("homeBkOpen"), L"Open the backup folder");
     }
 
     if (actionTile(a3, HID("homeQs"), "magic_button", T.primaryC, T.onPrimaryC, 3, L"Quick setup", L"Pick what to keep, then apply", L"Start", "arrow_forward", true))

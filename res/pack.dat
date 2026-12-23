@@ -188,6 +188,43 @@ tweak cpu.throttle | speed | rec
   R     CC\Power\PowerThrottling | PowerThrottlingOff | d:1 | -
   R     CC\Power\PowerThrottling | DefaultPowerThrottlingPolicy | d:0 | -
 
+sub limits | Processor limits
+
+tweak cpu.eppac | bolt
+  name  Speed or efficiency, plugged in
+  desc  How strongly the processor leans towards saving power while plugged in. 0% always goes for speed, 100% always goes for savings. Only affects the power plan you use now.
+  range 0 100 1 | 50 | - | %
+  PW    proc 36687f9e-e3a5-4dbf-b1dc-15eb381c6863 $ - ?exists
+  PW    proc 36687f9e-e3a5-4dbf-b1dc-15eb381c6864 $ - ?exists
+
+tweak cpu.eppdc | energy_savings_leaf | laptop
+  name  Speed or efficiency, on battery
+  desc  The same balance while running on battery. Higher values make the battery last longer, lower values keep the laptop snappier.
+  range 0 100 1 | 50 | - | %
+  PW    proc 36687f9e-e3a5-4dbf-b1dc-15eb381c6863 - $ ?exists
+  PW    proc 36687f9e-e3a5-4dbf-b1dc-15eb381c6864 - $ ?exists
+
+tweak cpu.maxac | thermostat
+  name  Top processor speed, plugged in
+  desc  The highest performance level the processor may reach while plugged in. Going a little below 100% lowers heat and fan noise and costs some speed.
+  range 50 100 1 | 100 | 100 | %
+  PW    proc bc5038f7-23e0-4960-96da-33abaf5935ec $ - ?exists
+  PW    proc bc5038f7-23e0-4960-96da-33abaf5935ed $ - ?exists
+
+tweak cpu.maxdc | thermostat | laptop
+  name  Top processor speed, on battery
+  desc  The highest performance level the processor may reach on battery. A lower limit keeps the laptop cooler and helps it last longer.
+  range 30 100 1 | 100 | - | %
+  PW    proc bc5038f7-23e0-4960-96da-33abaf5935ec - $ ?exists
+  PW    proc bc5038f7-23e0-4960-96da-33abaf5935ed - $ ?exists
+
+tweak cpu.minac | speed
+  name  Lowest processor speed, plugged in
+  desc  The performance level the processor never drops below while plugged in. High values keep it ready all the time and use more power at idle.
+  range 0 100 5 | 5 | - | %
+  PW    proc 893dee8e-2bef-41e0-89c6-b55d0929964c $ - ?exists
+  PW    proc 893dee8e-2bef-41e0-89c6-b55d0929964d $ - ?exists
+
 sub sched | Scheduler
 
 tweak cpu.hetero | developer_board | rec
@@ -371,6 +408,8 @@ tweak cpu.dep | memory | reboot risk2
   BCD   /set nx AlwaysOn
   opt   off | Always off
   BCD   /set nx AlwaysOff
+  off:
+  BCD   /set nx OptIn
 
 tweak cpu.downfall | gpp_maybe | risk3 reboot
   name  Downfall (GDS) mitigation off
@@ -914,11 +953,25 @@ tweak net.dop2p | share_off | rec
 
 tweak net.dolimits | swap_vert | rec
   name  Delivery Optimization limits
-  desc  Caps update downloads at 10% of bandwidth in the background and 70% in the foreground, uploads to other PCs at 50% and 500 GB a month.
-  R     CV\DeliveryOptimization\Settings | DOPercentageMaxBackgroundBandwidth | d:10 | -
-  R     CV\DeliveryOptimization\Settings | DOPercentageMaxForegroundBandwidth | d:70 | -
+  desc  Caps update downloads at 10% of bandwidth in the background and 70% in the foreground, and uploads to other PCs at 500 GB a month. Use the two sliders next to this one for your own limits.
+  R     PW\DeliveryOptimization | DOPercentageMaxBackgroundBandwidth | d:10 | -
+  R     PW\DeliveryOptimization | DOPercentageMaxForegroundBandwidth | d:70 | -
   R     CV\DeliveryOptimization\Settings | DOPercentageMaxUploadBandwidth | d:50 | -
-  R     CV\DeliveryOptimization\Settings | DOMonthlyUploadDataCap | d:500 | -
+  R     PW\DeliveryOptimization | DOMonthlyUploadDataCap | d:500 | -
+
+tweak net.dobg | download
+  name  Background update download limit
+  desc  The most bandwidth Windows Update and the Store may use for downloads in the background. Automatic lets Windows adjust to what else is using the network.
+  range 0 100 5 | 0 | 10 | %
+  mark  0 | Automatic
+  R     PW\DeliveryOptimization | DOPercentageMaxBackgroundBandwidth | d:$ | -
+
+tweak net.dofg | download
+  name  Foreground update download limit
+  desc  The most bandwidth Windows Update and the Store may use when you start a download yourself.
+  range 0 100 5 | 0 | - | %
+  mark  0 | Automatic
+  R     PW\DeliveryOptimization | DOPercentageMaxForegroundBandwidth | d:$ | -
 
 tweak net.bits | cloud_sync
   name  BITS bandwidth limit
@@ -947,6 +1000,9 @@ tweak net.dnsserver | dns
   C     ipconfig /flushdns
   opt   adguard | AdGuard (blocks ads)
   C     powershell.exe -NoProfile -NonInteractive -Command "Get-NetAdapter -Physical | Set-DnsClientServerAddress -ServerAddresses ('94.140.14.14','94.140.15.15','2a10:50c0::ad1:ff','2a10:50c0::ad2:ff')"
+  C     ipconfig /flushdns
+  off:
+  C     powershell.exe -NoProfile -NonInteractive -Command "Get-NetAdapter -Physical | Set-DnsClientServerAddress -ResetServerAddresses"
   C     ipconfig /flushdns
 
 tweak net.dns | dns | rec
@@ -1106,6 +1162,12 @@ tweak game.mmcss | sports_esports | rec
   R     NT\Multimedia\SystemProfile\Tasks\Audio | GPU Priority | d:8 | d:8
   R     NT\Multimedia\SystemProfile\Tasks\Audio | Priority | d:6 | d:6
   R     NT\Multimedia\SystemProfile\Tasks\Audio | Scheduling Category | s:High | s:Medium
+
+tweak game.bgcpu | data_usage
+  name  CPU share kept for background work
+  desc  The part of the processor Windows sets aside for background work while a game or a media app uses the multimedia scheduler. Windows rounds it to tens.
+  range 10 90 10 | 20 | 10 | %
+  R     NT\Multimedia\SystemProfile | SystemResponsiveness | d:$ | d:20
 
 tweak game.anticheat | verified_user | rec
   name  Anti-cheat compatibility
@@ -2166,7 +2228,7 @@ tweak win.lid | laptop_windows | laptop
 
 tweak win.shutdown | power_off | rec
   name  Faster shutdown
-  desc  Gives hung apps and services 5 seconds to close at shutdown instead of waiting much longer.
+  desc  Gives apps and services 2 seconds to close at shutdown, then closes them without asking. Save your work first, because an app with unsaved changes no longer stops the shutdown.
   R     HKU\.DEFAULT\Control Panel\Desktop | WaitToKillTimeout | s:5000 | -
   R     HKU\.DEFAULT\Control Panel\Desktop | CriticalAppShutdownTimeout | d:5000 | -
   R     HKU\.DEFAULT\Control Panel\Desktop | CriticalAppShutdownCleanupTimeout | d:5000 | -
@@ -2175,6 +2237,112 @@ tweak win.shutdown | power_off | rec
   R     CC\Session Manager | TaskhostTimeout | d:2000 | -
   R     HKCU\Control Panel\Desktop | HungAppTimeout | s:2000 | -
   R     HKCU\Control Panel\Desktop | AutoEndTasks | s:1 | -
+
+tweak win.dispac | desktop_windows
+  name  Screen off, plugged in
+  desc  How long the PC sits idle while plugged in before the screen turns off.
+  stops 1 2 3 5 10 15 20 25 30 45 60 90 120 180 240 300 | 10 | - | min | 60
+  mark  end | Never | 0
+  PW    disp 3c0bc021-c8a8-4e07-a973-6b14cbcb2b7e $ -
+
+tweak win.dispdc | laptop_windows | laptop
+  name  Screen off, on battery
+  desc  How long the PC sits idle on battery before the screen turns off.
+  stops 1 2 3 5 10 15 20 25 30 45 60 90 120 180 240 300 | 5 | - | min | 60
+  mark  end | Never | 0
+  PW    disp 3c0bc021-c8a8-4e07-a973-6b14cbcb2b7e - $
+
+tweak win.sleepac | bedtime
+  name  Sleep, plugged in
+  desc  How long the PC sits idle while plugged in before it goes to sleep.
+  stops 1 2 3 5 10 15 20 25 30 45 60 90 120 180 240 300 | 30 | - | min | 60
+  mark  end | Never | 0
+  PW    sleep 29f6c1db-86da-48c5-9fdb-f2b67b1f44da $ -
+
+tweak win.sleepdc | bedtime | laptop
+  name  Sleep, on battery
+  desc  How long the PC sits idle on battery before it goes to sleep.
+  stops 1 2 3 5 10 15 20 25 30 45 60 90 120 180 240 300 | 15 | - | min | 60
+  mark  end | Never | 0
+  PW    sleep 29f6c1db-86da-48c5-9fdb-f2b67b1f44da - $
+
+tweak win.saver | energy_savings_leaf | laptop
+  name  Energy saver level
+  desc  The battery level at which energy saver switches on by itself.
+  range 0 100 5 | 20 | - | %
+  mark  0 | Never
+  mark  100 | Always
+  PW    de830923-a562-41af-a086-e3a2c6bad2da e69653ca-cf7f-4f05-aa73-cb833fa90ad4 - $
+
+sub feel | Mouse & typing feel
+
+tweak win.pointerspeed | mouse
+  name  Pointer speed
+  desc  How fast the pointer moves, the same setting as Mouse in Windows Settings. 10 is the middle position Windows starts with.
+  range 1 20 1 | 10 | 10
+  R     HKCU\Control Panel\Mouse | MouseSensitivity | s:$ | s:10
+
+tweak win.doubleclick | ads_click
+  name  Double-click time
+  desc  The longest pause between two clicks that still counts as a double-click. Raise it if double-clicks are missed, lower it if single clicks get joined together.
+  range 200 900 10 | 500 | - | ms
+  R     HKCU\Control Panel\Mouse | DoubleClickSpeed | s:$ | s:500
+
+tweak win.hovertime | ads_click
+  name  Hover delay
+  desc  How long the pointer must rest on something before Windows treats it as hovering and shows a tip.
+  range 50 1000 50 | 400 | 100 | ms
+  R     HKCU\Control Panel\Mouse | MouseHoverTime | s:$ | s:400
+
+tweak win.scrolllines | swap_vert
+  name  Lines per wheel step
+  desc  How many lines a page moves with each step of the mouse wheel.
+  range 1 20 1 | 3 | - | line/lines
+  mark  end | One page | -1
+  R     HKCU\Control Panel\Desktop | WheelScrollLines | s:$ | s:3
+
+tweak win.scrollchars | swap_horiz
+  name  Characters per sideways step
+  desc  How far a page moves sideways when you tilt the mouse wheel.
+  range 1 20 1 | 3 | - | character/characters
+  R     HKCU\Control Panel\Desktop | WheelScrollChars | s:$ | s:3
+
+tweak win.keydelay | keyboard
+  name  Key repeat delay
+  desc  How long you hold a key before it starts repeating. 0 is the shortest wait, about a quarter of a second, and 3 is about one second.
+  range 0 3 1 | 1 | 0
+  R     HKCU\Control Panel\Keyboard | KeyboardDelay | s:$ | s:1
+
+tweak win.keyrate | keyboard
+  name  Key repeat speed
+  desc  How fast a held key repeats, from about 2 times a second at 0 to about 30 times a second at 31.
+  range 0 31 1 | 31 | 31
+  R     HKCU\Control Panel\Keyboard | KeyboardSpeed | s:$ | s:31
+
+tweak win.caretblink | timer
+  name  Text cursor blinking
+  desc  How quickly the text cursor blinks. Pick Never for a cursor that stays still.
+  range 200 1200 10 | 530 | - | ms
+  mark  end | Never | -1
+  R     HKCU\Control Panel\Desktop | CursorBlinkRate | s:$ | s:530
+
+tweak win.caretwidth | straighten
+  name  Text cursor width
+  desc  How thick the text cursor is, in case the thin line is hard to find.
+  range 1 20 1 | 1 | - | px
+  R     HKCU\Control Panel\Desktop | CaretWidth | d:$ | d:1
+
+tweak win.menudelay | menu_open
+  name  Submenu delay
+  desc  How long the pointer rests on a menu item before its submenu opens.
+  range 0 1000 50 | 400 | 100 | ms
+  R     HKCU\Control Panel\Desktop | MenuShowDelay | s:$ | s:400
+
+tweak win.notiftime | circle_notifications
+  name  Notification time
+  desc  How long a notification stays on screen before it slides away.
+  stops 5 7 10 15 20 30 45 60 120 300 | 5 | - | s
+  R     HKCU\Control Panel\Accessibility | MessageDuration | d:$ | d:5
 
 sub input | Keyboard, sound & accessibility
 
@@ -2202,7 +2370,7 @@ tweak win.keyboard | keyboard | rec
   R     HKCU\Keyboard Layout\Toggle | Layout Hotkey | s:3 | s:2
   R     HKCU\Control Panel\Keyboard | PrintScreenKeyForSnippingEnabled | d:0 | -
 
-tweak win.numlock | dialpad
+tweak win.numlock | keyboard
   name  Num Lock on at startup
   desc  Turns Num Lock on at the sign-in screen and for your account, so the number pad works right away. If it still starts off, switch it on in the BIOS or turn off Fast startup.
   R     HKU\.DEFAULT\Control Panel\Keyboard | InitialKeyboardIndicators | s:2147483650 | s:2147483648
@@ -2286,6 +2454,11 @@ tweak win.uac | admin_panel_settings | risk2
   opt   never | Never notify
   R     CV\Policies\System | ConsentPromptBehaviorAdmin | d:0
   R     CV\Policies\System | PromptOnSecureDesktop | d:0
+
+tweak win.lsa | shield_with_heart | risk2 reboot
+  name  Sign-in secrets protection
+  desc  Runs the part of Windows that keeps your passwords and sign-in tokens as a protected process, so malware has a harder time stealing them. Needs Windows 11 22H2 or later. Old smart card or password add-ons may stop loading.
+  R     CC\Lsa | RunAsPPL | d:2 | -
 
 tweak win.printnight | print_lock | rec
   name  Point and Print hardening
@@ -2508,6 +2681,8 @@ tweak win.safemode | shield | choice
   BCD   /set {current} safeboot minimal
   opt   network | Safe Mode with networking
   BCD   /set {current} safeboot network
+  off:
+  BCD-  /deletevalue {current} safeboot
 
 tweak win.stability | healing | action
   name  Repair display, input & network services
@@ -2561,7 +2736,7 @@ tweak win.setupacct | person_remove | action rec
   desc  Deletes the leftover defaultuser0 account that Windows setup sometimes leaves behind.
   C     net user defaultuser0 /delete
 
-tweak win.fwrestart | settings_power | action risk2
+tweak win.fwrestart | power_settings_new | action risk2
   name  Restart to UEFI firmware
   desc  Restarts the PC straight into the UEFI firmware settings (BIOS setup), so you don't have to catch the right key at boot. Save your work first. Only works on UEFI systems.
   C     shutdown /r /fw /t 0
@@ -2648,7 +2823,7 @@ tweak win.maintenance | build | rec
   R     NT\Schedule\Maintenance | MaintenanceDisabled | d:1 | -
   R     PW\Task Scheduler\Maintenance | WakeUp | d:0 | -
 
-tweak win.wakemaint | bedtime_off | rec
+tweak win.wakemaint | bedtime | rec
   name  Maintenance wake-ups off
   desc  Stops Automatic Maintenance from waking the PC from sleep for its nightly run. Maintenance still runs while the PC is on.
   R     PW\Task Scheduler\Maintenance | WakeUp | d:0 | -
@@ -2727,7 +2902,7 @@ tweak win.wpbt | memory | rec
   desc  Stops Windows from running programs that the motherboard firmware drops in at boot (WPBT), the trick some vendors use to force-install their utilities.
   R     CC\Session Manager | DisableWpbtExecution | d:1 | -
 
-tweak win.ink | draw
+tweak win.ink | brush
   name  Windows Ink Workspace off
   desc  Turns off Windows Ink Workspace through policy. Pen input and inking inside apps keep working.
   R     PM\WindowsInkWorkspace | AllowWindowsInkWorkspace | d:0 | -
@@ -2783,6 +2958,38 @@ tweak win.wumanual | system_update_alt | rec
   R     PW\WindowsUpdate | SetDisablePauseUXAccess | d:0 | -
   R     PW\WindowsUpdate | DeferFeatureUpdates | d:1 | -
   R     PW\WindowsUpdate | DeferFeatureUpdatesPeriodInDays | d:30 | -
+
+tweak win.wufeature | event_note
+  name  Delay for new Windows versions
+  desc  How many days Windows waits before it offers a new yearly version. Gives others time to find the problems first. Microsoft supports this on Pro, Education and Enterprise.
+  range 0 365 5 | 0 | - | day/days
+  mark  0 | No delay
+  R     PW\WindowsUpdate | DeferFeatureUpdates | d:1 | -
+  R     PW\WindowsUpdate | DeferFeatureUpdatesPeriodInDays | d:$ | -
+
+tweak win.wuquality | schedule
+  name  Delay for monthly updates
+  desc  How many days Windows waits before it offers the monthly security update. Keep it short, because these fix known holes. Microsoft supports this on Pro, Education and Enterprise.
+  range 0 30 1 | 0 | 0 | day/days
+  mark  0 | No delay
+  R     PW\WindowsUpdate | DeferQualityUpdates | d:1 | -
+  R     PW\WindowsUpdate | DeferQualityUpdatesPeriodInDays | d:$ | -
+
+tweak win.activehours | schedule
+  name  Hours without update restarts
+  desc  Sets the part of the day when Windows Update must not restart the PC on its own. Windows allows up to 18 hours.
+  opt   day | 8:00 to 2:00
+  R     PW\WindowsUpdate | SetActiveHours | d:1 | -
+  R     PW\WindowsUpdate | ActiveHoursStart | d:8 | -
+  R     PW\WindowsUpdate | ActiveHoursEnd | d:2 | -
+  opt   late | 12:00 to 6:00
+  R     PW\WindowsUpdate | SetActiveHours | d:1 | -
+  R     PW\WindowsUpdate | ActiveHoursStart | d:12 | -
+  R     PW\WindowsUpdate | ActiveHoursEnd | d:6 | -
+  opt   night | 16:00 to 10:00
+  R     PW\WindowsUpdate | SetActiveHours | d:1 | -
+  R     PW\WindowsUpdate | ActiveHoursStart | d:16 | -
+  R     PW\WindowsUpdate | ActiveHoursEnd | d:10 | -
 
 tweak win.wudrivers | developer_board_off | rec
   name  Drivers from Windows Update off

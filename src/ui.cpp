@@ -67,7 +67,7 @@ void UI::drawRipples(u64 id, const Rect& r, float rad, const Col& c) {
 }
 
 void UI::tip(u64 id, const std::wstring& s) {
-    if (hot == id) { tooltip = s; if (tipId != id) { tipId = id; tipT = 0; } tipX = in.mx; tipY = in.my; }
+    if (hot == id && !s.empty()) hint(id, s);
 }
 
 static void btnBody(u64 id, const Rect& r, const std::wstring& label, const char* icon, const Col& fg, float size = 14) {
@@ -267,9 +267,9 @@ int UI::segmented(u64 id, const Rect& r, const std::vector<std::wstring>& labels
         stateLayer(sid, Rect{ s.x + 3, s.y + 3, s.w - 6, s.h - 6 }, (r.h - 6) / 2, th.text, 0.05f);
         bool on = i == sel;
         float tw = g.measure(labels[i], 13.5f, TW_MED).width;
-        float ix = on ? 22.f : 0.f;
-        float x0 = s.x + (s.w - tw - ix) / 2;
-        if (on) g.icon("check", x0 + 8, s.y + s.h / 2, 17, th.text);
+        float ix = on && tw + 38 <= s.w ? 22.f : 0.f;
+        float x0 = std::max(s.x + 8, s.x + (s.w - tw - ix) / 2);
+        if (ix > 0) g.icon("check", x0 + 8, s.y + s.h / 2, 17, th.text);
         g.text(labels[i], x0 + ix, s.y + (s.h - 17.5f) / 2, 13.5f, on ? th.text : th.textDim, TW_MED, s.w - 8);
     }
     return out;
@@ -379,6 +379,59 @@ float UI::slider(u64 id, const Rect& r, float v, bool* changed) {
     return nv;
 }
 
+int UI::stepSlider(u64 id, const Rect& r, int pos, const StepMarks& m, bool enabled, bool* commit, bool* cancel) {
+    int n = std::max(1, m.count - 1);
+    auto px = [&](int i) { return r.x + r.w * i / n; };
+    bool hov = false, held = false;
+    pos = std::clamp(pos, 0, n);
+    if (enabled) {
+        Rect hitR{ r.x - 10, r.y - 12, r.w + 20, r.h + 22 };
+        behave(id, hitR, &hov, &held);
+        if (in.pressed) { if (hov) focus = id; else if (focus == id) focus = 0; }
+        if (held) pos = std::clamp((int)lroundf((in.mx - r.x) / r.w * n), 0, n);
+        if (focus == id && !blocked) for (int k : in.keys) {
+            int big = std::max(1, n / 10);
+            if (k == VK_LEFT || k == VK_DOWN) pos--;
+            else if (k == VK_RIGHT || k == VK_UP) pos++;
+            else if (k == VK_PRIOR) pos += big;
+            else if (k == VK_NEXT) pos -= big;
+            else if (k == VK_HOME) pos = 0;
+            else if (k == VK_END) pos = n;
+            else if (k == VK_RETURN && commit) *commit = true;
+            else if (k == VK_ESCAPE && cancel) *cancel = true;
+            pos = std::clamp(pos, 0, n);
+        }
+    }
+    float t = anim(id, (float)pos / n, held ? 40.f : 22.f);
+    float h = r.h, cy = r.y + h / 2, hx = r.x + r.w * t, gap = 6;
+    Col on = enabled ? th.accent : withA(th.text, 0.25f), off = enabled ? th.accentDim : withA(th.text, 0.10f);
+    if (hx - gap > r.x) g.fill(Rect{ r.x, r.y, std::max(h, hx - gap - r.x), h }, on, h / 2);
+    if (hx + gap < r.r()) g.fill(Rect{ hx + gap, r.y, r.r() - hx - gap, h }, off, h / 2);
+    if (n <= 20) for (int i = 0; i <= n; i++) { float x = clampf(px(i), r.x + h / 2, r.r() - h / 2); if (fabsf(x - hx) > gap + 3) g.circle(x, cy, 1.5f, x < hx ? withA(th.onAccent, 0.7f) : withA(th.text, 0.35f)); }
+    if (m.cur >= 0 && m.cur != pos) g.ring(clampf(px(m.cur), r.x + h / 2, r.r() - h / 2), cy, h / 2 - 1, th.text, 2);
+    float hw = anim(id ^ 0x77, held ? 2.f : 4.f, 20), fa = anim(id ^ 0x78, focus == id && enabled ? 1.f : 0.f, 16);
+    if (hov || held) g.circle(hx, cy, h * 1.5f, withA(th.accent, held ? 0.12f : 0.07f));
+    if (fa > 0.01f) g.stroke(Rect{ hx - 7, cy - h * 1.4f - 3, 14, h * 2.8f + 6 }, withA(th.accent, 0.7f * fa), 7, 1.5f);
+    g.fill(Rect{ hx - hw / 2, cy - h * 1.4f, hw, h * 2.8f }, on, hw / 2);
+    float my = r.b() + 19;
+    int clicked = -1;
+    auto mark = [&](int i, int kind, const std::wstring& s) {
+        if (i < 0 || i > n) return;
+        float x = clampf(px(i), r.x + 4, r.r() - 4) + (kind == 1 && m.rec == m.def ? 5.f : kind == 0 && m.rec == m.def ? -5.f : 0.f);
+        u64 mid = HID("stepmark", id + kind);
+        Rect mr{ x - 9, my - 7, 18, 16 };
+        if (enabled && behave(mid, mr)) clicked = i;
+        bool mh = hot == mid;
+        if (kind == 0) g.fill(Rect{ x - 1.5f, my - 5, 3, 10 }, mh ? th.text : th.textDim, 1.5f);
+        else if (kind == 1) g.circle(x, my, mh ? 5.f : 4.f, th.accent);
+        else aiMark(x, my, 14);
+        tip(mid, s);
+    };
+    mark(m.def, 0, m.defTip); mark(m.rec, 1, m.recTip); mark(m.ai, 2, m.aiTip);
+    if (clicked >= 0) { pos = clicked; focus = id; }
+    return pos;
+}
+
 void UI::blob(float cx, float cy, float rad, int shape, const Col& c, float rot) {
     if (shape <= 0) { g.circle(cx, cy, rad, c); return; }
     ID2D1PathGeometry* p = g.path(); ID2D1GeometrySink* s = nullptr; p->Open(&s);
@@ -464,6 +517,10 @@ void Scroller::end(const Rect& r, float contentH) {
         if (fabsf(want - barA) > 0.01f) ui.anyAnim = true;
         float bh = std::max(40.f, view * view / content);
         float by = r.y + (view - bh) * (off / std::max(1.f, content - view));
-        if (barA > 0.01f) g.fill(Rect{ r.r() - 7, by + 4, 4, bh - 8 }, withA(ui.th.textDim, 0.45f * barA), 2);
-    }
+        if (barA > 0.01f) g.fill(Rect{ r.r() - 7, by + 4, 4, bh - 8 }, withA(ui.th.textDim, (dragging ? 0.8f : 0.45f) * barA), 2);
+        Rect bar{ r.r() - 12, by, 12, bh };
+        if (ui.in.pressed && ui.mouseIn(Rect{ r.r() - 12, r.y, 12, r.h })) { dragging = true; ui.active = HID("scrollbar", (u64)(uintptr_t)this); grab = bar.hit(ui.in.mx, ui.in.my) ? ui.in.my - by : bh / 2; }
+        if (dragging && !ui.in.down) dragging = false;
+        if (dragging) { target = off = clampf((ui.in.my - grab - r.y) / std::max(1.f, view - bh), 0, 1) * (content - view); lastWheel = ui.time; ui.anyAnim = true; }
+    } else dragging = false;
 }

@@ -30,3 +30,5 @@
 @game.rit.desc	Impedisce al thread dell'input raw di raggruppare il lavoro dei timer di mouse e tastiera per risparmiare energia.
 @game.usbpower.name	Risparmio energetico USB e PCI disattivato
 @game.usbpower.desc	Tiene svegli controller, hub e dispositivi USB: niente sospensione selettiva, gestione energetica del collegamento o D3cold. Mouse, tastiere e cuffie non si addormentano mai.
+@game.bgcpu.name	CPU riservata al lavoro in background
+@game.bgcpu.desc	La parte di processore che Windows tiene per il lavoro in background mentre un gioco o un'app multimediale usa lo scheduler multimediale. Windows arrotonda alle decine.

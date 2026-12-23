@@ -61,3 +61,14 @@
 @cpu.dep.opt.off	Sempre disattivata
 @cpu.downfall.name	Mitigazione Downfall (GDS) disattivata
 @cpu.downfall.desc	Disattiva la correzione microcode per Gather Data Sampling sulle CPU Intel di 6a-11a generazione interessate, che può costare fino al 50% nei carichi pesanti in AVX.
+@sub.cpu.limits	Limiti del processore
+@cpu.eppac.name	Velocità o risparmio, con alimentatore
+@cpu.eppac.desc	Quanto il processore tende a risparmiare energia quando è collegato alla corrente. 0% punta sempre alla velocità, 100% sempre al risparmio. Vale solo per la combinazione di risparmio energia che usi ora.
+@cpu.eppdc.name	Velocità o risparmio, a batteria
+@cpu.eppdc.desc	Lo stesso equilibrio quando usi la batteria. Valori alti la fanno durare di più, valori bassi tengono il portatile più scattante.
+@cpu.maxac.name	Velocità massima, con alimentatore
+@cpu.maxac.desc	Il livello di prestazioni più alto che il processore può raggiungere con la corrente collegata. Scendere un po' sotto il 100% riduce calore e rumore delle ventole e costa un po' di velocità.
+@cpu.maxdc.name	Velocità massima, a batteria
+@cpu.maxdc.desc	Il livello di prestazioni più alto che il processore può raggiungere a batteria. Un limite più basso tiene il portatile più fresco e lo fa durare di più.
+@cpu.minac.name	Velocità minima, con alimentatore
+@cpu.minac.desc	Il livello di prestazioni sotto cui il processore non scende mai con la corrente collegata. Valori alti lo tengono sempre pronto e consumano di più a riposo.

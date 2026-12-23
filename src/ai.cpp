@@ -21,7 +21,7 @@ static std::wstring pipeName() {
     return L"\\\\.\\pipe\\cr1mix.ai." + std::to_wstring(sid);
 }
 
-static const char* kOpNames[] = { "apply", "switch_off", "choose", "remove", "run" };
+static const char* kOpNames[] = { "apply", "switch_off", "choose", "remove", "run", "set" };
 
 static int optIndex(const Tweak& t, const std::string& key) {
     if (key.empty()) return -1;
@@ -35,6 +35,8 @@ static int recOpt(const Tweak& t) {
     for (size_t i = 0; i < t.opts.size(); i++) if (!t.opts[i].hidden) return (int)i;
     return -1;
 }
+static std::wstring rangeKey(const Range& r, int i) { return i < 0 || i >= r.count() ? L"" : r.marks[i].empty() ? std::to_wstring(r.stops[i]) : r.marks[i]; }
+static std::wstring jsonText(const JV& v) { if (v.t != JV::Num) return W(v.str()); wchar_t b[40]; swprintf(b, 40, L"%.3f", std::clamp(v.n, -1e9, 1e9)); return b; }
 static bool liveTweak(int i) { return i >= 0 && i < (int)g_cat.tweaks.size() && !g_cat.tweaks[i].gone; }
 
 struct NvVal { const char* name; unsigned v; };
@@ -128,6 +130,7 @@ static JV pickJson(const AiPick& p) {
     o.set("op", JV::str_(kOpNames[p.op]));
     if (p.opt >= 0 && p.opt < (int)t.opts.size()) o.set("option", JV::str_(t.opts[p.opt].key));
     if (!p.items.empty()) { JV a = JV::arr(); for (int k : p.items) if (k >= 0 && k < (int)t.opts.size()) a.a.push_back(JV::str_(t.opts[k].key)); o.set("items", a); }
+    if (p.op == AO_SET) o.set("value", JV::str_(U(rangeKey(t.rg, p.value))));
     o.set("reason", JV::str_(U(p.reason)));
     o.set("sel", JV::bool_(p.sel));
     o.set("when", JV::num_((double)p.when));
@@ -188,11 +191,13 @@ void Ai::load() {
         const Tweak& t = g_cat.tweaks[ti];
         AiPick p; p.tweak = ti;
         std::string op = o["op"].str();
-        for (int i = 0; i < 5; i++) if (op == kOpNames[i]) p.op = (AiOp)i;
+        for (int i = 0; i < 6; i++) if (op == kOpNames[i]) p.op = (AiOp)i;
         p.opt = optIndex(t, o["option"].str());
         for (auto& k : o["items"].a) { int x = optIndex(t, k.str()); if (x >= 0) p.items.push_back(x); }
         p.reason = W(o["reason"].str()); p.sel = o["sel"].boolean(true); p.when = (long long)o["when"].num(0);
         if (p.op == AO_CHOOSE && p.opt < 0) continue;
+        if (p.op == AO_SET) { p.value = t.kind == TK_RANGE ? t.rg.parse(jsonText(o["value"])) : -1; if (p.value < 0) continue; }
+        if (t.kind == TK_RANGE && p.op != AO_SET && p.op != AO_OFF) continue;
         picks.push_back(p);
     }
     for (auto& o : root["events"].a) events.push_back({ (long long)o["when"].num(0), o["icon"].str(), W(o["text"].str()) });
@@ -219,6 +224,7 @@ bool Ai::satisfied(const AiPick& p) const {
     case AO_APPLY: return t.kind == TK_TOGGLE && t.state == 1;
     case AO_OFF: return !tweakOn(t);
     case AO_CHOOSE: return t.state == p.opt;
+    case AO_SET: return t.pos == p.value && t.rg.exact(t.raw);
     case AO_PICK: { for (int k : p.items) if (k < (int)t.picked.size() && !t.picked[k]) return false; return !p.items.empty(); }
     default: return false;
     }
@@ -227,8 +233,9 @@ bool Ai::satisfied(const AiPick& p) const {
 std::wstring Ai::describe(const AiPick& p) const {
     const Tweak& t = g_cat.tweaks[p.tweak];
     switch (p.op) {
-    case AO_OFF: return t.kind == TK_CHOICE ? L"Restore what it was before" : L"Switch off";
+    case AO_OFF: return t.kind == TK_CHOICE || t.kind == TK_RANGE ? L"Restore what it was before" : L"Switch off";
     case AO_CHOOSE: return L"Set to " + (p.opt >= 0 && p.opt < (int)t.opts.size() ? t.opts[p.opt].label : L"?");
+    case AO_SET: return L"Set to " + t.rg.text(p.value);
     case AO_PICK: { std::wstring s = L"Remove "; for (size_t i = 0; i < p.items.size(); i++) { if (i) s += L", "; s += t.opts[p.items[i]].label; } return s; }
     case AO_RUN: return L"Run once" + (p.opt >= 0 && p.opt < (int)t.opts.size() ? L": " + t.opts[p.opt].label : L"");
     default: return t.aiBase >= 0 ? L"Use this AI preset" : L"Switch on";
@@ -266,6 +273,7 @@ static JobItem jobFor(const AiPick& p) {
     switch (p.op) {
     case AO_OFF: return JobItem{ p.tweak, J_REVERT, -1, {} };
     case AO_CHOOSE: return JobItem{ p.tweak, J_CHOOSE, p.opt, {} };
+    case AO_SET: return JobItem{ p.tweak, J_SET, -1, {}, p.value };
     case AO_PICK: { std::vector<int> left; const Tweak& t = g_cat.tweaks[p.tweak]; for (int k : p.items) if (k < (int)t.picked.size() && !t.picked[k]) left.push_back(k); return JobItem{ p.tweak, J_PICK, -1, left }; }
     case AO_RUN: return JobItem{ p.tweak, J_RUN, p.opt, {} };
     default: return JobItem{ p.tweak, J_APPLY, -1, {} };
@@ -577,12 +585,13 @@ bool copyText(const std::wstring& s) {
     return ok;
 }
 
-static const char* kindName(TweakKind k) { return k == TK_TOGGLE ? "on_off" : k == TK_CHOICE ? "choice" : k == TK_PICK ? "remove_apps" : "one_time_action"; }
+static const char* kindName(TweakKind k) { return k == TK_TOGGLE ? "on_off" : k == TK_CHOICE ? "choice" : k == TK_PICK ? "remove_apps" : k == TK_RANGE ? "slider" : "one_time_action"; }
 static const char* riskWord(int r) { return r >= 3 ? "advanced" : r == 2 ? "caution" : "safe"; }
 static std::string stateText(const Tweak& t) {
     switch (t.kind) {
     case TK_TOGGLE: return t.state == 1 ? "on" : "off";
     case TK_CHOICE: return t.state >= 0 && t.state < (int)t.opts.size() ? U(t.opts[t.state].label) : "not set";
+    case TK_RANGE: return t.pos < 0 ? "not available on this PC" : U(t.rg.rawText(t.raw)) + (t.state == 1 ? " (set by cr1mix app)" : "");
     case TK_PICK: { int n = 0; for (auto p : t.picked) n += p; return std::to_string(n) + " of " + std::to_string(t.opts.size()) + " removed"; }
     default: return "runs once";
     }
@@ -604,6 +613,18 @@ static JV tweakBrief(const Tweak& t, bool withDesc) {
         JV op = JV::arr();
         for (auto& x : t.opts) { if (x.hidden) continue; std::string s = x.key + " = " + U(x.label) + (x.rec ? " (recommended)" : ""); op.a.push_back(JV::str_(s)); }
         o.set("options", op);
+    }
+    if (t.kind == TK_RANGE) {
+        const Range& r = t.rg; JV v = JV::obj();
+        int lo = 0, hi = r.count() - 1; while (hi > lo && r.raws[hi] != r.stops[hi] * r.mul) hi--;
+        v.set("min", JV::num_(r.stops[lo])); v.set("max", JV::num_(r.stops[hi]));
+        if (!r.unit.empty()) v.set("unit", JV::str_(U(r.unit)));
+        bool even = true; for (int i = lo + 2; i <= hi; i++) even = even && r.stops[i] - r.stops[i - 1] == r.stops[1] - r.stops[0];
+        if (even) v.set("step", JV::num_(r.stops[1] - r.stops[0]));
+        else { JV st = JV::arr(); for (int i = lo; i <= hi; i++) st.a.push_back(JV::num_(r.stops[i])); v.set("allowed", st); }
+        JV w = JV::arr(); for (auto& m : r.marks) if (!m.empty()) w.a.push_back(JV::str_(U(m))); if (!w.a.empty()) v.set("words", w);
+        v.set("windows_default", JV::str_(U(r.text(r.def)))); if (r.rec >= 0) v.set("suggested", JV::str_(U(r.text(r.rec))));
+        o.set("range", v);
     }
     if (withDesc) { std::wstring d = t.desc; if (d.size() > 220) d = d.substr(0, 217) + L"..."; o.set("about", JV::str_(U(d))); }
     if (const AiPick* p = g_ai.pickFor(t.idx)) o.set("ai_pick", JV::str_(U(g_ai.describe(*p))));
@@ -636,7 +657,7 @@ static int resolveTweak(const JV& v) {
 
 static std::string toolSelect(const JV& args, bool& isErr) {
     const JV& list = args["picks"];
-    if (list.t != JV::Arr || list.a.empty()) return fail(isErr, "picks must be a non-empty array of {id, action, option?, remove?, reason}");
+    if (list.t != JV::Arr || list.a.empty()) return fail(isErr, "picks must be a non-empty array of {id, action, option?, value?, remove?, reason}");
     if (list.a.size() > 120) return fail(isErr, "at most 120 picks per call");
     JV ok = JV::arr(), bad = JV::arr();
     int added = 0;
@@ -659,6 +680,12 @@ static std::string toolSelect(const JV& args, bool& isErr) {
             p.opt = k.empty() ? recOpt(t) : optIndex(t, k);
             if (p.opt < 0) { reject("this is a choice tweak, give option = one of its option keys"); continue; }
             p.op = AO_CHOOSE;
+        } else if (t.kind == TK_RANGE) {
+            if (t.pos < 0) { reject("this setting does not exist on this PC"); continue; }
+            const JV& v = it["value"];
+            p.value = v.t == JV::Num || v.t == JV::Str ? t.rg.parse(jsonText(v)) : t.rg.rec;
+            if (p.value < 0) { reject("this is a slider, give value = a number inside its range"); continue; }
+            p.op = AO_SET;
         } else if (t.kind == TK_PICK) {
             const JV& rm = it["remove"].t == JV::Arr ? it["remove"] : it["items"];
             for (auto& k : rm.a) { int x = optIndex(t, k.str()); if (x >= 0 && !t.picked[x]) p.items.push_back(x); }
@@ -889,9 +916,11 @@ static std::string callTool(const std::string& name, const JV& args, bool& isErr
         if (const Tab* tb = g_cat.tab(t.tab)) for (auto& s : tb->subs) if (s.id == t.sub) o.set("section", JV::str_(U(s.title)));
         int opt = -1;
         if (t.kind == TK_CHOICE || (t.kind == TK_ACTION && !t.opts.empty())) { opt = optIndex(t, args["option"].str()); if (opt < 0) opt = t.state >= 0 ? t.state : recOpt(t); }
+        std::vector<Act> ranged; if (t.kind == TK_RANGE) { int at = args["value"].t == JV::Num || args["value"].t == JV::Str ? t.rg.parse(jsonText(args["value"])) : t.pos; ranged = rangeActs(t, at < 0 ? t.rg.def : at); }
         std::vector<const Act*> acts;
         if (t.kind == TK_CHOICE && opt >= 0) for (auto& a : t.opts[opt].acts) acts.push_back(&a);
         else if (t.kind == TK_PICK) for (auto& x : t.opts) for (auto& a : x.acts) acts.push_back(&a);
+        else if (t.kind == TK_RANGE) for (auto& a : ranged) acts.push_back(&a);
         else { for (auto& a : t.on) acts.push_back(&a); if (t.kind == TK_ACTION && opt >= 0) for (auto& a : t.opts[opt].acts) acts.push_back(&a); }
         JV ch = JV::arr();
         for (size_t i = 0; i < acts.size() && i < 90; i++) { std::wstring d = describeAct(*acts[i]); if (!d.empty()) ch.a.push_back(JV::str_(std::to_string(i) + ": " + U(d))); }
@@ -981,9 +1010,9 @@ static std::string callTool(const std::string& name, const JV& args, bool& isErr
 static const char* kTools = R"JSON([
 {"name":"get_pc_info","description":"Hardware, Windows version, power plan, live GPU temperature and CPU/GPU throttling, startup apps and how many tweaks are applied in each category. Call this first.","inputSchema":{"type":"object","properties":{}}},
 {"name":"list_categories","description":"The tweak categories (CPU, GPU, Network, Privacy, ...) with their sections and applied counts.","inputSchema":{"type":"object","properties":{}}},
-{"name":"list_tweaks","description":"Tweaks available on this PC with id, type, current state, risk and options. Filter by category id and/or a search word. With a category you also get a short description.","inputSchema":{"type":"object","properties":{"category":{"type":"string","description":"Category id from list_categories, for example cpu or gpu"},"search":{"type":"string","description":"Word to look for in names and descriptions"}}}},
-{"name":"get_tweak","description":"Full details of one tweak: description, options and the exact list of changes it makes (numbered lines, used by create_custom_preset skip_lines).","inputSchema":{"type":"object","properties":{"id":{"type":"string"},"option":{"type":"string","description":"For choice tweaks: which option's changes to show"}},"required":["id"]}},
-{"name":"select_tweaks","description":"Select tweaks for the user. Nothing is applied: cr1mix app jumps to each tweak, marks it with the AI colour and adds it to the AI plan, where the user reviews and applies it. Give a short reason for every pick.","inputSchema":{"type":"object","properties":{"picks":{"type":"array","items":{"type":"object","properties":{"id":{"type":"string"},"action":{"type":"string","enum":["apply","switch_off","remove","run"],"description":"apply = switch on / set option / run; switch_off = undo; remove = remove apps (remove_apps tweaks)"},"option":{"type":"string","description":"Option key for choice and one-time tweaks"},"remove":{"type":"array","items":{"type":"string"},"description":"Option keys of the app groups to remove (remove_apps tweaks)"},"reason":{"type":"string","description":"One sentence the user sees next to the pick"}},"required":["id","reason"]}}},"required":["picks"]}},
+{"name":"list_tweaks","description":"Tweaks available on this PC with id, type, current state, risk, options and slider ranges. Filter by category id and/or a search word. With a category you also get a short description.","inputSchema":{"type":"object","properties":{"category":{"type":"string","description":"Category id from list_categories, for example cpu or gpu"},"search":{"type":"string","description":"Word to look for in names and descriptions"}}}},
+{"name":"get_tweak","description":"Full details of one tweak: description, options and the exact list of changes it makes (numbered lines, used by create_custom_preset skip_lines).","inputSchema":{"type":"object","properties":{"id":{"type":"string"},"option":{"type":"string","description":"For choice tweaks: which option's changes to show"},"value":{"type":["number","string"],"description":"For sliders: which value's changes to show"}},"required":["id"]}},
+{"name":"select_tweaks","description":"Select tweaks for the user. Nothing is applied: cr1mix app jumps to each tweak, marks it with the AI colour and adds it to the AI plan, where the user reviews and applies it. Give a short reason for every pick.","inputSchema":{"type":"object","properties":{"picks":{"type":"array","items":{"type":"object","properties":{"id":{"type":"string"},"action":{"type":"string","enum":["apply","switch_off","remove","run"],"description":"apply = switch on / set option / run; switch_off = undo; remove = remove apps (remove_apps tweaks)"},"option":{"type":"string","description":"Option key for choice and one-time tweaks"},"value":{"type":["number","string"],"description":"For slider tweaks: the value to set, inside the range from list_tweaks. One of its words (for example Never) also works"},"remove":{"type":"array","items":{"type":"string"},"description":"Option keys of the app groups to remove (remove_apps tweaks)"},"reason":{"type":"string","description":"One sentence the user sees next to the pick"}},"required":["id","reason"]}}},"required":["picks"]}},
 {"name":"deselect_tweaks","description":"Remove picks from the AI plan.","inputSchema":{"type":"object","properties":{"ids":{"type":"array","items":{"type":"string"}},"all":{"type":"boolean"}}}},
 {"name":"get_ai_plan","description":"What is currently in the AI plan: picks with reasons and the custom presets.","inputSchema":{"type":"object","properties":{}}},
 {"name":"clear_ai_plan","description":"Remove every pick from the AI plan (custom presets are kept).","inputSchema":{"type":"object","properties":{}}},

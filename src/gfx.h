@@ -57,6 +57,7 @@ struct Gfx {
     float text(const std::wstring& s, float x, float y, float size, const Col& c, int weight = TW_REG, float maxW = 10000, int align = AL_LEFT, bool wrap = false);
     float textR(const std::wstring& s, const Rect& r, float size, const Col& c, int weight = TW_REG, int align = AL_LEFT, bool vcenter = true, bool wrap = false);
     D2D1_SIZE_F measure(const std::wstring& s, float size, int weight, float maxW = 10000, bool wrap = false);
+    void textBox(const std::wstring& s, const Rect& r, float size, const Col& c, int weight = 400);
     void icon(const char* name, float cx, float cy, float size, const Col& c, bool filled = false);
 
     ID2D1Bitmap* bitmapFromMemory(const void* data, size_t n);
@@ -70,6 +71,8 @@ struct Gfx {
 
     void trimCache();
     u64 frame = 0;
+    ID2D1StrokeStyle* roundStroke = nullptr;
+    int epoch = 0;
 };
 extern Gfx g;
 int iconCodepoint(const char* name);

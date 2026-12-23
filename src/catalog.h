@@ -30,6 +30,7 @@ enum : u32 {
     AF_X64 = 1024,
     AF_HV = 2048,
 };
+static const int PW_VAR = INT32_MIN + 1;
 
 struct Act {
     Verb v;
@@ -42,7 +43,22 @@ struct Act {
 
 struct Opt { std::string key; std::wstring label, labelEn; bool rec = false; bool hidden = false; std::vector<Act> acts; std::vector<std::string> uses; };
 
-enum TweakKind : u8 { TK_TOGGLE, TK_CHOICE, TK_PICK, TK_ACTION };
+struct Range {
+    std::vector<int> stops, raws;
+    std::vector<std::wstring> marks;
+    int def = 0, rec = -1, mul = 1;
+    std::wstring unit;
+    int count() const { return (int)stops.size(); }
+    int nearest(double v) const;
+    int parse(const std::wstring& s) const;
+    int ofRaw(int raw) const;
+    bool exact(int raw) const { int i = ofRaw(raw); return i >= 0 && raws[i] == raw; }
+    std::wstring textOf(int value) const;
+    std::wstring text(int i) const;
+    std::wstring rawText(int raw) const;
+};
+
+enum TweakKind : u8 { TK_TOGGLE, TK_CHOICE, TK_PICK, TK_ACTION, TK_RANGE };
 enum : u32 {
     TF_REC = 1, TF_REBOOT = 2, TF_LOGOFF = 4, TF_DESKTOP = 8, TF_LAPTOP = 16, TF_RAM12 = 32, TF_RAM4 = 64, TF_TI = 128,
     TF_INV = 256,
@@ -58,6 +74,8 @@ struct Tweak {
     int risk = 1;
     std::vector<Act> on, off;
     std::vector<Opt> opts;
+    Range rg;
+    int raw = 0, pos = -1;
     bool hasOff = false;
     int state = -1;
     std::vector<u8> picked;
@@ -85,3 +103,4 @@ struct Catalog {
 extern Catalog g_cat;
 
 std::wstring describeAct(const Act& a);
+std::vector<Act> rangeActs(const Tweak& t, int i);

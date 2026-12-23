@@ -1,4 +1,5 @@
 #include "catalog.h"
+#include <cmath>
 
 Catalog g_cat;
 
@@ -139,6 +140,29 @@ struct Parser {
             if (tw->kind == TK_TOGGLE) tw->kind = TK_CHOICE;
             return;
         }
+        if (v == L"range" || v == L"stops") {
+            auto p = splitBar(rest); auto n = splitWs(p[0]);
+            Range& r = tw->rg; r = Range();
+            if (v == L"stops") for (auto& x : n) r.stops.push_back(_wtoi(x.c_str()));
+            else if (n.size() >= 3) { int a = _wtoi(n[0].c_str()), b = _wtoi(n[1].c_str()), st = std::max(1, _wtoi(n[2].c_str())); for (int x = a; x <= b && r.stops.size() < 1000; x += st) r.stops.push_back(x); if (!r.stops.empty() && r.stops.back() != b && b > a) r.stops.push_back(b); }
+            std::sort(r.stops.begin(), r.stops.end()); r.stops.erase(std::unique(r.stops.begin(), r.stops.end()), r.stops.end());
+            if (r.stops.size() < 2) return;
+            r.mul = p.size() > 4 && !p[4].empty() ? std::max(1, _wtoi(p[4].c_str())) : 1;
+            for (int x : r.stops) r.raws.push_back(x * r.mul);
+            r.marks.assign(r.stops.size(), L"");
+            r.def = p.size() > 1 ? r.nearest(_wtoi(p[1].c_str())) : 0;
+            r.rec = p.size() > 2 && p[2] != L"-" ? r.nearest(_wtoi(p[2].c_str())) : -1;
+            r.unit = p.size() > 3 ? p[3] : L"";
+            tw->kind = TK_RANGE; return;
+        }
+        if (v == L"mark") {
+            auto p = splitBar(rest); if (p.size() < 2 || tw->kind != TK_RANGE) return;
+            Range& r = tw->rg; bool isDef = p.size() > 3 && p[3] == L"default";
+            if (p[0] == L"end") { r.stops.push_back(r.stops.back() + 1); r.raws.push_back(p.size() > 2 ? _wtoi(p[2].c_str()) : 0); r.marks.push_back(p[1]); if (isDef) r.def = r.count() - 1; return; }
+            int x = _wtoi(p[0].c_str());
+            for (int i = 0; i < r.count(); i++) if (r.stops[i] == x) r.marks[i] = p[1];
+            return;
+        }
         if (v == L"USE") { Act m; m.v = V_COUNT; m.a = rest; push(m); return; }
         if (v == L"FOLD") { foldList = splitWs(rest); return; }
         if (v == L"FWP") { fwpList = splitWs(rest); return; }
@@ -263,7 +287,7 @@ struct Parser {
         if (v == L"DEVOFF" || v == L"DEVON") { push(simple(v == L"DEVOFF" ? V_DEVOFF : V_DEVON, rest)); return; }
         if (v == L"KILL") { push(simple(V_KILL, rest)); return; }
         if (v == L"C") { push(simple(V_CMD, rest)); return; }
-        if (v == L"BCD" || v == L"BCD-") { push(simple(V_BCD, rest)); return; }
+        if (v == L"BCD" || v == L"BCD-") { push(simple(V_BCD, rest, L"", v == L"BCD-")); return; }
         if (v == L"FSU") { push(simple(V_FSU, rest)); return; }
         if (v == L"RUNGLOB") { auto p = splitBar(rest); push(simple(V_RUNGLOB, p[0], p.size() > 1 ? p[1] : L"")); return; }
         if (v == L"RUNREG") { auto p = splitBar(rest); push(simple(V_RUNREG, keyPath(p[0]), p.size() > 1 ? p[1] : L"")); return; }
@@ -298,7 +322,9 @@ struct Parser {
         if (v == L"PW") {
             auto t = splitWs(rest); if (t.size() < 4) return;
             Act a; a.v = V_PW; a.a = t[0]; a.b = t[1];
-            a.n = t[2] == L"-" ? INT32_MIN : _wtoi(t[2].c_str()); a.n2 = t[3] == L"-" ? INT32_MIN : _wtoi(t[3].c_str());
+            auto num = [](const std::wstring& s) { return s == L"-" ? INT32_MIN : s == L"$" ? PW_VAR : _wtoi(s.c_str()); };
+            a.n = num(t[2]); a.n2 = num(t[3]);
+            if (t.size() > 4) a.f |= parseFilters(t[4]);
             push(a); return;
         }
         if (v == L"PLAN") { auto p = splitBar(rest); push(simple(V_PLAN, p[0], p.size() > 1 ? p[1] : L"")); return; }
@@ -353,11 +379,56 @@ bool Catalog::load() {
     for (int i = 0; i < (int)tweaks.size(); i++) {
         Tweak& t = tweaks[i]; t.idx = i; byId[t.id] = i;
         t.nameEn = t.name; t.descEn = t.desc; for (auto& o : t.opts) o.labelEn = o.label;
+        t.pos = t.rg.count() ? t.rg.def : -1; t.raw = t.pos >= 0 ? t.rg.raws[t.pos] : 0;
         if (t.kind == TK_PICK) t.picked.assign(t.opts.size(), 0);
         Tab* tb = tab(t.tab); if (!tb) continue; tb->count++;
         for (auto& s : tb->subs) if (s.id == t.sub) { s.tweaks.push_back(i); break; }
     }
     return !tweaks.empty();
+}
+
+int Range::nearest(double v) const {
+    int best = -1; double d = 0;
+    for (int i = 0; i < count(); i++) { double x = fabs(stops[i] - v); if (best < 0 || x < d) { best = i; d = x; } }
+    return best;
+}
+int Range::parse(const std::wstring& s) const {
+    for (int i = 0; i < count(); i++) if (!marks[i].empty() && !_wcsicmp(marks[i].c_str(), s.c_str())) return i;
+    wchar_t* end = nullptr; double v = wcstod(s.c_str(), &end);
+    if (end == s.c_str() || !std::isfinite(v)) return -1;
+    int best = -1; double d = 0;
+    for (int i = 0; i < count(); i++) { if (raws[i] != stops[i] * mul) continue; double x = fabs(stops[i] - v); if (best < 0 || x < d) { best = i; d = x; } }
+    return best;
+}
+int Range::ofRaw(int raw) const {
+    for (int i = 0; i < count(); i++) if (raws[i] == raw) return i;
+    int best = -1; double d = 0;
+    for (int i = 0; i < count(); i++) { if (raws[i] != stops[i] * mul) continue; double x = fabs((double)raws[i] - raw); if (best < 0 || x < d) { best = i; d = x; } }
+    return best;
+}
+std::wstring Range::textOf(int value) const {
+    std::wstring u = unit; size_t s = u.find(L'/');
+    if (s != std::wstring::npos) u = value == 1 ? u.substr(0, s) : u.substr(s + 1);
+    return std::to_wstring(value) + (u.empty() || u == L"%" ? u : L" " + u);
+}
+std::wstring Range::text(int i) const {
+    if (i < 0 || i >= count()) return L"";
+    return marks[i].empty() ? textOf(stops[i]) : marks[i];
+}
+std::wstring Range::rawText(int raw) const {
+    if (exact(raw)) return text(ofRaw(raw));
+    return textOf(mul > 1 ? (raw + mul / 2) / mul : raw);
+}
+std::vector<Act> rangeActs(const Tweak& t, int i) {
+    std::vector<Act> out;
+    if (t.kind != TK_RANGE || i < 0 || i >= t.rg.count()) return out;
+    int raw = t.rg.raws[i];
+    for (Act a : t.on) {
+        if (a.v == V_REG && a.c == L"$") a.c = std::to_wstring(raw);
+        if (a.v == V_PW) { if (a.n == PW_VAR) a.n = raw; if (a.n2 == PW_VAR) a.n2 = raw; }
+        out.push_back(a);
+    }
+    return out;
 }
 
 static std::wstring shortKey(const std::wstring& k) {
@@ -379,7 +450,7 @@ static std::wstring powerName(const std::wstring& g) {
         {L"619b7505", L"Parking distribution threshold"}, {L"616cdaa5", L"Parking over-utilization threshold"}, {L"94d3a615", L"Latency sensitivity hint"},
         {L"ee12f906", L"PCI Express link state power management"}, {L"6738e2c4", L"Hard disk turn off after"}, {L"0853a681", L"USB hub selective suspend timeout"},
         {L"48e6b7a6", L"USB selective suspend"}, {L"d4e98f31", L"USB 3 link power management"}, {L"12bbebe6", L"Wireless adapter power saving"},
-        {L"3c0bc021", L"Display brightness / dimming"}, {L"17aaa29b", L"Adaptive brightness"}, {L"29f6c1db", L"Sleep after"}, {L"9d7815a6", L"Hibernate after"},
+        {L"3c0bc021", L"Turn off display after"}, {L"e69653ca", L"Energy saver turns on at"}, {L"17aaa29b", L"Adaptive brightness"}, {L"29f6c1db", L"Sleep after"}, {L"9d7815a6", L"Hibernate after"},
         {L"94ac6d29", L"Allow hybrid sleep"}, {L"bd3b718a", L"Allow wake timers"}, {L"3619c3f2", L"Integrated graphics power policy"}, {L"5ca83367", L"Lid close action"},
     };
     for (auto& p : ps) if (g.compare(0, 8, p.id) == 0) return p.n;
@@ -446,7 +517,10 @@ std::wstring describeAct(const Act& a) {
     case V_ASETUP: return L"Remove Active Setup entries: " + a.a;
     case V_RUNDEL: return L"Remove startup entries: " + a.a;
     case V_KMATCH: return L"Remove " + a.b + L" keys under " + shortKey(a.a);
-    case V_PW: return powerName(a.b) + L":  plugged in " + (a.n == INT32_MIN ? L"unchanged" : std::to_wstring(a.n)) + L", battery " + (a.n2 == INT32_MIN ? L"unchanged" : std::to_wstring(a.n2));
+    case V_PW:
+        if (a.n2 == INT32_MIN) return powerName(a.b) + L":  plugged in " + std::to_wstring(a.n);
+        if (a.n == INT32_MIN) return powerName(a.b) + L":  battery " + std::to_wstring(a.n2);
+        return powerName(a.b) + L":  plugged in " + (a.n == INT32_MIN ? L"unchanged" : std::to_wstring(a.n)) + L", battery " + (a.n2 == INT32_MIN ? L"unchanged" : std::to_wstring(a.n2));
     case V_PLAN: return L"Create and activate power plan \"" + a.b + L"\"";
     case V_PLANSET: return L"Activate power plan " + a.a;
     case V_VERIFY: return L"Check that " + a.a + L" is " + startName(a.n);

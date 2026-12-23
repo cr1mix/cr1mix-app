@@ -20,6 +20,8 @@ struct Input {
 
 struct Ripple { u64 id; float x, y; float t; bool hold; };
 
+struct StepMarks { int count = 2, cur = -1, def = -1, rec = -1, ai = -1; std::wstring curTip, defTip, recTip, aiTip; };
+
 struct UI {
     Input in;
     Theme th;
@@ -49,6 +51,7 @@ struct UI {
     void stateLayer(u64 id, const Rect& r, float rad, const Col& onColor, float hoverAmt = 0.08f);
     void drawRipples(u64 id, const Rect& r, float rad, const Col& c);
     void tip(u64 id, const std::wstring& s);
+    void hint(u64 id, const std::wstring& s) { tooltip = s; if (tipId != id) { tipId = id; tipT = 0; } tipX = in.mx; tipY = in.my; }
 
     bool btnFilled(u64 id, const Rect& r, const std::wstring& label, const char* icon = nullptr, bool enabled = true);
     bool btnTonal(u64 id, const Rect& r, const std::wstring& label, const char* icon = nullptr, bool enabled = true);
@@ -73,13 +76,15 @@ struct UI {
     void card(const Rect& r, float rad = 24, const Col* c = nullptr, bool shadow = false);
     void badge(float x, float y, const std::wstring& s, const Col& bg, const Col& fg, float* outW = nullptr);
     float slider(u64 id, const Rect& r, float v, bool* changed = nullptr);
+    int stepSlider(u64 id, const Rect& r, int pos, const StepMarks& m, bool enabled = true, bool* commit = nullptr, bool* cancel = nullptr);
     void blob(float cx, float cy, float rad, int shape, const Col& c, float rot = 0);
     void areaGraph(const Rect& r, const float* v, int n, float maxv, const Col& c, bool fill = true);
 };
 extern UI ui;
 
 struct Scroller {
-    float off = 0, target = 0, content = 0, view = 0, barA = 0, lastWheel = -10;
+    float off = 0, target = 0, content = 0, view = 0, barA = 0, lastWheel = -10, grab = 0;
+    bool dragging = false;
     void begin(const Rect& r);
     float y0() const { return -off; }
     void end(const Rect& r, float contentH);

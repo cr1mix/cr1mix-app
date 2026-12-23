@@ -54,6 +54,22 @@ Safe tweaks open as a checklist, grouped by category. Read what each one does, u
 
 <br>
 
+### Sliders
+
+<img src="docs/img/shot-sliders.png" alt="Sliders" width="100%">
+
+26 settings take an exact value instead of on or off, like pointer speed, double-click time, key repeat, screen-off timers and processor limits. The Windows default is marked on each one, and nothing changes until you press Apply.
+
+<br>
+
+### Changes
+
+<img src="docs/img/shot-changes.png" alt="Changes" width="100%">
+
+One list of every tweak you applied, with the value from before and the value now. Put one back, or all of them.
+
+<br>
+
 ### Quick setup
 
 <img src="docs/img/shot-setup.png" alt="Quick setup" width="100%">
@@ -88,7 +104,7 @@ Service presets go from Light to Extreme, and you keep any service you still use
 
 ## Tweaks
 
-323 tweaks across 10 categories, each one explained on its own card.
+351 tweaks across 10 categories, each one explained on its own card. Press Ctrl+K anywhere to find one, or filter a page to what is recommended, applied or needs a restart.
 
 <img src="docs/img/tweaks.png" alt="Tweak categories" width="100%">
 
@@ -96,7 +112,7 @@ Service presets go from Light to Extreme, and you keep any service you still use
 
 ## Safety
 
-Everything cr1mix app changes can be undone.
+The old values are saved before anything changes, so tweaks can be switched back one by one or all at once. Two things are different: removed apps are not put back, but you can install them again from the Microsoft Store, and removing Defender is permanent, which the app says first.
 
 <img src="docs/img/safety.png" alt="Safety" width="100%">
 

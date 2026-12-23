@@ -7,11 +7,13 @@
 #include <deque>
 #include <condition_variable>
 
-enum JobOp : u8 { J_APPLY, J_REVERT, J_CHOOSE, J_PICK, J_RUN };
-struct JobItem { int tweak = -1; JobOp op = J_APPLY; int opt = -1; std::vector<int> items; };
+enum JobOp : u8 { J_APPLY, J_REVERT, J_CHOOSE, J_PICK, J_RUN, J_SET };
+struct JobItem { int tweak = -1; JobOp op = J_APPLY; int opt = -1; std::vector<int> items; int value = -1; };
 struct LogLine { std::wstring s; int kind = 0; };
 using SayFn = std::function<void(const std::wstring&, int)>;
 struct Job { std::wstring title; std::vector<JobItem> items; std::function<void(SayFn)> fn; };
+
+struct Change { int tweak = -1, opt = -1; long long when = 0; int values = 0; std::wstring before; };
 
 bool createRestorePointNow(const std::wstring& desc);
 bool backupRegistry(std::wstring& outDir, SayFn say);
@@ -30,7 +32,7 @@ struct Engine {
     std::vector<LogLine> log;
     bool needReboot = false, needLogoff = false;
     int lastOk = 0, lastFail = 0;
-    bool lastTask = false;
+    bool lastTask = false, lastUndo = false;
 
     std::atomic<bool> restorePoint{ false };
 
@@ -41,6 +43,8 @@ struct Engine {
     void start();
     void submit(const Job& j);
     void detectAll();
+    std::vector<Change> changes() const;
+    std::vector<std::wstring> actValues(const Tweak& t, const std::vector<const Act*>& acts, bool saved) const;
     bool journaled(const Tweak& t, const std::string& item = "") const;
     bool requirementsMet(const Tweak& t, std::wstring* why = nullptr) const;
     bool hardwareFits(const Tweak& t) const;
@@ -51,6 +55,7 @@ struct Engine {
 private:
     std::mutex kmx; std::set<std::wstring> keep;
     std::thread th;
+    std::atomic<int> pending{ 0 };
     std::mutex qmx; std::condition_variable qcv; std::deque<Job> q;
     void loop();
     void runJob(Job& j);

@@ -40,15 +40,19 @@ struct App {
     float barH = 64;
     std::vector<Rect> noDrag;
 
-    int detail = -1;
+    int detail = -1, reveal = -1;
     bool sheet = false;
     bool confirmOpen = false; std::wstring confirmTitle, confirmBody, confirmOk; int confirmRisk = 0; std::function<void()> confirmFn;
     std::wstring toast; float toastT = 0; int toastKind = 0;
-    std::wstring search;
+    std::wstring search; int filter = 0;
+    bool paletteOpen = false, historyOpen = false;
+    std::wstring query; int querySel = 0;
+    void openPalette() { if (page == P_SPLASH || page == P_LOGIN || confirmOpen) return; paletteOpen = true; query.clear(); querySel = 0; }
+    void openHistory() { historyOpen = true; detail = -1; planOpen = false; }
     bool planOpen = false; std::wstring planTitle; std::vector<JobItem> planItems; std::vector<u8> planSel;
     void openPlan(const std::wstring& title, const std::vector<JobItem>& items) { planTitle = title; planItems = items; planSel.assign(items.size(), 1); planOpen = true; detail = -1; }
 
-    Scroller scHome, scTab[16], scSetup, scSettings, scDetail, scSheet, scAI;
+    Scroller scHome, scTab[16], scSetup, scSettings, scDetail, scSheet, scAI, scFind, scHist;
 
     void go(Page p, int t = -1);
     void confirm(const std::wstring& title, const std::wstring& body, const std::wstring& ok, int risk, std::function<void()> fn);
@@ -70,11 +74,16 @@ void drawDetailSheet();
 void drawPlanSheet();
 void drawProgress();
 void drawConfirm();
+void drawPalette();
+void drawHistorySheet();
 
 void requestToggle(int ti, bool on);
 void requestChoice(int ti, int opt);
 void requestPick(int ti, const std::vector<int>& items);
 void requestRun(int ti, int opt = -1);
+void requestRange(int ti, int pos);
+void requestUndoAll();
+int findScore(const Tweak& t, const std::wstring& q);
 void runTask(const std::wstring& title, std::function<void(SayFn)> fn);
 void applyMany(const std::wstring& title, const std::vector<JobItem>& items);
 void submitJob(const std::wstring& title, const std::vector<JobItem>& items);

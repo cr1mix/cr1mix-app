@@ -132,11 +132,25 @@ tweak net.dop2p | share_off | rec
 
 tweak net.dolimits | swap_vert | rec
   name  Delivery Optimization limits
-  desc  Caps update downloads at 10% of bandwidth in the background and 70% in the foreground, uploads to other PCs at 50% and 500 GB a month.
-  R     CV\DeliveryOptimization\Settings | DOPercentageMaxBackgroundBandwidth | d:10 | -
-  R     CV\DeliveryOptimization\Settings | DOPercentageMaxForegroundBandwidth | d:70 | -
+  desc  Caps update downloads at 10% of bandwidth in the background and 70% in the foreground, and uploads to other PCs at 500 GB a month. Use the two sliders next to this one for your own limits.
+  R     PW\DeliveryOptimization | DOPercentageMaxBackgroundBandwidth | d:10 | -
+  R     PW\DeliveryOptimization | DOPercentageMaxForegroundBandwidth | d:70 | -
   R     CV\DeliveryOptimization\Settings | DOPercentageMaxUploadBandwidth | d:50 | -
-  R     CV\DeliveryOptimization\Settings | DOMonthlyUploadDataCap | d:500 | -
+  R     PW\DeliveryOptimization | DOMonthlyUploadDataCap | d:500 | -
+
+tweak net.dobg | download
+  name  Background update download limit
+  desc  The most bandwidth Windows Update and the Store may use for downloads in the background. Automatic lets Windows adjust to what else is using the network.
+  range 0 100 5 | 0 | 10 | %
+  mark  0 | Automatic
+  R     PW\DeliveryOptimization | DOPercentageMaxBackgroundBandwidth | d:$ | -
+
+tweak net.dofg | download
+  name  Foreground update download limit
+  desc  The most bandwidth Windows Update and the Store may use when you start a download yourself.
+  range 0 100 5 | 0 | - | %
+  mark  0 | Automatic
+  R     PW\DeliveryOptimization | DOPercentageMaxForegroundBandwidth | d:$ | -
 
 tweak net.bits | cloud_sync
   name  BITS bandwidth limit
@@ -165,6 +179,9 @@ tweak net.dnsserver | dns
   C     ipconfig /flushdns
   opt   adguard | AdGuard (blocks ads)
   C     powershell.exe -NoProfile -NonInteractive -Command "Get-NetAdapter -Physical | Set-DnsClientServerAddress -ServerAddresses ('94.140.14.14','94.140.15.15','2a10:50c0::ad1:ff','2a10:50c0::ad2:ff')"
+  C     ipconfig /flushdns
+  off:
+  C     powershell.exe -NoProfile -NonInteractive -Command "Get-NetAdapter -Physical | Set-DnsClientServerAddress -ResetServerAddresses"
   C     ipconfig /flushdns
 
 tweak net.dns | dns | rec

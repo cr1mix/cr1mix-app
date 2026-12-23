@@ -564,3 +564,80 @@ Each startup app	Ogni app all'avvio
 {0} of {1} start with Windows. Same switches as Task Manager, they take effect at the next sign-in.	{0} di {1} si avviano con Windows. Sono gli stessi interruttori di Gestione attività e valgono dal prossimo accesso.
 Nothing starts with Windows.	Nessuna app si avvia con Windows.
 all users	tutti gli utenti
+{0} min	{0} min
+{0} s	{0} s
+{0} px	{0} px
+1 day	1 giorno
+{0} days	{0} giorni
+1 line	1 riga
+{0} lines	{0} righe
+1 character	1 carattere
+{0} characters	{0} caratteri
+Always	Sempre
+One page	Una pagina
+No delay	Nessun ritardo
+Windows default: {0}	Predefinito di Windows: {0}
+Windows default · {0}	Predefinito di Windows · {0}
+Default {0}	Predefinito {0}
+Recommended {0}	Consigliato {0}
+Recommended: {0}	Consigliato: {0}
+Recommended · {0}	Consigliato · {0}
+AI pick · {0}	Scelta IA · {0}
+Set with cr1mix app	Impostato con cr1mix app
+Your own value	Valore scelto da te
+Not on this PC	Non su questo PC
+Now {0}	Ora {0}
+Now: {0}	Ora: {0}
+Before: {0}	Prima: {0}
+not set	non impostato
+empty	vuoto
+Restore the value from before	Ripristina il valore di prima
+Put back the value from before	Rimetti il valore di prima
+Windows does not have this setting on this PC	Windows non ha questa impostazione su questo PC
+This PC is already set this way, switch it off for the Windows default	Questo PC è già impostato così, disattivalo per tornare al predefinito di Windows
+All	Tutti
+Sliders	Cursori
+Needs a restart	Richiede un riavvio
+No tweaks in this filter	Nessun tweak in questo filtro
+Show all tweaks	Mostra tutti i tweak
+Find anything · Ctrl+K	Cerca qualsiasi cosa · Ctrl+K
+Find a tweak, a page or an action	Cerca un tweak, una pagina o un'azione
+↑ ↓ to move, Enter to open, Esc to close	↑ ↓ per spostarti, Invio per aprire, Esc per chiudere
+Try a shorter word or its English name	Prova una parola più breve o il nome inglese
+Page	Pagina
+Action	Azione
+Changes	Modifiche
+Every change cr1mix app made, with the value from before	Ogni modifica fatta da cr1mix app, con il valore di prima
+Nothing changed yet	Ancora nessuna modifica
+{0} change, newest first	{0} modifica, dalla più recente
+{0} changes, newest first	{0} modifiche, dalle più recenti
+When you apply a tweak it shows up here, and one click puts the old value back.	Quando applichi un tweak compare qui, e con un clic torna il valore di prima.
+Removed apps can be installed again from the Microsoft Store.	Le app rimosse si possono reinstallare dal Microsoft Store.
+{0} restored	{0} {0|ripristinato|ripristinati}
+It may not help on this PC. Apply anyway?	Su questo PC potrebbe non servire. Applicarlo comunque?
+Turn off display after	Spegni lo schermo dopo
+Energy saver turns on at	Il risparmio energia si attiva al
+Sleep after	Sospendi dopo
+Hibernate after	Iberna dopo
+{0}:  plugged in {1}, battery {2}	{0}:  da collegato {1}, a batteria {2}
+{0}:  plugged in {1}	{0}:  da collegato {1}
+{0}:  battery {1}	{0}:  a batteria {1}
+Adaptive brightness	Luminosità adattiva
+Allow hybrid sleep	Sospensione ibrida
+Allow wake timers	Timer di riattivazione
+Core parking: maximum cores	Parcheggio dei core, massimo attivi
+Core parking: minimum cores	Parcheggio dei core, minimo attivi
+Energy performance preference	Preferenza tra energia e prestazioni
+Hard disk turn off after	Spegni il disco rigido dopo
+Integrated graphics power policy	Criterio energetico della grafica integrata
+Latency sensitivity hint	Sensibilità alla latenza
+Lid close action	Chiusura del coperchio
+Maximum processor state	Stato massimo del processore
+Minimum processor state	Stato minimo del processore
+PCI Express link state power management	Risparmio energia del collegamento PCI Express
+Processor boost mode	Modalità boost del processore
+Processor boost policy	Criterio di boost del processore
+USB 3 link power management	Risparmio energia USB 3
+USB selective suspend	Sospensione selettiva USB
+Wireless adapter power saving	Risparmio energia Wi-Fi
+See {0} changes	Vedi {0} {0|modifica|modifiche}

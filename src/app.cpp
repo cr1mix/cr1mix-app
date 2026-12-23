@@ -51,9 +51,10 @@ void App::applyTheme() {
 }
 void App::go(Page p, int t) {
     if (t >= 0) tab = t;
-    page = p; detail = -1; planOpen = false; search.clear();
+    page = p; detail = -1; planOpen = historyOpen = paletteOpen = false; search.clear(); filter = 0;
 }
 void App::confirm(const std::wstring& title, const std::wstring& body, const std::wstring& ok, int risk, std::function<void()> fn) {
+    ui.anims.erase(HID("confIn"));
     confirmOpen = true; confirmTitle = title; confirmBody = body; confirmOk = ok; confirmRisk = risk; confirmFn = fn;
 }
 
@@ -71,6 +72,7 @@ std::wstring fmtDur(u64 s) {
 }
 bool tweakOn(const Tweak& t) {
     if (t.kind == TK_TOGGLE) return t.state == 1;
+    if (t.kind == TK_RANGE) return t.state == 1;
     if (t.kind == TK_CHOICE) return t.state >= 0 && g_eng.journaled(t);
     if (t.kind == TK_PICK) { for (auto p : t.picked) if (p) return true; return false; }
     return false;
@@ -93,7 +95,9 @@ static bool gate(int ti, std::function<void()> go) {
     std::wstring why;
     if (!g_eng.hardwareFits(t)) { g_eng.requirementsMet(t, &why); app.showToast(why + L", so this tweak is not available", 2); return false; }
     if (!g_eng.requirementsMet(t, &why)) {
-        app.confirm(t.name, why + L". It may not help on this PC. Apply anyway?", L"Apply anyway", 2, go);
+        std::wstring body = tr(why) + L". " + tr(L"It may not help on this PC. Apply anyway?");
+        if (t.risk >= 3) body = t.desc + L"\n\n" + body + L"\n\n" + tr(L"This is an advanced change. Everything cr1mix app changes is saved, so you can switch it back later.");
+        app.confirm(t.name, body, L"Apply anyway", std::max(2, t.risk), go);
         return false;
     }
     if (t.risk >= 3) {
@@ -112,6 +116,19 @@ void requestToggle(int ti, bool on) {
 void requestChoice(int ti, int opt) {
     Tweak& t = g_cat.tweaks[ti]; if (t.busy || g_eng.running) { app.showToast(L"Wait for the current change to finish", 2); return; }
     gate(ti, [ti, opt] { submit(g_cat.tweaks[ti].name + L": " + g_cat.tweaks[ti].opts[opt].label, { JobItem{ ti, J_CHOOSE, opt, {} } }); });
+}
+void requestRange(int ti, int pos) {
+    Tweak& t = g_cat.tweaks[ti]; if (t.busy || g_eng.running) { app.showToast(L"Wait for the current change to finish", 2); return; }
+    if (t.kind != TK_RANGE || t.pos < 0 || pos < 0 || pos >= t.rg.count()) return;
+    gate(ti, [ti, pos] { submit(g_cat.tweaks[ti].name + L": " + tr(g_cat.tweaks[ti].rg.text(pos)), { JobItem{ ti, J_SET, -1, {}, pos } }); });
+}
+void requestUndoAll() {
+    if (g_eng.running) { app.showToast(L"Wait for the current change to finish", 2); return; }
+    std::vector<JobItem> items;
+    for (auto& t : g_cat.tweaks) if (t.kind != TK_PICK && t.kind != TK_ACTION && g_eng.journaled(t)) items.push_back({ t.idx, J_REVERT, -1, {} });
+    if (items.empty()) { app.showToast(L"Nothing to undo"); return; }
+    app.confirm(L"Undo everything?", std::to_wstring(items.size()) + L" tweaks go back to the values they had before cr1mix app changed them. Removed apps are not reinstalled.", L"Undo all", 2,
+        [items] { Job j; j.title = L"Undo everything"; j.items = items; for (auto& it : items) g_cat.tweaks[it.tweak].busy = true; g_eng.submit(j); });
 }
 void requestPick(int ti, const std::vector<int>& items) {
     if (items.empty() || g_eng.running) return;
@@ -147,8 +164,9 @@ void runReboot() {
     ExitWindowsEx(EWX_REBOOT | EWX_RESTARTAPPS, SHTDN_REASON_MAJOR_OTHER | SHTDN_REASON_FLAG_PLANNED);
 }
 
-static ID2D1Bitmap* s_avatar = nullptr; static size_t s_avatarLen = 0;
+static ID2D1Bitmap* s_avatar = nullptr; static size_t s_avatarLen = 0; static int s_avatarEpoch = 0;
 ID2D1Bitmap* avatarBitmap() {
+    if (s_avatarEpoch != g.epoch) { Rel(s_avatar); s_avatarLen = 0; s_avatarEpoch = g.epoch; }
     if (g_dc.avatarReady) {
         std::lock_guard<std::mutex> lk(g_dc.mx);
         if (g_dc.avatarPng.size() != s_avatarLen && !g_dc.avatarPng.empty()) { Rel(s_avatar); s_avatar = g.bitmapFromMemory(g_dc.avatarPng.data(), g_dc.avatarPng.size()); s_avatarLen = g_dc.avatarPng.size(); }
@@ -295,7 +313,8 @@ static LRESULT CALLBACK WndProc(HWND h, UINT msg, WPARAM wp, LPARAM lp) {
     case WM_CHAR: ui.in.chars.push_back((wchar_t)wp); s_lastInput = nowSec(); return 0;
     case WM_KEYDOWN:
         ui.in.keys.push_back((int)wp); s_lastInput = nowSec();
-        if (wp == VK_ESCAPE) { if (app.confirmOpen) app.confirmOpen = false; else if (app.detail >= 0) app.detail = -1; else if (app.planOpen) app.planOpen = false; else if (app.sheet) app.sheet = false; }
+        if ((GetKeyState(VK_CONTROL) & 0x8000) && !(GetKeyState(VK_MENU) & 0x8000) && (wp == 'K' || wp == 'F')) { if (app.paletteOpen) app.paletteOpen = false; else app.openPalette(); ui.in.keys.pop_back(); return 0; }
+        if (wp == VK_ESCAPE) { if (app.confirmOpen) app.confirmOpen = false; else if (app.paletteOpen) app.paletteOpen = false; else if (app.detail >= 0) app.detail = -1; else if (app.planOpen) app.planOpen = false; else if (app.historyOpen) app.historyOpen = false; else if (app.sheet) app.sheet = false; }
         return 0;
     case WM_SETCURSOR: if (LOWORD(lp) == HTCLIENT) { SetCursor(LoadCursor(nullptr, IDC_ARROW)); return TRUE; } break;
     case WM_DPICHANGED: { RECT* r = (RECT*)lp; SetWindowPos(h, nullptr, r->left, r->top, r->right - r->left, r->bottom - r->top, SWP_NOZORDER | SWP_NOACTIVATE); g.resize(); frame(true); return 0; }
@@ -421,10 +440,12 @@ static void topBar() {
     float lx = 22;
     float wm = g.measure(L"cr1mix app", 18, TW_BOLD).width;
     int navN = 2 + (int)g_cat.tabs.size();
-    float minNav = navN * 44.f + 8;
+    int navCur = app.page == P_HOME ? 0 : app.page == P_AI ? 1 : app.page == P_TAB ? app.tab + 2 : -1;
+    float navLabel = navCur < 0 ? 0 : 16 + g.measure(navCur == 0 ? L"Home" : navCur == 1 ? L"AI" : g_cat.tabs[navCur - 2].title, 13.5f, TW_MED).width;
+    float minNav = navN * 44.f + 8 + navLabel;
     bool upd = g_upd.state == Updater::Available || g_upd.state == Updater::Downloading || g_upd.state == Updater::Handover;
     bool updBusy = upd && g_upd.state != Updater::Available;
-    float rightFixed = g.W - 46 * 3 - 12 - 40 - 48 - 16;
+    float rightFixed = g.W - 46 * 3 - 12 - 40 - 48 - 44 - 16;
     float updFull = upd ? g.measure(updBusy ? L"Updating…" : L"Update", 13.5f, TW_MED).width + 52 + 8 : 0;
     bool showWord = true, updCompact = false;
     if (rightFixed - updFull - (lx + 40 + wm + 24) < minNav) { updCompact = upd; }
@@ -447,16 +468,20 @@ static void topBar() {
     Rect setR{ av.x - 48, app.barH / 2 - 20, 40, 40 }; addNoDrag(setR);
     Col setBg = app.th.accentDim;
     if (ui.iconBtn(HID("settingsBtn"), setR.x + 20, setR.y + 20, "settings", 40, nullptr, false, app.page == P_SETTINGS ? &setBg : nullptr)) app.go(P_SETTINGS);
-    float rightStart = setR.x - 16;
+    Rect finR{ setR.x - 44, app.barH / 2 - 20, 40, 40 }; addNoDrag(finR);
+    if (ui.iconBtn(HID("findBtn"), finR.x + 20, finR.y + 20, "search", 40)) app.openPalette();
+    ui.tip(HID("findBtn"), L"Find anything · Ctrl+K");
+    ui.tip(HID("settingsBtn"), L"Settings");
+    float rightStart = finR.x - 12;
     if (upd) {
         std::wstring lbl = updBusy ? L"Updating…" : L"Update";
         float uw = updCompact ? 36.f : g.measure(lbl, 13.5f, TW_MED).width + 52;
-        Rect ur{ setR.x - uw - 8, app.barH / 2 - 18, uw, 36 }; addNoDrag(ur);
+        Rect ur{ finR.x - uw - 8, app.barH / 2 - 18, uw, 36 }; addNoDrag(ur);
         bool clicked;
         if (updCompact) {
             Col bg = app.th.accent, fg = app.th.onAccent;
             clicked = ui.iconBtn(HID("updPill"), ur.x + 18, ur.y + 18, "system_update_alt", 36, &fg, false, &bg);
-            if (ui.mouseIn(ur)) ui.tooltip = updBusy ? L"Updating…" : L"Update available";
+            ui.tip(HID("updPill"), updBusy ? L"Updating…" : L"Update available");
         } else clicked = ui.btnFilled(HID("updPill"), ur, lbl, "system_update_alt", !updBusy);
         if (clicked && !updBusy) {
             std::wstring v, n; { std::lock_guard<std::mutex> lk(g_upd.mx); v = g_upd.latest; n = g_upd.notes; }
@@ -473,11 +498,11 @@ static void topBar() {
     float sumFull = 0;
     for (int i = 0; i < n; i++) { full[i] = 44 + g.measure(labels[i], 13.5f, TW_MED).width + 16; sumFull += full[i]; }
     float avail = rightStart - leftEnd;
-    bool allLabels = sumFull + 8 <= avail;
+    bool allLabels = sumFull + 8 <= avail, curLabel = n * 44.f + 8 + (cur >= 0 ? full[cur] - 44 : 0) <= avail;
     std::vector<float> w(n);
     float total = 0;
     for (int i = 0; i < n; i++) {
-        float target = (allLabels || i == cur) ? full[i] : 44;
+        float target = (allLabels || (i == cur && curLabel)) ? full[i] : 44;
         w[i] = ui.anim(HID("navw", i), target, 16); total += w[i];
     }
     float nx = std::max(leftEnd, (g.W - total) / 2);
@@ -527,10 +552,11 @@ static void drawTooltip() {
     if (ui.tooltip.empty()) return;
     ui.tipT += ui.dt; if (ui.tipT < 0.45f) { ui.anyAnim = true; return; }
     float a = clampf((ui.tipT - 0.45f) * 8, 0, 1); if (a < 1) ui.anyAnim = true;
-    float w = g.measure(ui.tooltip, 12.5f, TW_MED).width + 20;
-    Rect r{ clampf(ui.tipX - w / 2, 8, g.W - w - 8), ui.tipY + 22, w, 28 };
+    auto ms = g.measure(ui.tooltip, 12.5f, TW_MED, 340, true);
+    float w = ms.width + 20, h = ms.height + 12;
+    Rect r{ clampf(ui.tipX - w / 2, 8, std::max(8.f, g.W - w - 8)), ui.tipY + 22 + h > g.H - 8 ? ui.tipY - h - 10 : ui.tipY + 22, w, h };
     g.opacity = a; g.fill(r, app.dark ? hsl(0, 0, 0.86f) : hsl(0, 0, 0.22f), 6);
-    g.text(ui.tooltip, r.x + 10, r.y + 6, 12.5f, app.dark ? hsl(0, 0, 0.1f) : hsl(0, 0, 0.96f), TW_MED); g.opacity = 1;
+    g.text(ui.tooltip, r.x + 10, r.y + 6, 12.5f, app.dark ? hsl(0, 0, 0.1f) : hsl(0, 0, 0.96f), TW_MED, 340, AL_LEFT, true); g.opacity = 1;
 }
 
 static void drawFrame() {
@@ -539,11 +565,18 @@ static void drawFrame() {
     if (app.page == P_SPLASH) { drawSplash(); windowControls(); return; }
     if (app.page == P_LOGIN) { drawLogin(); windowControls(); return; }
 
-    bool modal = app.confirmOpen || app.detail >= 0 || app.planOpen;
+    static int wasDetail = -1; static bool wasPlan = false, wasHist = false, wasFind = false; static u64 wasPage = 0;
+    if (app.detail >= 0 && wasDetail < 0) ui.anims.erase(HID("sheetIn"));
+    if (app.planOpen && !wasPlan) ui.anims.erase(HID("planIn"));
+    if (app.historyOpen && !wasHist) ui.anims.erase(HID("histIn"));
+    if (app.paletteOpen && !wasFind) ui.anims.erase(HID("findIn"));
+    wasDetail = app.detail; wasPlan = app.planOpen; wasHist = app.historyOpen; wasFind = app.paletteOpen;
+    bool modal = app.confirmOpen || app.detail >= 0 || app.planOpen || app.historyOpen || app.paletteOpen;
     ui.blocked = modal;
     topBar();
     Rect content{ 0, app.barH, g.W, g.H - app.barH };
     u64 key = HID("page", app.page * 64 + app.tab);
+    if (key != wasPage) { ui.anims.erase(key); wasPage = key; }
     float pa = ui.anim(key, 1.f, 13, 0.f);
     g.opacity = 0.35f + 0.65f * pa;
     g.setTransform(0, (1 - pa) * 22);
@@ -556,10 +589,14 @@ static void drawFrame() {
     default: break;
     }
     g.resetTransform(); g.opacity = 1;
-    ui.blocked = app.confirmOpen;
+    ui.blocked = app.confirmOpen || app.paletteOpen;
     drawProgress();
-    if (app.detail >= 0) { ui.blocked = app.confirmOpen; drawDetailSheet(); }
-    else if (app.planOpen) { ui.blocked = app.confirmOpen; drawPlanSheet(); }
+    if (app.historyOpen) { ui.blocked = app.confirmOpen || app.paletteOpen || app.detail >= 0; drawHistorySheet(); }
+    ui.blocked = app.confirmOpen || app.paletteOpen;
+    if (app.detail >= 0) drawDetailSheet();
+    else if (app.planOpen) drawPlanSheet();
+    ui.blocked = app.confirmOpen;
+    if (app.paletteOpen) drawPalette();
     ui.blocked = false;
     if (app.confirmOpen) drawConfirm();
     windowControls();

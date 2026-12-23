@@ -1,4 +1,5 @@
 #include "engine.h"
+#include "journal.h"
 #include <taskschd.h>
 #include <powrprof.h>
 #include <setupapi.h>
@@ -7,7 +8,6 @@
 #include <shlobj.h>
 #include <winioctl.h>
 #include <tlhelp32.h>
-#include <memory>
 #include <sddl.h>
 
 Engine g_eng;
@@ -15,42 +15,10 @@ Engine g_eng;
 static const GUID kCLSID_TaskScheduler = { 0x0f87369f, 0xa4e5, 0x4cfc, { 0xbd, 0x3e, 0x73, 0xe6, 0x15, 0x45, 0x72, 0xdd } };
 static const GUID kIID_ITaskService = { 0x2faba4c7, 0x4da9, 0x4013, { 0x96, 0x97, 0x20, 0xcc, 0x3f, 0xd4, 0x0f, 0x85 } };
 
-struct Journal {
-    std::wstring file;
-    std::vector<std::vector<std::wstring>> rows;
-    std::set<std::wstring> seen;
-    bool dirty = false;
-    void load(const std::wstring& f) {
-        file = f; rows.clear(); seen.clear();
-        std::wstring all = u8to16(readFileBytes(f));
-        size_t p = 0;
-        while (p < all.size()) {
-            size_t e = all.find(L'\n', p); if (e == std::wstring::npos) e = all.size();
-            std::wstring ln = all.substr(p, e - p); p = e + 1;
-            if (!ln.empty() && ln.back() == L'\r') ln.pop_back();
-            if (ln.empty()) continue;
-            std::vector<std::wstring> r; size_t q = 0;
-            for (;;) { size_t t = ln.find(L'\t', q); r.push_back(ln.substr(q, t == std::wstring::npos ? std::wstring::npos : t - q)); if (t == std::wstring::npos) break; q = t + 1; }
-            if (r.size() >= 2) seen.insert(r[0] + L"\t" + r[1] + (r.size() > 2 ? L"\t" + r[2] : L""));
-            rows.push_back(r);
-        }
-    }
-    bool has(const std::wstring& k) const { return seen.count(k) != 0; }
-    void add(const std::vector<std::wstring>& r) {
-        std::wstring k = r[0] + L"\t" + (r.size() > 1 ? r[1] : L"") + (r.size() > 2 ? L"\t" + r[2] : L"");
-        if (r[0] != L"OPT" && seen.count(k)) return;
-        seen.insert(k); rows.push_back(r); dirty = true;
-    }
-    void save() {
-        if (!dirty) return;
-        std::wstring s;
-        for (auto& r : rows) { for (size_t i = 0; i < r.size(); i++) { if (i) s += L'\t'; s += r[i]; } s += L'\n'; }
-        writeFileUtf8(file, u16to8(s)); dirty = false;
-    }
-};
-
 struct Ctx {
+    JournalStore* js = nullptr;
     Journal* j = nullptr;
+    std::set<int> live;
     const Tweak* t = nullptr;
     bool ti = false;
     bool inPlan = false; GUID plan{};
@@ -63,14 +31,56 @@ static std::wstring guidStr(const GUID& g) { wchar_t b[64]; StringFromGUID2(g, b
 static bool parseGuid(const std::wstring& s, GUID& g) { std::wstring b = s; if (b.empty()) return false; if (b[0] != L'{') b = L"{" + b + L"}"; return CLSIDFromString(b.c_str(), &g) == S_OK; }
 static std::wstring hashName(const std::wstring& s) { u64 h = 1469598103934665603ull; for (wchar_t c : s) { h ^= c; h *= 1099511628211ull; } wchar_t b[32]; swprintf(b, 32, L"%016llx", h); return b; }
 
-static void recordValue(Ctx& c, const RegPath& p, const std::wstring& name) {
-    if (!c.j) return;
-    std::wstring key = L"V\t" + regJoin(p) + L"\t" + name;
-    if (c.j->has(key)) return;
+struct LiveSetting { const wchar_t* key; const wchar_t* name; UINT action; bool viaPointer; int def; };
+static const LiveSetting kLive[] = {
+    { L"HKCU\\Control Panel\\Mouse", L"MouseSensitivity", SPI_SETMOUSESPEED, true, 10 },
+    { L"HKCU\\Control Panel\\Mouse", L"DoubleClickSpeed", SPI_SETDOUBLECLICKTIME, false, 500 },
+    { L"HKCU\\Control Panel\\Mouse", L"MouseHoverTime", SPI_SETMOUSEHOVERTIME, false, 400 },
+    { L"HKCU\\Control Panel\\Desktop", L"WheelScrollLines", SPI_SETWHEELSCROLLLINES, false, 3 },
+    { L"HKCU\\Control Panel\\Desktop", L"WheelScrollChars", SPI_SETWHEELSCROLLCHARS, false, 3 },
+    { L"HKCU\\Control Panel\\Desktop", L"MenuShowDelay", SPI_SETMENUSHOWDELAY, false, 400 },
+    { L"HKCU\\Control Panel\\Keyboard", L"KeyboardDelay", SPI_SETKEYBOARDDELAY, false, 1 },
+    { L"HKCU\\Control Panel\\Keyboard", L"KeyboardSpeed", SPI_SETKEYBOARDSPEED, false, 31 },
+    { L"HKCU\\Control Panel\\Desktop", L"CaretWidth", SPI_SETCARETWIDTH, true, 1 },
+    { L"HKCU\\Control Panel\\Desktop", L"CursorBlinkRate", 0, false, 530 },
+    { L"HKCU\\Control Panel\\Accessibility", L"MessageDuration", SPI_SETMESSAGEDURATION, true, 5 },
+};
+static bool regNumber(const RegPath& p, const std::wstring& name, int& out) {
     RegVal v = regRead(p, name);
-    c.j->add({ L"V", regJoin(p), name, v.exists ? L"1" : L"0", std::to_wstring(v.type), u8to16(toHex(v.data)) });
+    if (!v.exists) return false;
+    if (v.type == REG_DWORD && v.data.size() >= 4) { DWORD d; memcpy(&d, v.data.data(), 4); out = (int)d; return true; }
+    std::wstring s = regString(p, name); if (s.empty()) return false;
+    wchar_t* end = nullptr; long n = wcstol(s.c_str(), &end, 10); if (end == s.c_str()) return false;
+    out = (int)n; return true;
+}
+static void noteLive(Ctx& c, const RegPath& p, const std::wstring& name) {
+    for (int i = 0; i < (int)(sizeof(kLive) / sizeof(kLive[0])); i++)
+        if (!_wcsicmp(name.c_str(), kLive[i].name) && !_wcsicmp(regJoin(p).c_str(), regJoin(regParse(kLive[i].key)).c_str())) c.live.insert(i);
+}
+static void pushLive(const std::set<int>& live) {
+    for (int i : live) {
+        const LiveSetting& l = kLive[i]; int v = l.def;
+        regNumber(regParse(l.key), l.name, v);
+        if (!l.action) { SetCaretBlinkTime((UINT)v); continue; }
+        SystemParametersInfoW(l.action, l.viaPointer ? 0 : (UINT)v, l.viaPointer ? (void*)(INT_PTR)v : nullptr, 0);
+        SendNotifyMessageW(HWND_BROADCAST, WM_SETTINGCHANGE, l.action, 0);
+    }
+}
+
+static void recordKeys(Ctx& c, const RegPath& p) {
+    if (!c.j || regKeyExists(p)) return;
+    std::vector<RegPath> miss; RegPath k = p;
+    while (!k.sub.empty() && !regKeyExists(k)) { miss.push_back(k); size_t s = k.sub.find_last_of(L'\\'); k.sub = s == std::wstring::npos ? L"" : k.sub.substr(0, s); }
+    for (auto it = miss.rbegin(); it != miss.rend(); ++it) c.j->add({ L"KE", regJoin(*it) });
+}
+static void recordValue(Ctx& c, const RegPath& p, const std::wstring& name) {
+    noteLive(c, p, name);
+    if (!c.j) return;
+    RegVal v = regRead(p, name);
+    c.js->record(*c.j, { L"V", regJoin(p), name, v.exists ? L"1" : L"0", std::to_wstring(v.type), u8to16(toHex(v.data)) });
 }
 static bool setValue(Ctx& c, const RegPath& p, const std::wstring& name, DWORD type, const std::string& data) {
+    recordKeys(c, p);
     recordValue(c, p, name);
     bool ok = regWriteRaw(p, name, type, data, c.ti);
     if (!ok) c.fails++;
@@ -83,15 +93,16 @@ static bool delValue(Ctx& c, const RegPath& p, const std::wstring& name) {
 }
 static bool delKey(Ctx& c, const RegPath& p) {
     if (!regKeyExists(p)) return true;
-    if (c.j && !c.j->has(L"K\t" + regJoin(p))) {
+    if (c.j && !c.j->has({ L"K", regJoin(p) })) {
         std::wstring f = g_eng.stateDir + L"\\hive_" + hashName(regJoin(p)) + L".hiv";
         if (regSaveKey(p, f)) c.j->add({ L"K", regJoin(p), L"1", f });
+        else if (!regTreeEmpty(p)) { c.fails++; return false; }
     }
     return regDeleteTree(p, c.ti);
 }
 static bool addKey(Ctx& c, const RegPath& p) {
     if (regKeyExists(p)) return true;
-    if (c.j) c.j->add({ L"K", regJoin(p), L"0", L"" });
+    if (c.j) { RegPath up = p; size_t s = up.sub.find_last_of(L'\\'); if (s != std::wstring::npos) { up.sub.resize(s); recordKeys(c, up); } c.j->add({ L"K", regJoin(p), L"0", L"" }); }
     return regCreateKey(p, c.ti);
 }
 
@@ -369,23 +380,28 @@ static GUID powerSub(const std::wstring& alias) {
 static GUID activeScheme() { GUID* p = nullptr; GUID g{}; if (PowerGetActiveScheme(nullptr, &p) == ERROR_SUCCESS && p) { g = *p; LocalFree(p); } return g; }
 static bool schemeExists(const GUID& g) { DWORD sz = 0; return PowerReadFriendlyName(nullptr, &g, nullptr, nullptr, nullptr, &sz) == ERROR_SUCCESS; }
 
+static bool powerRead(const GUID& scheme, const GUID& sub, const GUID& set, bool dc, DWORD& v) {
+    return (dc ? PowerReadDCValueIndex(nullptr, &scheme, &sub, &set, &v) : PowerReadACValueIndex(nullptr, &scheme, &sub, &set, &v)) == ERROR_SUCCESS;
+}
+static bool powerWrite(const GUID& scheme, const GUID& sub, const GUID& set, bool dc, DWORD v) {
+    return (dc ? PowerWriteDCValueIndex(nullptr, &scheme, &sub, &set, v) : PowerWriteACValueIndex(nullptr, &scheme, &sub, &set, v)) == ERROR_SUCCESS;
+}
 static void powerSet(Ctx& c, const Act& a) {
     GUID scheme = c.inPlan ? c.plan : activeScheme();
     GUID sub = powerSub(a.a), set{}; parseGuid(a.b, set);
-    if (!c.inPlan && c.j) {
-        DWORD ac = 0, dc = 0;
-        bool hasAc = PowerReadACValueIndex(nullptr, &scheme, &sub, &set, &ac) == ERROR_SUCCESS;
-        bool hasDc = PowerReadDCValueIndex(nullptr, &scheme, &sub, &set, &dc) == ERROR_SUCCESS;
-        c.j->add({ L"PWV", guidStr(scheme), guidStr(sub), guidStr(set), hasAc ? std::to_wstring(ac) : L"-", hasDc ? std::to_wstring(dc) : L"-" });
+    for (int dc = 0; dc < 2; dc++) {
+        int want = dc ? a.n2 : a.n; if (want == INT32_MIN || want == PW_VAR) continue;
+        DWORD cur = 0; bool has = powerRead(scheme, sub, set, dc != 0, cur);
+        if (!has && (a.f & AF_EXISTS)) continue;
+        if (!c.inPlan && c.j && has) c.js->record(*c.j, { dc ? L"PWD" : L"PWA", guidStr(scheme), guidStr(sub) + L"\\" + guidStr(set), std::to_wstring(cur) });
+        if (!powerWrite(scheme, sub, set, dc != 0, (DWORD)want) && !c.inPlan) c.fails++;
     }
-    if (a.n != INT32_MIN) PowerWriteACValueIndex(nullptr, &scheme, &sub, &set, (DWORD)a.n);
-    if (a.n2 != INT32_MIN) PowerWriteDCValueIndex(nullptr, &scheme, &sub, &set, (DWORD)a.n2);
     PowerSetActiveScheme(nullptr, &scheme);
 }
 static void powerPlan(Ctx& c, const Act& a) {
     GUID g{}; if (!parseGuid(a.a, g)) return;
     GUID prev = activeScheme();
-    if (c.j && !c.j->has(L"PACT\t" + guidStr(prev))) c.j->add({ L"PACT", guidStr(prev) });
+    if (c.j && !c.j->has({ L"PACT", guidStr(prev) })) c.j->add({ L"PACT", guidStr(prev) });
     if (!schemeExists(g)) {
         const wchar_t* bases[] = { L"e9a42b02-d5df-448d-aa00-03f14749eb61", L"8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c", L"381b4222-f694-41f0-9685-ff5bb260df2e" };
         for (auto b : bases) { runHidden(L"powercfg.exe /duplicatescheme " + std::wstring(b) + L" " + a.a); if (schemeExists(g)) break; }
@@ -618,7 +634,7 @@ static void nvApply(Ctx& c, const std::vector<const Act*>& acts) {
     for (auto* a : acts) {
         unsigned id = (unsigned)a->n, v = (unsigned)wcstoul(a->b.c_str(), nullptr, 0), old = 0;
         int st = ses.read(id, old);
-        if (c.j && !c.j->has(L"NV\t" + std::to_wstring(id))) c.j->add({ L"NV", std::to_wstring(id), std::to_wstring(st), std::to_wstring(old) });
+        if (c.j && !c.j->has({ L"NV", std::to_wstring(id) })) c.j->add({ L"NV", std::to_wstring(id), std::to_wstring(st), std::to_wstring(old) });
         if (!ses.write(id, v)) c.fails++;
     }
     if (ses.save(ses.s) != 0) c.fails++;
@@ -864,7 +880,7 @@ static void execute(Ctx& c, const std::vector<Act>& acts, std::function<void(con
 
         case V_KILL: killProcesses(a.a); break;
         case V_CMD: { ProcResult r = runHidden(L"cmd.exe /d /c " + a.a, 1800000); if (!r.ok) c.fails++; } break;
-        case V_BCD: runHidden(L"bcdedit.exe " + a.a); break;
+        case V_BCD: { ProcResult r = runHidden(L"bcdedit.exe " + a.a); if (!a.n && (!r.ok || r.code != 0)) c.fails++; } break;
         case V_FSU: runHidden(L"fsutil.exe " + a.a); break;
         case V_RUNGLOB: for (auto& p : globPaths(a.a)) runHidden(L"\"" + p + L"\" " + a.b, 900000, false); break;
         case V_RUNREG: {
@@ -942,23 +958,27 @@ static void execute(Ctx& c, const std::vector<Act>& acts, std::function<void(con
     }
 }
 
-static void undoJournal(Journal& j) {
+static int undoJournal(Ctx& c, Journal& j) {
     std::wstring featOn, capAdd;
-    std::vector<std::vector<std::wstring>> nvRows;
+    std::vector<Row> nvRows, left;
     for (auto it = j.rows.rbegin(); it != j.rows.rend(); ++it) {
-        auto& r = *it; const std::wstring& k = r[0];
+        auto& r = *it; const std::wstring& k = r[0]; bool ok = true;
         if (k == L"NV" && r.size() >= 4) nvRows.push_back(r);
         else if (k == L"V" && r.size() >= 6) {
+            RegPath p = regParse(r[1]); noteLive(c, p, r[2]);
+            if (c.js->handOver(j, r)) continue;
+            if (r[3] == L"1") ok = regWriteRaw(p, r[2], (DWORD)wcstoul(r[4].c_str(), nullptr, 10), fromHex(u16to8(r[5])), c.ti);
+            else ok = regDeleteValue(p, r[2], c.ti);
+        } else if (k == L"KE" && r.size() >= 2) {
             RegPath p = regParse(r[1]);
-            if (r[3] == L"1") regWriteRaw(p, r[2], (DWORD)_wtoi(r[4].c_str()), fromHex(u16to8(r[5])), false);
-            else regDeleteValue(p, r[2], false);
+            if (regKeyExists(p) && !c.js->handKey(j, r) && regValueNames(p).empty() && regSubkeys(p).empty()) regDeleteTree(p, c.ti);
         } else if (k == L"K" && r.size() >= 3) {
             RegPath p = regParse(r[1]);
-            if (r[2] == L"0") regDeleteTree(p, false);
-            else if (r.size() >= 4 && fileExists(r[3])) { if (!regRestoreKey(p, r[3])) { TIScope t; regRestoreKey(p, r[3]); } }
-        } else if (k == L"T" && r.size() >= 3) s_tasks.setEnabled(r[1], r[2] == L"1");
-        else if (k == L"TD" && r.size() >= 3) s_tasks.restore(r[1], u8to16(readFileBytes(r[2])));
-        else if (k == L"F" && r.size() >= 3) { if (!MoveFileExW(r[1].c_str(), r[2].c_str(), MOVEFILE_REPLACE_EXISTING)) { TIScope t; MoveFileExW(r[1].c_str(), r[2].c_str(), MOVEFILE_REPLACE_EXISTING); } }
+            if (r[2] == L"0") ok = regDeleteTree(p, false);
+            else if (r.size() >= 4 && fileExists(r[3])) { ok = regRestoreKey(p, r[3]); if (!ok) { TIScope t; ok = regRestoreKey(p, r[3]); } }
+        } else if (k == L"T" && r.size() >= 3) { if (s_tasks.enabled(r[1]) >= 0) ok = s_tasks.setEnabled(r[1], r[2] == L"1"); }
+        else if (k == L"TD" && r.size() >= 3) { if (fileExists(r[2])) ok = s_tasks.restore(r[1], u8to16(readFileBytes(r[2]))); }
+        else if (k == L"F" && r.size() >= 3) { if (fileExists(r[1]) && !MoveFileExW(r[1].c_str(), r[2].c_str(), MOVEFILE_REPLACE_EXISTING)) { TIScope t; ok = MoveFileExW(r[1].c_str(), r[2].c_str(), MOVEFILE_REPLACE_EXISTING) != 0; } }
         else if (k == L"FEAT" && r.size() >= 2) featOn += (featOn.empty() ? L"" : L",") + psq(r[1]);
         else if (k == L"CAP" && r.size() >= 2) capAdd += (capAdd.empty() ? L"" : L",") + psq(r[1]);
         else if (k == L"MMA") runPowerShell(L"Enable-MMAgent -MemoryCompression");
@@ -966,28 +986,51 @@ static void undoJournal(Journal& j) {
         else if (k == L"WAKE" && r.size() >= 2) runPowerShell(L"Get-CimInstance -Namespace root\\wmi -ClassName MSPower_DeviceEnable | ? { $_.InstanceName -eq " + psq(r[1]) + L" } | % { Set-CimInstance -InputObject $_ -Property @{Enable=$true} }");
         else if (k == L"DEV" && r.size() >= 2) deviceById(r[1], true);
         else if (k == L"FWG" && r.size() >= 2) runHidden(L"netsh.exe advfirewall firewall set rule group=\"" + r[1] + L"\" new enable=yes");
-        else if (k == L"PWV" && r.size() >= 6) {
-            GUID s, sub, set; parseGuid(r[1], s); parseGuid(r[2], sub); parseGuid(r[3], set);
-            if (r[4] != L"-") PowerWriteACValueIndex(nullptr, &s, &sub, &set, (DWORD)_wtoi(r[4].c_str()));
-            if (r[5] != L"-") PowerWriteDCValueIndex(nullptr, &s, &sub, &set, (DWORD)_wtoi(r[5].c_str()));
+        else if ((k == L"PWA" || k == L"PWD") && r.size() >= 4) {
+            size_t cut = r[2].find(L'\\'); GUID s, sub, set;
+            if (cut == std::wstring::npos || !parseGuid(r[1], s) || !parseGuid(r[2].substr(0, cut), sub) || !parseGuid(r[2].substr(cut + 1), set) || !schemeExists(s)) continue;
+            if (c.js->handOver(j, r)) continue;
+            ok = powerWrite(s, sub, set, k == L"PWD", (DWORD)wcstoul(r[3].c_str(), nullptr, 10));
             GUID act = activeScheme(); PowerSetActiveScheme(nullptr, &act);
         } else if (k == L"PACT" && r.size() >= 2) { GUID g; if (parseGuid(r[1], g)) PowerSetActiveScheme(nullptr, &g); }
         else if (k == L"PNEW" && r.size() >= 2) { GUID g; if (parseGuid(r[1], g)) { GUID act = activeScheme(); if (IsEqualGUID(act, g)) { GUID bal; parseGuid(L"381b4222-f694-41f0-9685-ff5bb260df2e", bal); PowerSetActiveScheme(nullptr, &bal); } PowerDeleteScheme(nullptr, &g); } }
         else if (k == L"OWNTASK" && r.size() >= 2) { runHidden(L"schtasks.exe /Delete /F /TN \"cr1mix\\" + r[1] + L"\""); if (r[1] == L"TimerResolution") killProcesses(L"cr1mix"); }
+        if (!ok) left.push_back(r);
     }
     nvUndo(nvRows);
     if (!featOn.empty()) runPowerShell(L"foreach($f in @(" + featOn + L")){ Enable-WindowsOptionalFeature -Online -FeatureName $f -NoRestart -All | Out-Null }", 1800000);
     if (!capAdd.empty()) runPowerShell(L"foreach($c in @(" + capAdd + L")){ Add-WindowsCapability -Online -Name $c | Out-Null }", 1800000);
+    std::reverse(left.begin(), left.end());
+    int n = (int)left.size();
+    j.rows.swap(left); j.index(); j.dirty = true;
+    return n;
+}
+static void runOffCommands(Ctx& c, const Tweak& t, bool sweep) {
+    std::vector<Act> cmds;
+    for (auto& a : t.off) {
+        if (a.v == V_KEYDEL) { RegPath p = regParse(a.a); if (sweep && regKeyExists(p) && regTreeEmpty(p)) regDeleteTree(p, c.ti); continue; }
+        if (a.v != V_CMD && a.v != V_BCD && a.v != V_FSU) continue;
+        bool used = t.aiBase < 0; for (auto& o : t.on) used |= o.v == a.v;
+        if (used) cmds.push_back(a);
+    }
+    if (!cmds.empty()) execute(c, cmds, nullptr);
 }
 
 static void revertDefaults(Ctx& c, const Tweak& t) {
     if (t.hasOff) { execute(c, t.off, nullptr); return; }
+    if (t.kind == TK_RANGE) {
+        for (auto& a : rangeActs(t, t.rg.def)) {
+            if (a.v == V_PW) powerSet(c, a);
+            else if (a.v == V_REG) { RegPath p = regParse(a.a); if (a.d == L"-") { noteLive(c, p, a.b); if (!regDeleteValue(p, a.b, c.ti)) c.fails++; } else applyReg(c, a); }
+        }
+        return;
+    }
     for (auto it = t.on.rbegin(); it != t.on.rend(); ++it) {
         const Act& a = *it;
         if (a.v == V_REG && !(a.f & (AF_EXISTS | AF_DEEP))) {
             bool policy = icontains(a.a, L"\\Policies\\");
-            if (a.d == L"-" || (a.d.empty() && policy)) { std::vector<RegPath> ks; expandKeys(a.a, a.f, ks); for (auto& k : ks) regDeleteValue(k, a.b, (a.f & AF_TI) != 0); }
-            else if (a.d.size() > 2 && a.d[1] == L':') { DWORD ty; std::string d; if (encodeValue((u8)a.d[0], a.d.substr(2), ty, d)) { std::vector<RegPath> ks; expandKeys(a.a, a.f, ks); for (auto& k : ks) regWriteRaw(k, a.b, ty, d, (a.f & AF_TI) != 0); } }
+            if (a.d == L"-" || (a.d.empty() && policy)) { std::vector<RegPath> ks; expandKeys(a.a, a.f, ks); for (auto& k : ks) { noteLive(c, k, a.b); if (!regDeleteValue(k, a.b, (a.f & AF_TI) != 0)) c.fails++; } }
+            else if (a.d.size() > 2 && a.d[1] == L':') { DWORD ty; std::string d; if (encodeValue((u8)a.d[0], a.d.substr(2), ty, d)) { std::vector<RegPath> ks; expandKeys(a.a, a.f, ks); for (auto& k : ks) { noteLive(c, k, a.b); if (!regWriteRaw(k, a.b, ty, d, (a.f & AF_TI) != 0)) c.fails++; } } }
         } else if (a.v == V_SVC && a.n2 >= 0) { for (auto& s : serviceNames(a.a)) { DWORD v = (DWORD)a.n2; regWriteRaw(regParse(std::wstring(SVC_ROOT) + L"\\" + s), L"Start", REG_DWORD, std::string((char*)&v, 4), false); } }
         else if (a.v == V_TASK && a.n == 0) { for (auto& p : s_tasks.match(a.a)) s_tasks.setEnabled(p, true); }
         else if (a.v == V_FILEOFF) { for (auto& f : globPaths(a.a + L".cr1mixoff")) { std::wstring to = f.substr(0, f.size() - 10); TIScope ti; MoveFileExW(f.c_str(), to.c_str(), MOVEFILE_REPLACE_EXISTING); } }
@@ -1044,22 +1087,99 @@ static std::wstring jfile(const Tweak& t, const std::string& item = "") {
 }
 bool Engine::journaled(const Tweak& t, const std::string& item) const { return fileExists(jfile(t, item)); }
 
+static void detectRange(Tweak& t) {
+    int raw = t.rg.raws[t.rg.def]; bool found = false;
+    for (auto& a : t.on) {
+        if (a.v == V_REG && a.c == L"$") { RegPath p = regParse(a.a); regNumber(p, a.b, raw); found = true; break; }
+        if (a.v == V_PW && (a.n == PW_VAR || a.n2 == PW_VAR)) {
+            GUID s = activeScheme(), sub = powerSub(a.a), set{}; parseGuid(a.b, set);
+            bool dc = a.n2 == PW_VAR; DWORD v = 0;
+            if (!powerRead(s, sub, set, dc, v)) break;
+            raw = (int)v; found = true;
+            GUID bal; parseGuid(L"381b4222-f694-41f0-9685-ff5bb260df2e", bal); DWORD d = 0;
+            if ((dc ? PowerReadDCDefaultIndex(nullptr, &bal, &sub, &set, &d) : PowerReadACDefaultIndex(nullptr, &bal, &sub, &set, &d)) == ERROR_SUCCESS) { int i = t.rg.ofRaw((int)d); if (i >= 0) t.rg.def = i; }
+            break;
+        }
+    }
+    t.raw = raw; t.pos = found ? t.rg.ofRaw(raw) : -1;
+}
 void Engine::detect(Tweak& t) {
     if (t.kind == TK_ACTION) { t.state = -1; return; }
     if (t.kind == TK_PICK) { for (size_t i = 0; i < t.opts.size(); i++) t.picked[i] = journaled(t, t.opts[i].key) ? 1 : 0; return; }
+    if (t.kind == TK_RANGE) { detectRange(t); if (t.pos >= 0) t.state = journaled(t) ? 1 : 0; else t.state = -1; return; }
     if (t.kind == TK_TOGGLE) {
         int n = 0; float r = matchRatio(t.on, &n);
         t.state = journaled(t) ? 1 : (n > 0 && r >= 0.85f) ? 1 : 0;
         return;
     }
     t.state = -1;
-    if (journaled(t)) { Journal j; j.load(jfile(t)); for (auto& r : j.rows) if (r[0] == L"OPT" && r.size() > 1) for (size_t i = 0; i < t.opts.size(); i++) if (u8to16(t.opts[i].key) == r[1]) t.state = (int)i; }
+    if (journaled(t)) { Journal j; j.load(jfile(t), 0); for (auto& r : j.rows) if (r[0] == L"OPT" && r.size() > 1) for (size_t i = 0; i < t.opts.size(); i++) if (u8to16(t.opts[i].key) == r[1]) t.state = (int)i; }
     if (t.state >= 0) return;
     for (size_t i = 0; i < t.opts.size(); i++) {
         if (t.opts[i].hidden) continue;
         int n = 0; float r = matchRatio(t.opts[i].acts, &n);
         if (n > 0 && r >= 0.999f) { t.state = (int)i; return; }
     }
+}
+
+static std::wstring valueText(bool exists, DWORD type, const std::string& data) {
+    if (!exists) return L"not set";
+    if (type == REG_DWORD && data.size() >= 4) { DWORD d; memcpy(&d, data.data(), 4); return std::to_wstring(d); }
+    if (type == REG_QWORD && data.size() >= 8) { u64 d; memcpy(&d, data.data(), 8); return std::to_wstring(d); }
+    if (type == REG_SZ || type == REG_EXPAND_SZ) { std::wstring s((const wchar_t*)data.data(), data.size() / 2); while (!s.empty() && !s.back()) s.pop_back(); if (s.size() > 60) s = s.substr(0, 57) + L"..."; return s.empty() ? L"empty" : s; }
+    std::string h = toHex(data); if (h.size() > 24) h = h.substr(0, 24) + "..."; return h.empty() ? L"empty" : u8to16(h);
+}
+static bool actKey(const Act& a, Row& r) {
+    if (a.v == V_REG || a.v == V_REGDEL) {
+        if ((a.f & (AF_DEEP | AF_NIC | AF_NV | AF_AMD | AF_WIRED)) || a.a.find(L'*') != std::wstring::npos) return false;
+        RegPath p = regParse(a.a); if (!p.root) return false;
+        r = { L"V", regJoin(p), a.b }; return true;
+    }
+    if (a.v == V_SVC && a.a.find_first_of(L"*?") == std::wstring::npos) { r = { L"V", regJoin(regParse(std::wstring(SVC_ROOT) + L"\\" + a.a)), L"Start" }; return true; }
+    if (a.v == V_PW) { GUID set{}; if (!parseGuid(a.b, set)) return false; r = { a.n != INT32_MIN ? L"PWA" : L"PWD", guidStr(activeScheme()), guidStr(powerSub(a.a)) + L"\\" + guidStr(set) }; return true; }
+    return false;
+}
+std::vector<std::wstring> Engine::actValues(const Tweak& t, const std::vector<const Act*>& acts, bool saved) const {
+    std::vector<std::wstring> out(acts.size());
+    Journal j; if (saved) j.load(jfile(t), 0);
+    for (size_t i = 0; i < acts.size(); i++) {
+        Row k; if (!actKey(*acts[i], k)) continue;
+        if (saved) {
+            Row* r = j.find(rowKey(k)); if (!r) continue;
+            if (k[0] == L"V" && r->size() >= 6) out[i] = valueText((*r)[3] == L"1", (DWORD)wcstoul((*r)[4].c_str(), nullptr, 10), fromHex(u16to8((*r)[5])));
+            else if (k[0] != L"V" && r->size() >= 4) out[i] = (*r)[3];
+        } else if (k[0] == L"V") { RegVal v = regRead(regParse(k[1]), k[2]); out[i] = valueText(v.exists, v.type, v.data); }
+        else { GUID s = activeScheme(), sub = powerSub(acts[i]->a), set{}; parseGuid(acts[i]->b, set); DWORD v; if (powerRead(s, sub, set, k[0] == L"PWD", v)) out[i] = std::to_wstring(v); }
+    }
+    return out;
+}
+std::vector<Change> Engine::changes() const {
+    std::vector<Change> out;
+    for (auto& f : globPaths(stateDir + L"\\*.jrn")) {
+        std::wstring n = f.substr(f.find_last_of(L'\\') + 1); n = n.substr(0, n.size() - 4);
+        size_t h = n.find(L'#'); Change c;
+        c.tweak = g_cat.find(u16to8(n.substr(0, h))); if (c.tweak < 0) continue;
+        const Tweak& t = g_cat.tweaks[c.tweak];
+        if (h != std::wstring::npos) for (size_t i = 0; i < t.opts.size(); i++) if (u8to16(t.opts[i].key) == n.substr(h + 1)) c.opt = (int)i;
+        u64 stamp = JournalStore::stampOf(f), seq = 0;
+        Journal j; j.load(f, stamp);
+        for (auto& r : j.rows) { seq = std::max(seq, rowSeq(r)); if (r[0] != L"KE" && rowKeyFields(r[0]) != 1) c.values++; }
+        c.when = (long long)(((seq ? seq : stamp) / 10000000ull) - 11644473600ull);
+        if (t.kind == TK_RANGE) for (auto& a : t.on) {
+            if (!((a.v == V_REG && a.c == L"$") || a.v == V_PW)) continue;
+            Row k; if (!actKey(a, k)) continue;
+            for (auto& r : j.rows) {
+                if (r[0] == L"V" && rowKey(r) == rowKey(k) && r.size() >= 6) {
+                    DWORD ty = (DWORD)wcstoul(r[4].c_str(), nullptr, 10); std::wstring v = valueText(r[3] == L"1", ty, fromHex(u16to8(r[5])));
+                    wchar_t* e = nullptr; long x = wcstol(v.c_str(), &e, 10); c.before = r[3] == L"1" && e != v.c_str() ? t.rg.rawText((int)x) : t.rg.text(t.rg.def);
+                } else if (r[0] == k[0] && k[0] != L"V" && r.size() >= 4 && lower(r[2]) == lower(k[2])) c.before = t.rg.rawText((int)wcstoul(r[3].c_str(), nullptr, 10));
+            }
+            if (!c.before.empty()) break;
+        }
+        out.push_back(c);
+    }
+    std::stable_sort(out.begin(), out.end(), [](const Change& a, const Change& b) { return a.when > b.when; });
+    return out;
 }
 
 bool Engine::hardwareFits(const Tweak& t) const {
@@ -1139,7 +1259,14 @@ void Engine::start() {
     th.detach();
     detectAll();
 }
-void Engine::submit(const Job& j) { { std::lock_guard<std::mutex> lk(qmx); q.push_back(j); } qcv.notify_one(); }
+void Engine::submit(const Job& j) {
+    if (j.title != L"__detect") {
+        if (!running) { std::lock_guard<std::mutex> lk(mx); jobTitle = j.title; log.clear(); current.clear(); progress = 0; }
+        pending++; running = true;
+    }
+    { std::lock_guard<std::mutex> lk(qmx); q.push_back(j); }
+    qcv.notify_one();
+}
 void Engine::detectAll() { Job j; j.title = L"__detect"; submit(j); }
 
 void Engine::loop() {
@@ -1161,6 +1288,7 @@ void Engine::loop() {
 void Engine::runJob(Job& job) {
     running = true; progress = 0;
     { std::lock_guard<std::mutex> lk(mx); jobTitle = job.title; log.clear(); current.clear(); lastOk = lastFail = 0; }
+    lastUndo = !job.items.empty(); for (auto& it : job.items) lastUndo = lastUndo && it.op == J_REVERT;
     auto say = [&](const std::wstring& s, int kind) { std::lock_guard<std::mutex> lk(mx); log.push_back({ s, kind }); };
     lastTask = (bool)job.fn;
     if (job.fn) {
@@ -1169,7 +1297,7 @@ void Engine::runJob(Job& job) {
         lastOk = fails ? 0 : 1; lastFail = fails;
         progress = 1; generation++;
         { std::lock_guard<std::mutex> lk(mx); current = L"Finished"; }
-        running = false;
+        if (--pending <= 0) running = false;
         return;
     }
 
@@ -1178,7 +1306,7 @@ void Engine::runJob(Job& job) {
         Tweak& t = g_cat.tweaks[it.tweak];
         if ((it.op == J_CHOOSE || it.op == J_RUN) && it.opt >= 0 && it.opt < (int)t.opts.size()) total += (int)t.opts[it.opt].acts.size();
         else if (it.op == J_PICK) for (int k : it.items) total += (int)t.opts[k].acts.size();
-        else total += (int)t.on.size();
+        else total += (int)(it.op == J_REVERT ? 1 : t.on.size());
     }
     total = std::max(total, 1);
     auto tick = [&](const Act& a) { done++; progress = (float)done / total; std::lock_guard<std::mutex> lk(mx); current = describeAct(a); };
@@ -1190,42 +1318,62 @@ void Engine::runJob(Job& job) {
     }
 
     bool refresh = false;
+    JournalStore js; js.load(stateDir);
+    std::set<int> live;
     for (auto& it : job.items) {
         Tweak& t = g_cat.tweaks[it.tweak];
         if (it.op != J_REVERT && !hardwareFits(t)) { say(t.name + L": skipped, this PC does not have that GPU", 2); t.busy = false; continue; }
         t.busy = true;
-        Ctx c; c.t = &t; c.ti = (t.fl & TF_TI) != 0;
-        Journal j;
+        Ctx c; c.t = &t; c.ti = (t.fl & TF_TI) != 0; c.js = &js;
+        std::wstring file = jfile(t);
         switch (it.op) {
-        case J_APPLY: case J_RUN:
-            if (t.kind != TK_ACTION) { j.load(jfile(t)); c.j = &j; }
-            if (it.op == J_RUN && it.opt >= 0 && it.opt < (int)t.opts.size()) { execute(c, t.on, tick); execute(c, t.opts[it.opt].acts, tick); }
-            else execute(c, t.on, tick);
-            if (c.j) j.save();
+        case J_APPLY: case J_RUN: case J_SET: {
+            if (t.kind == TK_RANGE && it.op != J_SET) { c.fails++; break; }
+            if (t.kind != TK_ACTION) c.j = &js.get(file);
+            if (it.op == J_SET) {
+                if (t.kind != TK_RANGE || it.value < 0 || it.value >= t.rg.count()) { c.fails++; break; }
+                bool mine = false; for (auto& r : c.j->rows) mine |= r[0] == L"RV";
+                if (!mine && !c.j->rows.empty()) { if (undoJournal(c, *c.j)) c.j->save(); else { js.drop(*c.j); c.j = &js.get(file); } }
+                execute(c, rangeActs(t, it.value), tick);
+                if (c.fails && c.j->rows.empty()) { js.drop(*c.j); c.j = nullptr; break; }
+                c.j->add({ L"RV", std::to_wstring(t.rg.stops[it.value]) });
+            } else {
+                execute(c, t.on, tick);
+                if (it.op == J_RUN && it.opt >= 0 && it.opt < (int)t.opts.size()) execute(c, t.opts[it.opt].acts, tick);
+                if (c.j && c.fails && c.j->rows.empty()) { js.drop(*c.j); c.j = nullptr; break; }
+                if (t.kind == TK_TOGGLE) c.j->add({ L"ON", L"1" });
+            }
+            if (c.j) c.j->save();
             if (t.kind == TK_TOGGLE) t.state = 1;
-            break;
+        } break;
         case J_REVERT:
-            if (journaled(t)) { j.load(jfile(t)); undoJournal(j); DeleteFileW(jfile(t).c_str()); }
-            else revertDefaults(c, t);
+            if (journaled(t)) {
+                Journal& j = js.get(file);
+                bool sweep = t.kind == TK_TOGGLE && !j.has({ L"ON" });
+                int left = undoJournal(c, j);
+                if (left) { j.save(); c.fails += left; } else { runOffCommands(c, t, sweep); js.drop(j); }
+            } else revertDefaults(c, t);
             t.state = 0;
             break;
         case J_CHOOSE: {
             if (it.opt < 0 || it.opt >= (int)t.opts.size()) break;
-            if (journaled(t)) { Journal old; old.load(jfile(t)); undoJournal(old); DeleteFileW(jfile(t).c_str()); }
-            j.file = jfile(t); c.j = &j;
+            if (journaled(t)) { Journal& old = js.get(file); if (undoJournal(c, old)) old.save(); else js.drop(old); }
+            c.j = &js.get(file);
             execute(c, t.opts[it.opt].acts, tick);
-            j.add({ L"OPT", u8to16(t.opts[it.opt].key) }); j.save();
+            if (c.fails && c.j->rows.empty()) { js.drop(*c.j); c.j = nullptr; break; }
+            c.j->add({ L"OPT", u8to16(t.opts[it.opt].key) }); c.j->save();
             t.state = it.opt;
         } break;
         case J_PICK:
             for (int k : it.items) {
-                Journal ji; ji.load(jfile(t, t.opts[k].key)); c.j = &ji;
+                c.j = &js.get(jfile(t, t.opts[k].key));
                 execute(c, t.opts[k].acts, tick);
-                ji.add({ L"PICK", u8to16(t.opts[k].key) }); ji.save();
+                c.j->add({ L"PICK", u8to16(t.opts[k].key) }); c.j->save();
                 t.picked[k] = 1;
             }
             break;
         }
+        live.insert(c.live.begin(), c.live.end());
         refresh |= c.refresh;
         for (auto& w : c.warn) say(w, 2);
         if (c.fails) { lastFail++; say(t.name + L": " + std::to_wstring(c.fails) + L" change(s) could not be made", 2); }
@@ -1237,11 +1385,12 @@ void Engine::runJob(Job& job) {
         if (nv) { NvScope nvs; detect(t); } else detect(t);
     }
     if (refresh) { { std::lock_guard<std::mutex> lk(mx); current = L"Restarting Explorer"; } killProcesses(L"explorer"); }
+    pushLive(live);
     SHChangeNotify(SHCNE_ASSOCCHANGED, SHCNF_IDLIST, nullptr, nullptr);
     SendMessageTimeoutW(HWND_BROADCAST, WM_SETTINGCHANGE, 0, (LPARAM)L"Policy", SMTO_ABORTIFHUNG, 1000, nullptr);
     progress = 1; generation++;
     { std::lock_guard<std::mutex> lk(mx); current = L"Finished"; }
-    running = false;
+    if (--pending <= 0) running = false;
 }
 
 typedef LONG(NTAPI* NtSetTimerResolution_t)(ULONG, BOOLEAN, PULONG);

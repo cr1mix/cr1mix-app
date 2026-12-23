@@ -28,7 +28,7 @@
 @net.dop2p.name	Condivisione aggiornamenti (Ottimizzazione recapito) disattivata
 @net.dop2p.desc	Scarica gli aggiornamenti di Windows e dello Store solo da Microsoft, senza caricarli o scaricarli da altri PC.
 @net.dolimits.name	Limiti di Ottimizzazione recapito
-@net.dolimits.desc	Limita i download degli aggiornamenti al 10% della banda in background e al 70% in primo piano, e il caricamento verso altri PC al 50% e a 500 GB al mese.
+@net.dolimits.desc	Limita i download degli aggiornamenti al 10% della banda in background e al 70% in primo piano, e il caricamento verso altri PC a 500 GB al mese. Usa i due cursori qui accanto per i tuoi limiti.
 @net.bits.name	Limite di banda BITS
 @net.bits.desc	Limita i trasferimenti in background (Windows Update, Store) a 10 KB/s tra le 8:00 e le 17:00, così non competono mai con i tuoi giochi durante il giorno.
 @sub.net.dns	Risoluzione dei nomi
@@ -73,3 +73,7 @@
 @net.adminshares.desc	Impedisce a Windows di creare all'avvio le condivisioni nascoste C$, D$ e ADMIN$. Gli strumenti di amministrazione remota che le usano smettono di funzionare.
 @net.smbsecure.name	Protezione del client di condivisione file
 @net.smbsecure.desc	Blocca gli accessi guest non sicuri alle cartelle condivise e richiede la firma SMB, come fa Windows 11 24H2 per impostazione predefinita. I vecchi NAS e router che consentono solo l'accesso guest smettono di funzionare e la firma costa un po' di velocità sui collegamenti molto veloci.
+@net.dobg.name	Limite download aggiornamenti in background
+@net.dobg.desc	La banda massima che Windows Update e lo Store possono usare per i download in background. Automatico lascia che Windows si adatti al resto del traffico.
+@net.dofg.name	Limite download aggiornamenti in primo piano
+@net.dofg.desc	La banda massima che Windows Update e lo Store possono usare quando avvii tu un download.

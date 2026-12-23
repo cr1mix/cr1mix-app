@@ -24,6 +24,12 @@ tweak game.mmcss | sports_esports | rec
   R     NT\Multimedia\SystemProfile\Tasks\Audio | Priority | d:6 | d:6
   R     NT\Multimedia\SystemProfile\Tasks\Audio | Scheduling Category | s:High | s:Medium
 
+tweak game.bgcpu | data_usage
+  name  CPU share kept for background work
+  desc  The part of the processor Windows sets aside for background work while a game or a media app uses the multimedia scheduler. Windows rounds it to tens.
+  range 10 90 10 | 20 | 10 | %
+  R     NT\Multimedia\SystemProfile | SystemResponsiveness | d:$ | d:20
+
 tweak game.anticheat | verified_user | rec
   name  Anti-cheat compatibility
   desc  Gives Vanguard (Valorant) and osu! the exploit-protection settings they expect, so they keep working when system-wide exploit protection is off.

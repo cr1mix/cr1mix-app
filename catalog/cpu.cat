@@ -188,6 +188,43 @@ tweak cpu.throttle | speed | rec
   R     CC\Power\PowerThrottling | PowerThrottlingOff | d:1 | -
   R     CC\Power\PowerThrottling | DefaultPowerThrottlingPolicy | d:0 | -
 
+sub limits | Processor limits
+
+tweak cpu.eppac | bolt
+  name  Speed or efficiency, plugged in
+  desc  How strongly the processor leans towards saving power while plugged in. 0% always goes for speed, 100% always goes for savings. Only affects the power plan you use now.
+  range 0 100 1 | 50 | - | %
+  PW    proc 36687f9e-e3a5-4dbf-b1dc-15eb381c6863 $ - ?exists
+  PW    proc 36687f9e-e3a5-4dbf-b1dc-15eb381c6864 $ - ?exists
+
+tweak cpu.eppdc | energy_savings_leaf | laptop
+  name  Speed or efficiency, on battery
+  desc  The same balance while running on battery. Higher values make the battery last longer, lower values keep the laptop snappier.
+  range 0 100 1 | 50 | - | %
+  PW    proc 36687f9e-e3a5-4dbf-b1dc-15eb381c6863 - $ ?exists
+  PW    proc 36687f9e-e3a5-4dbf-b1dc-15eb381c6864 - $ ?exists
+
+tweak cpu.maxac | thermostat
+  name  Top processor speed, plugged in
+  desc  The highest performance level the processor may reach while plugged in. Going a little below 100% lowers heat and fan noise and costs some speed.
+  range 50 100 1 | 100 | 100 | %
+  PW    proc bc5038f7-23e0-4960-96da-33abaf5935ec $ - ?exists
+  PW    proc bc5038f7-23e0-4960-96da-33abaf5935ed $ - ?exists
+
+tweak cpu.maxdc | thermostat | laptop
+  name  Top processor speed, on battery
+  desc  The highest performance level the processor may reach on battery. A lower limit keeps the laptop cooler and helps it last longer.
+  range 30 100 1 | 100 | - | %
+  PW    proc bc5038f7-23e0-4960-96da-33abaf5935ec - $ ?exists
+  PW    proc bc5038f7-23e0-4960-96da-33abaf5935ed - $ ?exists
+
+tweak cpu.minac | speed
+  name  Lowest processor speed, plugged in
+  desc  The performance level the processor never drops below while plugged in. High values keep it ready all the time and use more power at idle.
+  range 0 100 5 | 5 | - | %
+  PW    proc 893dee8e-2bef-41e0-89c6-b55d0929964c $ - ?exists
+  PW    proc 893dee8e-2bef-41e0-89c6-b55d0929964d $ - ?exists
+
 sub sched | Scheduler
 
 tweak cpu.hetero | developer_board | rec
@@ -371,6 +408,8 @@ tweak cpu.dep | memory | reboot risk2
   BCD   /set nx AlwaysOn
   opt   off | Always off
   BCD   /set nx AlwaysOff
+  off:
+  BCD   /set nx OptIn
 
 tweak cpu.downfall | gpp_maybe | risk3 reboot
   name  Downfall (GDS) mitigation off
